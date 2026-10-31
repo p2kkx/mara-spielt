@@ -1,0 +1,18 @@
+{
+  "home.title": "Mara spielt",
+  "profile.hello": "Hallo {name}!",
+  "start.play": "Spielen",
+  "game.letter-hunt.title": "Buchstaben-Jagd",
+  "ui.back": "Zurück",
+  "parent.title": "Eltern",
+  "parent.theme": "Farbe",
+  "parent.sound": "Ton",
+  "parent.fullscreen": "Vollbild",
+  "parent.profiles": "Profile",
+  "parent.export": "Daten exportieren",
+  "parent.import": "Daten importieren",
+  "parent.credits": "Bildnachweise",
+  "parent.import.invalid": "Diese Datei kann nicht gelesen werden.",
+  "parent.import.newer-version": "Diese Datei stammt von einer neueren Version der Seite.",
+  "parent.import.ok": "Daten importiert."
+}
