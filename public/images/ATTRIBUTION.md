@@ -1,0 +1,95 @@
+# Image attribution
+
+Pictures are from [OpenMoji](https://openmoji.org/) – the open-source emoji and icon project.
+License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
+Files in `openmoji/` (named by Unicode hex code):
+
+- `1F308.svg` – rainbow
+- `1F30B.svg` – volcano
+- `1F319.svg` – crescent moon
+- `1F31E.svg` – sun with face
+- `1F339.svg` – rose
+- `1F33E.svg` – sheaf of rice
+- `1F344.svg` – mushroom
+- `1F345.svg` – tomato
+- `1F348.svg` – melon
+- `1F349.svg` – watermelon
+- `1F34A.svg` – tangerine
+- `1F34B.svg` – lemon
+- `1F34C.svg` – banana
+- `1F34D.svg` – pineapple
+- `1F34E.svg` – red apple
+- `1F353.svg` – strawberry
+- `1F355.svg` – pizza
+- `1F35D.svg` – spaghetti
+- `1F370.svg` – cake
+- `1F375.svg` – teacup
+- `1F381.svg` – gift
+- `1F382.svg` – birthday cake
+- `1F3B5.svg` – musical note
+- `1F3B8.svg` – guitar
+- `1F3BB.svg` – violin
+- `1F3DD.svg` – desert island
+- `1F3E0.svg` – house
+- `1F405.svg` – tiger
+- `1F409.svg` – dragon
+- `1F412.svg` – monkey
+- `1F418.svg` – elephant
+- `1F41F.svg` – fish
+- `1F426.svg` – bird
+- `1F427.svg` – penguin
+- `1F42D.svg` – mouse face
+- `1F42E.svg` – cow face
+- `1F430.svg` – rabbit face
+- `1F431.svg` – cat face
+- `1F433.svg` – spouting whale
+- `1F436.svg` – dog face
+- `1F438.svg` – frog
+- `1F43A.svg` – wolf
+- `1F43B.svg` – bear
+- `1F43C.svg` – panda
+- `1F442.svg` – ear
+- `1F443.svg` – nose
+- `1F451.svg` – crown
+- `1F456.svg` – jeans
+- `1F466.svg` – boy
+- `1F475.svg` – old woman
+- `1F478.svg` – princess
+- `1F47C.svg` – baby angel
+- `1F4A1.svg` – light bulb
+- `1F512.svg` – lock
+- `1F525.svg` – fire
+- `1F680.svg` – rocket
+- `1F686.svg` – train
+- `1F68C.svg` – bus
+- `1F697.svg` – car
+- `1F69A.svg` – delivery truck
+- `1F69C.svg` – tractor
+- `1F6BF.svg` – shower
+- `1F6E2.svg` – oil drum
+- `1F6F8.svg` – flying saucer
+- `1F921.svg` – clown face
+- `1F944.svg` – spoon
+- `1F952.svg` – cucumber
+- `1F957.svg` – green salad
+- `1F95A.svg` – egg
+- `1F981.svg` – lion
+- `1F984.svg` – unicorn
+- `1F989.svg` – owl
+- `1F98A.svg` – fox
+- `1F98F.svg` – rhinoceros
+- `1F992.svg` – giraffe
+- `1F993.svg` – zebra
+- `1F994.svg` – hedgehog
+- `1F995.svg` – sauropod
+- `1F9B7.svg` – tooth
+- `1F9E5.svg` – coat
+- `1FA80.svg` – yo-yo
+- `1FABC.svg` – jellyfish
+- `23F0.svg` – alarm clock
+- `2699.svg` – gear
+- `26BD.svg` – soccer ball
+- `26F5.svg` – sailboat
+- `2B05.svg` – left arrow
+- `2B50.svg` – star

@@ -1,0 +1,75 @@
+"""Download OpenMoji SVGs needed by a locale plus the shared UI icons.
+
+Usage: python3 -I scripts/fetch_images.py --locale de
+Skips files that already exist. Writes public/images/ATTRIBUTION.md.
+"""
+import argparse
+import json
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "public" / "images" / "openmoji"
+CDN = "https://cdn.jsdelivr.net/npm/openmoji@15.1.0/color/svg/{}.svg"
+
+# Shared across locales: profile avatars and UI icons (hex -> description).
+SHARED = {
+    "1F984": "unicorn", "1F431": "cat face", "1F436": "dog face", "1F98A": "fox",
+    "1F981": "lion", "1F989": "owl", "1F69C": "tractor", "1F478": "princess",
+    "2B05": "left arrow", "2B50": "star", "1F512": "lock", "2699": "gear",
+}
+
+
+def fetch(code: str) -> bytes:
+    """Try the plain hex name, then the variation-selector name."""
+    for name in (code, f"{code}-FE0F"):
+        try:
+            with urllib.request.urlopen(CDN.format(name), timeout=30) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+    raise FileNotFoundError(code)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--locale", required=True)
+    args = ap.parse_args()
+
+    locale_images = json.loads((ROOT / "src" / "locales" / args.locale / "images.json").read_text("utf-8"))
+    codes = {**SHARED, **locale_images}
+    OUT.mkdir(parents=True, exist_ok=True)
+
+    missing = []
+    for code in sorted(codes):
+        target = OUT / f"{code}.svg"
+        if target.exists():
+            continue
+        try:
+            target.write_bytes(fetch(code))
+        except FileNotFoundError:
+            missing.append(code)
+    if missing:
+        print(f"ERROR: no OpenMoji for: {', '.join(missing)}", file=sys.stderr)
+        return 1
+
+    lines = [
+        "# Image attribution",
+        "",
+        "Pictures are from [OpenMoji](https://openmoji.org/) – the open-source emoji and icon project.",
+        "License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)",
+        "",
+        "Files in `openmoji/` (named by Unicode hex code):",
+        "",
+    ]
+    lines += [f"- `{c}.svg` – {codes[c]}" for c in sorted(codes)]
+    (OUT.parent / "ATTRIBUTION.md").write_text("\n".join(lines) + "\n", "utf-8")
+    print(f"ok: {len(codes)} images")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
