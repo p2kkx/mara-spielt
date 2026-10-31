@@ -288,7 +288,9 @@ Behaviour:
   - at viewports 1280×720 and 1920×1080 the document has no scrollbars (`scrollHeight <= innerHeight`)
 - [ ] **Step 5:** Run `npm run e2e`. Expected: PASS. Commit `feat(app): shell, profiles, home, level picker, navigation`.
 
-### Task 10: Parent area
+### Task 10: Parent area (+ consent, added mid-run at the user's request)
+
+Consent is implemented in `src/core/storage/consent.ts`, `Store.setPersistent`, `src/app/Consent.svelte` and a storage section in `ParentArea.svelte`; see spec section 9. Tests: `consent.test.ts`, `storage.test.ts` (persistence switch), `tests/e2e/parent.spec.ts` (consent block).
 
 **Files:** Create `src/app/ParentGate.svelte`, `ParentArea.svelte`, `Credits.svelte`, `tests/e2e/parent.spec.ts`.
 

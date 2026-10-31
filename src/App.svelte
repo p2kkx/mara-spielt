@@ -1,9 +1,13 @@
 <script lang="ts">
   import { loadLocale } from './core/i18n/i18n'
   import Stage from './core/scaling/Stage.svelte'
+  import Consent from './app/Consent.svelte'
+  import Credits from './app/Credits.svelte'
   import GameHost from './app/GameHost.svelte'
   import Home from './app/Home.svelte'
   import LevelPicker from './app/LevelPicker.svelte'
+  import ParentArea from './app/ParentArea.svelte'
+  import ParentGate from './app/ParentGate.svelte'
   import ProfilePicker from './app/ProfilePicker.svelte'
   import SoundCheck from './app/SoundCheck.svelte'
   import Start from './app/Start.svelte'
@@ -39,6 +43,13 @@
         <LevelPicker gameId={app.route.gameId} />
       {:else if app.route.name === 'game'}
         <GameHost gameId={app.route.gameId} level={app.route.level} />
+      {:else if app.route.name === 'parent'}
+        <ParentGate><ParentArea /></ParentGate>
+      {:else if app.route.name === 'credits'}
+        <Credits />
+      {/if}
+      {#if app.consent === 'undecided'}
+        <Consent />
       {/if}
     </Stage>
   {/if}

@@ -162,6 +162,7 @@ All games share these behaviours:
 
 - There are no accounts. Multiple profiles can exist per browser, each with a **name** (typed by an adult, display-only, never spoken) and an **avatar** picture.
 - Each profile saves: stars, stickers, unlocked items, the highest level reached per game, resumable game state (colouring, beads, puzzle) and the gallery.
+- **Consent (added by the user):** on first visit a parent is asked whether data may be saved in the browser. Only functional storage is used (profiles, progress, settings, and the consent flag itself). **Agreeing** is remembered and not asked again. **Declining** still allows playing, but everything stays in memory and nothing is written; the question comes back on the next visit. The parent area can **revoke** consent, which deletes all saved data, and can grant it later.
 - **Export/Import:** the parent area downloads a JSON file and can import it on another device. The file carries a schema version so it can be migrated.
 - **Parent area:** reached by holding a lock button for 3 seconds. It contains the theme, sound, language (later), profile management, export/import, the fullscreen option and image credits.
 
