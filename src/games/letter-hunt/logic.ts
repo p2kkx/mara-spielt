@@ -23,8 +23,9 @@ export function nextTarget(rng: () => number, previous?: string, pool: readonly 
 }
 
 /*
- * Every spoken output is ONE pre-rendered whole-sentence clip. Fragments are never joined at
- * runtime, because stitched clips sound choppy. Keys are produced by scripts/generate_speech.py.
+ * One pre-rendered clip per SENTENCE. A sentence is never split and fragments are never joined,
+ * because stitched pieces sound choppy. Several sentences may be queued one after another.
+ * Keys are produced by scripts/generate_speech.py.
  */
 
 const PRAISE_COUNT = 6
@@ -39,9 +40,9 @@ export function discoverSpeech(example: Example): string[] {
   return [`intro.${example.word}`]
 }
 
-/** Gentle hint after a wrong key: tells which letter to look for. */
+/** Gentle hint after a wrong key: "Nicht ganz." + "Such das Em." + "Schau, es leuchtet!" (one clip per sentence). */
 export function hintSpeech(target: string): string[] {
-  return [`hint.${target}`]
+  return ['hint.not_quite', `seek.${target}`, 'hint.glow']
 }
 
 /** "Finde das Em." (or "Finde das kleine Em." for lowercase targets). */
@@ -49,7 +50,7 @@ export function askSpeech(target: string, small = false): string[] {
   return [`${small ? 'ask_small' : 'ask'}.${target}`]
 }
 
-/** The balloon floated away, a new one comes, and the new target is announced. */
+/** The balloon floated away: "Huch, ..." + "Hier kommt ein neuer!" + "Finde das Em." (one clip per sentence). */
 export function balloonSpeech(target: string): string[] {
-  return [`balloon.${target}`]
+  return ['balloon.gone', 'balloon.new', `ask.${target}`]
 }

@@ -5,6 +5,7 @@ License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 
 Files in `openmoji/` (named by Unicode hex code):
 
+- `1F0CF.svg` – joker
 - `1F308.svg` – rainbow
 - `1F30B.svg` – volcano
 - `1F319.svg` – crescent moon
@@ -37,8 +38,11 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F405.svg` – tiger
 - `1F409.svg` – dragon
 - `1F412.svg` – monkey
+- `1F414.svg` – chicken
 - `1F418.svg` – elephant
 - `1F41F.svg` – fish
+- `1F423.svg` – hatching chick
+- `1F425.svg` – front-facing baby chick
 - `1F426.svg` – bird
 - `1F427.svg` – penguin
 - `1F42D.svg` – mouse face

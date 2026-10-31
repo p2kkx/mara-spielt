@@ -39,13 +39,18 @@ def collect_phrases(speech: dict, words: dict, sentences: dict, name_field: str 
         out[f"praise.{i}"] = line
     for letter, entry in words.items():
         name = entry.get(name_field) or entry["name"]
-        for family in ("ask", "ask_small", "hint", "balloon"):
+        for family in ("ask", "ask_small", "seek"):
             out[f"{family}.{letter}"] = t[family].format(name=name)
         for ex in entry["examples"]:
             out[f"intro.{ex['word']}"] = t["intro"].format(name=name, word=ex["word"])
             if "pair" in t:  # memory: "Maus! Das passt!"
                 out[f"pair.{ex['word']}"] = t["pair"].format(name=name, word=ex["word"])
     return out
+
+
+def audible_phrases(phrases: dict, deferred_prefixes: list) -> dict:
+    """Phrases that get audio. Keys under a deferred prefix (new games) have texts only."""
+    return {k: v for k, v in phrases.items() if not any(k.startswith(p) for p in deferred_prefixes)}
 
 
 def digest(voice: str, text: str) -> str:
@@ -106,22 +111,24 @@ def main() -> int:
         print(f"texts only: {len(shown)} texts written, no audio generated")
         return 0
     voice_tag = f"{voice}|{TRIM}"  # re-render everything when the voice or the trimming changes
+    deferred = json.loads((locale_dir / "deferred.json").read_text("utf-8")) if (locale_dir / "deferred.json").exists() else []
     manifest_path = out_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text("utf-8")) if manifest_path.exists() else {}
 
-    jobs = [k for k in (phrases if args.force else plan_jobs(phrases, manifest, voice_tag)) if k.startswith(args.only)]
+    audible = audible_phrases(phrases, deferred)
+    jobs = [k for k in (audible if args.force else plan_jobs(audible, manifest, voice_tag)) if k.startswith(args.only)]
     for i, key in enumerate(jobs, 1):
-        print(f"[{i}/{len(jobs)}] {key}: {phrases[key]}", flush=True)
-        synthesize(phrases[key], model, out_dir / f"{key}.ogg")
-        manifest[key] = digest(voice_tag, phrases[key])
+        print(f"[{i}/{len(jobs)}] {key}: {audible[key]}", flush=True)
+        synthesize(audible[key], model, out_dir / f"{key}.ogg")
+        manifest[key] = digest(voice_tag, audible[key])
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
 
     # Drop clips whose key no longer exists.
-    for stale in set(manifest) - set(phrases):
+    for stale in set(manifest) - set(audible):
         (out_dir / f"{stale}.ogg").unlink(missing_ok=True)
         del manifest[stale]
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
-    print(f"done: {len(jobs)} generated, {len(phrases)} total")
+    print(f"done: {len(jobs)} generated, {len(audible)} with audio, {len(phrases) - len(audible)} text-only")
     return 0
 
 

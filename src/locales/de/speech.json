@@ -18,5 +18,9 @@
   "level.memory.2": "Drei Paare",
   "level.memory.3": "Acht Paare",
   "level.memory.4": "Zwölf Paare",
-  "level.memory.5": "Buchstaben und Bilder"
+  "level.memory.5": "Buchstaben und Bilder",
+  "hint.not_quite": "Nicht ganz.",
+  "hint.glow": "Schau, es leuchtet!",
+  "balloon.gone": "Huch, der Ballon ist weggeflogen.",
+  "balloon.new": "Hier kommt ein neuer!"
 }
