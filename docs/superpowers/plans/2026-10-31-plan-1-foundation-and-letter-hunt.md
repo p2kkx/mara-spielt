@@ -230,7 +230,7 @@ interface SaveV1 { version: 1; settings: { theme: Theme; muted: boolean; locale:
 
 ### Task 8: Speech generation + sound check (human checkpoint)
 
-**Files:** Create `scripts/generate_speech.py`, `scripts/test_generate_speech.py`, `src/locales/de/speech.json`, `public/audio/de/*.ogg`, `public/audio/de/manifest.json`, `src/app/CheckSounds.svelte` (route `#/check-sounds`, J/N review + pasteable report).
+**Files:** Create `scripts/generate_speech.py`, `scripts/test_generate_speech.py`, `src/locales/de/speech.json`, `public/audio/de/*.ogg` (whole-sentence clips, see `sentences.json`), `public/audio/de/manifest.json`, `src/app/CheckSounds.svelte` (route `#/check-sounds`, J/N review + pasteable report).
 
 `speech.json` is a flat `key → spoken text` map. Key families:
 - `letter.<L>.name`, `letter.<L>.sound`

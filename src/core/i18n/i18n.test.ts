@@ -23,11 +23,9 @@ describe('i18n', () => {
     expect(t('profile.hello', { name: 'Mia' })).toBe('Hallo Mia!')
   })
 
-  it('derives spoken text for letters and words from words.json', () => {
-    expect(spokenText('letter.M.name')).toBe('Em')
-    expect(spokenText('letter.M.sound')).toBe('Mmm')
-    expect(spokenText('word.Maus')).toBe('Maus')
-    expect(spokenText('phrase.find')).toBe('Finde das')
+  it('returns the spoken text of hand-written phrases', () => {
+    expect(spokenText('ui.back')).toBe('Zurück')
+    expect(spokenText('phrase.press_any')).toBe('Drück eine Taste!')
   })
 
   it('returns undefined for a missing spoken key', () => {

@@ -1,4 +1,4 @@
-import { LETTERS, getLetter, type Example, type LetterEntry } from '../../content/letters'
+import { LETTERS, type Example } from '../../content/letters'
 
 export type KeyResult = 'correct' | 'wrong' | 'ignored'
 type KeyEventLike = { key: string; repeat: boolean }
@@ -22,30 +22,32 @@ export function nextTarget(rng: () => number, previous?: string, pool: readonly 
   return choices[Math.floor(rng() * choices.length)]
 }
 
-const PRAISE_COUNT = 6
+/*
+ * Every spoken output is ONE pre-rendered whole-sentence clip. Fragments are never joined at
+ * runtime, because stitched clips sound choppy. Keys are produced by scripts/generate_speech.py.
+ */
 
-function introduce(letter: string, example: Example, entry: LetterEntry): string[] {
-  return [
-    'phrase.this_is_the',
-    `letter.${letter}.name`,
-    ...(entry.sound ? [`letter.${letter}.sound`] : []),
-    'phrase.as_in',
-    `word.${example.word}`,
-  ]
-}
-
-/** Spoken after a correct key: praise, then "Das ist das Em. Mmm wie Maus." */
-export function successSpeech(letter: string, example: Example, rng: () => number, entry: LetterEntry = getLetter(letter)): string[] {
-  const n = Math.floor(rng() * PRAISE_COUNT) + 1
-  return [`praise.${n}`, ...introduce(letter, example, entry)]
+/** After a correct key: praise plus "Das ist das Em. Em wie Maus." as one clip. */
+export function successSpeech(example: Example): string[] {
+  return [`win.${example.word}`]
 }
 
 /** Level 1: any letter pressed is simply introduced, without praise. */
-export function discoverSpeech(letter: string, example: Example, entry: LetterEntry = getLetter(letter)): string[] {
-  return introduce(letter, example, entry)
+export function discoverSpeech(example: Example): string[] {
+  return [`intro.${example.word}`]
 }
 
-/** Gentle hint after a wrong key: says what was pressed and where the target is. */
-export function hintSpeech(target: string, pressed: string): string[] {
-  return ['phrase.that_was', `letter.${pressed}.name`, 'phrase.find', `letter.${target}.name`, 'phrase.here_it_is']
+/** Gentle hint after a wrong key: tells which letter to look for. */
+export function hintSpeech(target: string): string[] {
+  return [`hint.${target}`]
+}
+
+/** "Finde das Em." (or "Finde das kleine Em." for lowercase targets). */
+export function askSpeech(target: string, small = false): string[] {
+  return [`${small ? 'ask_small' : 'ask'}.${target}`]
+}
+
+/** The balloon floated away, a new one comes, and the new target is announced. */
+export function balloonSpeech(target: string): string[] {
+  return [`balloon.${target}`]
 }

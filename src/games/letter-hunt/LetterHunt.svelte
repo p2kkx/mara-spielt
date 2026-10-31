@@ -5,7 +5,7 @@
   import type { GameApi } from '../types'
   import Balloon from './Balloon.svelte'
   import Celebration from './Celebration.svelte'
-  import { discoverSpeech, evaluateKey, hintSpeech, nextTarget, normalizeKey, successSpeech } from './logic'
+  import { askSpeech, balloonSpeech, discoverSpeech, evaluateKey, hintSpeech, nextTarget, normalizeKey, successSpeech } from './logic'
   import OnScreenKeyboard from './OnScreenKeyboard.svelte'
 
   let { level, api }: { level: number; api: GameApi } = $props()
@@ -32,15 +32,14 @@
   })
   onDestroy(() => { alive = false })
 
-  function startRound(prefix: string[] = []) {
+  function startRound(afterBalloon = false) {
     round++
     example = null
     flash = null
     target = nextTarget(api.rng, target ?? undefined)
     shown = target
     glow = level === 2 ? target : null
-    const ask = level === 5 ? ['phrase.small_letter', `letter.${target}.name`] : ['phrase.find', `letter.${target}.name`]
-    api.speak([...prefix, ...ask])
+    api.speak(afterBalloon ? balloonSpeech(target) : askSpeech(target, level === 5))
   }
 
   function discover(letter: string) {
@@ -56,7 +55,7 @@
     } else {
       api.jingle('pop')
     }
-    api.speak(discoverSpeech(letter, example))
+    api.speak(discoverSpeech(example))
   }
 
   async function win(letter: string) {
@@ -67,7 +66,7 @@
     shown = letter
     celebrations++
     const { offerNextLevel } = api.success()
-    await Promise.all([api.speak(successSpeech(letter, example, api.rng)), sleep(1600)])
+    await Promise.all([api.speak(successSpeech(example)), sleep(1600)])
     if (!alive) return
     busy = false
     if (offerNextLevel) {
@@ -82,14 +81,14 @@
     api.jingle('gentle')
     flash = { key: pressed, kind: 'wrong' }
     glow = target
-    api.speak(hintSpeech(target!, pressed))
+    api.speak(hintSpeech(target!))
     setTimeout(() => { if (alive && flash?.kind === 'wrong') flash = null }, 700)
   }
 
   function balloonGone() {
     if (busy || offer) return
     api.jingle('gentle')
-    startRound(['phrase.balloon_gone'])
+    startRound(true)
   }
 
   function onKey(e: KeyboardEvent) {

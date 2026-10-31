@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte'
-  import { spokenText } from '../core/i18n/i18n'
-  import { buildReport, orderKeys, type Clip, type Rating } from './checkSounds'
+    import { buildReport, orderKeys, type Clip, type Rating } from './checkSounds'
 
   // Developer page for adults: listen to every clip in turn, press J (good) or N (bad),
   // then paste the report back to the developer. Nothing is stored.
@@ -27,8 +26,8 @@
   onMount(async () => {
     try {
       if (set === 'default') {
-        const manifest = (await (await fetch(`${base}audio/de/manifest.json`)).json()) as Record<string, string>
-        clips = orderKeys(Object.keys(manifest)).map((id) => ({ id, url: `audio/de/${id}.ogg`, text: spokenText(id) ?? id }))
+        const texts = (await (await fetch(`${base}audio/de/texts.json`)).json()) as Record<string, string>
+        clips = orderKeys(Object.keys(texts)).map((id) => ({ id, url: `audio/de/${id}.ogg`, text: texts[id] }))
       } else {
         clips = (await (await fetch(`${base}audio-${set}/manifest.json`)).json()) as Clip[]
       }

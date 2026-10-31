@@ -2,21 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { buildReport, orderKeys, type Clip } from './checkSounds'
 
 describe('orderKeys', () => {
-  it('puts letters first (name before sound, alphabetical), other phrases next, words last', () => {
-    const keys = ['word.Auto', 'praise.1', 'letter.B.sound', 'letter.A.sound', 'letter.A.name', 'phrase.find', 'letter.B.name', 'word.Apfel']
+  it('groups sentence families, letters in alphabet order (Ä Ö Ü last), then intro/win by word, then the rest', () => {
+    const keys = ['ui.back', 'win.Auto', 'intro.Apfel', 'hint.A', 'ask.Z', 'ask.Ä', 'ask.A', 'balloon.B', 'ask_small.A', 'win.Apfel']
     expect(orderKeys(keys)).toEqual([
-      'letter.A.name', 'letter.A.sound', 'letter.B.name', 'letter.B.sound',
-      'phrase.find', 'praise.1', 'word.Apfel', 'word.Auto',
-    ])
-  })
-})
-
-describe('orderKeys with umlauts', () => {
-  it('keeps letters in alphabet order with Ä Ö Ü at the end and name before sound', () => {
-    const keys = ['letter.Ä.name', 'letter.A.sound', 'letter.Z.name', 'letter.A.name', 'letter.Ü.sound', 'letter.Ö.name', 'letter.Ä.sound']
-    expect(orderKeys(keys)).toEqual([
-      'letter.A.name', 'letter.A.sound', 'letter.Z.name',
-      'letter.Ä.name', 'letter.Ä.sound', 'letter.Ö.name', 'letter.Ü.sound',
+      'ask.A', 'ask.Z', 'ask.Ä', 'ask_small.A', 'hint.A', 'balloon.B',
+      'intro.Apfel', 'win.Apfel', 'win.Auto', 'ui.back',
     ])
   })
 })
