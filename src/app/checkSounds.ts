@@ -8,20 +8,25 @@ export type Rating = 'j' | 'n'
 
 import { LETTERS } from '../content/letters'
 
-const group = (key: string): number => (key.startsWith('letter.') ? 0 : key.startsWith('word.') ? 2 : 1)
+const LETTER_FAMILIES = ['ask', 'ask_small', 'hint', 'balloon']
+const WORD_FAMILIES = ['intro', 'win']
+const family = (key: string) => key.split('.')[0]
 
-/** Position of a letter clip: alphabet order (Ä Ö Ü last), name before sound. */
-function letterRank(key: string): number {
-  const [, letter, kind] = key.split('.')
-  return LETTERS.indexOf(letter) * 2 + (kind === 'sound' ? 1 : 0)
+/** Sort bucket: 0..3 letter-keyed sentence families, 4..5 word-keyed families, 6 everything else. */
+function bucket(key: string): number {
+  const f = family(key)
+  const li = LETTER_FAMILIES.indexOf(f)
+  if (li >= 0) return li
+  const wi = WORD_FAMILIES.indexOf(f)
+  return wi >= 0 ? LETTER_FAMILIES.length + wi : LETTER_FAMILIES.length + WORD_FAMILIES.length
 }
 
-/** Review order: letter names/sounds first, then phrases, then example words. */
+/** Review order: sentences per letter first (alphabet, Ä Ö Ü last), then per example word, then the rest. */
 export function orderKeys(keys: string[]): string[] {
   return [...keys].sort((a, b) => {
-    const g = group(a) - group(b)
-    if (g !== 0) return g
-    if (group(a) === 0) return letterRank(a) - letterRank(b)
+    const d = bucket(a) - bucket(b)
+    if (d !== 0) return d
+    if (bucket(a) < LETTER_FAMILIES.length) return LETTERS.indexOf(a.split('.')[1]) - LETTERS.indexOf(b.split('.')[1])
     return a.localeCompare(b, 'de')
   })
 }

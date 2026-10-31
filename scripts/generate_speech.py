@@ -2,8 +2,8 @@
 
 Usage: python3 scripts/generate_speech.py --locale de [--only PREFIX] [--force]
 
-Sources: src/locales/<locale>/speech.json (phrases, praise, UI) and words.json
-(letter names, sounds, example words). Output: public/audio/<locale>/<key>.ogg
+Sources: src/locales/<locale>/speech.json (UI phrases), sentences.json (templates) and
+words.json (letter names, example words). Output: public/audio/<locale>/<key>.ogg
 plus manifest.json (key -> sha1(voice + text)) so only changed clips are rebuilt.
 """
 import argparse
@@ -23,15 +23,24 @@ TRIM = (
 )
 
 
-def collect_phrases(speech: dict, words: dict) -> dict:
-    """Merge hand-written phrases with letter names, sounds and example words."""
+def collect_phrases(speech: dict, words: dict, sentences: dict) -> dict:
+    """Hand-written UI phrases plus whole sentences per letter and example word.
+
+    Every spoken output is one complete sentence rendered in a single piece (no joined fragments).
+    """
+    t = sentences["templates"]
+    praise = sentences["praise"]
     out = dict(speech)
+    n = 0
     for letter, entry in words.items():
-        out[f"letter.{letter}.name"] = entry["name"]
-        if entry.get("sound"):
-            out[f"letter.{letter}.sound"] = entry["sound"]
+        name = entry["name"]
+        for family in ("ask", "ask_small", "hint", "balloon"):
+            out[f"{family}.{letter}"] = t[family].format(name=name)
         for ex in entry["examples"]:
-            out[f"word.{ex['word']}"] = ex["word"]
+            word = ex["word"]
+            out[f"intro.{word}"] = t["intro"].format(name=name, word=word)
+            out[f"win.{word}"] = t["win"].format(name=name, word=word, praise=praise[n % len(praise)])
+            n += 1
     return out
 
 
@@ -74,7 +83,10 @@ def main() -> int:
     phrases = collect_phrases(
         json.loads((locale_dir / "speech.json").read_text("utf-8")),
         json.loads((locale_dir / "words.json").read_text("utf-8")),
+        json.loads((locale_dir / "sentences.json").read_text("utf-8")),
     )
+    # Texts of every clip, for the review page and for debugging.
+    (out_dir / "texts.json").write_text(json.dumps(phrases, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
     manifest_path = out_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text("utf-8")) if manifest_path.exists() else {}
 

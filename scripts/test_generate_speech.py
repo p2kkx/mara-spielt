@@ -9,23 +9,41 @@ def digest(voice, text):
 
 WORDS = {
     "A": {"name": "A", "sound": "Aaa", "examples": [{"word": "Apfel", "image": "1"}, {"word": "Auto", "image": "2"}]},
-    "C": {"name": "Ce", "sound": None, "examples": [{"word": "Clown", "image": "3"}]},
+    "M": {"name": "Em", "sound": None, "examples": [{"word": "Maus", "image": "3"}]},
+}
+SENT = {
+    "templates": {
+        "intro": "Das ist das {name}. {name} wie {word}.",
+        "win": "{praise} Das ist das {name}. {name} wie {word}.",
+        "ask": "Finde das {name}.",
+        "ask_small": "Finde das kleine {name}.",
+        "hint": "Nicht ganz. Such das {name}.",
+        "balloon": "Huch! Finde das {name}.",
+    },
+    "praise": ["Super!", "Toll!"],
 }
 
 
-def test_collect_phrases_merges_letters_words_and_speech():
-    out = g.collect_phrases({"phrase.find": "Finde das"}, WORDS)
-    assert out["phrase.find"] == "Finde das"
-    assert out["letter.A.name"] == "A"
-    assert out["letter.A.sound"] == "Aaa"
-    assert out["word.Apfel"] == "Apfel"
-    assert out["word.Clown"] == "Clown"
+def test_collect_phrases_builds_whole_sentences_per_letter_and_word():
+    out = g.collect_phrases({"phrase.press_any": "Drück eine Taste!"}, WORDS, SENT)
+    assert out["phrase.press_any"] == "Drück eine Taste!"
+    assert out["ask.M"] == "Finde das Em."
+    assert out["ask_small.M"] == "Finde das kleine Em."
+    assert out["hint.A"] == "Nicht ganz. Such das A."
+    assert out["balloon.M"] == "Huch! Finde das Em."
+    assert out["intro.Maus"] == "Das ist das Em. Em wie Maus."
 
 
-def test_collect_phrases_skips_null_sounds():
-    out = g.collect_phrases({}, WORDS)
-    assert "letter.C.sound" not in out
-    assert out["letter.C.name"] == "Ce"
+def test_win_sentences_cycle_through_the_praise_list_in_example_order():
+    out = g.collect_phrases({}, WORDS, SENT)
+    assert out["win.Apfel"] == "Super! Das ist das A. A wie Apfel."
+    assert out["win.Auto"] == "Toll! Das ist das A. A wie Auto."
+    assert out["win.Maus"] == "Super! Das ist das Em. Em wie Maus."
+
+
+def test_no_fragment_keys_are_produced():
+    out = g.collect_phrases({}, WORDS, SENT)
+    assert not any(k.startswith(("letter.", "word.", "praise.")) for k in out)
 
 
 def test_plan_jobs_returns_new_and_changed_keys_only():
@@ -35,11 +53,8 @@ def test_plan_jobs_returns_new_and_changed_keys_only():
 
 
 def test_plan_jobs_reruns_everything_when_the_voice_changes():
-    phrases = {"a": "eins"}
-    manifest = {"a": digest("old-voice", "eins")}
-    assert g.plan_jobs(phrases, manifest, "new-voice") == ["a"]
+    assert g.plan_jobs({"a": "eins"}, {"a": digest("old", "eins")}, "new") == ["a"]
 
 
 def test_plan_jobs_returns_nothing_when_unchanged():
-    phrases = {"a": "eins"}
-    assert g.plan_jobs(phrases, {"a": digest("v", "eins")}, "v") == []
+    assert g.plan_jobs({"a": "eins"}, {"a": digest("v", "eins")}, "v") == []
