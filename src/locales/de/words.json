@@ -1,1 +1,504 @@
-{}
+{
+  "A": {
+    "name": "A",
+    "sound": "Aaa",
+    "examples": [
+      {
+        "word": "Apfel",
+        "image": "1F34E"
+      },
+      {
+        "word": "Auto",
+        "image": "1F697"
+      },
+      {
+        "word": "Affe",
+        "image": "1F412"
+      },
+      {
+        "word": "Ananas",
+        "image": "1F34D"
+      }
+    ]
+  },
+  "B": {
+    "name": "Be",
+    "sound": "Be",
+    "examples": [
+      {
+        "word": "Ball",
+        "image": "26BD"
+      },
+      {
+        "word": "Banane",
+        "image": "1F34C"
+      },
+      {
+        "word": "Bär",
+        "image": "1F43B"
+      },
+      {
+        "word": "Bus",
+        "image": "1F68C"
+      }
+    ]
+  },
+  "C": {
+    "name": "Ce",
+    "sound": "Ke",
+    "examples": [
+      {
+        "word": "Clown",
+        "image": "1F921"
+      }
+    ]
+  },
+  "D": {
+    "name": "De",
+    "sound": "De",
+    "examples": [
+      {
+        "word": "Dino",
+        "image": "1F995"
+      },
+      {
+        "word": "Dusche",
+        "image": "1F6BF"
+      },
+      {
+        "word": "Drache",
+        "image": "1F409"
+      }
+    ]
+  },
+  "E": {
+    "name": "E",
+    "sound": "Eee",
+    "examples": [
+      {
+        "word": "Elefant",
+        "image": "1F418"
+      },
+      {
+        "word": "Erdbeere",
+        "image": "1F353"
+      },
+      {
+        "word": "Engel",
+        "image": "1F47C"
+      }
+    ]
+  },
+  "F": {
+    "name": "Eff",
+    "sound": "Fff",
+    "examples": [
+      {
+        "word": "Fisch",
+        "image": "1F41F"
+      },
+      {
+        "word": "Frosch",
+        "image": "1F438"
+      },
+      {
+        "word": "Feuer",
+        "image": "1F525"
+      },
+      {
+        "word": "Fuchs",
+        "image": "1F98A"
+      }
+    ]
+  },
+  "G": {
+    "name": "Ge",
+    "sound": "Ge",
+    "examples": [
+      {
+        "word": "Giraffe",
+        "image": "1F992"
+      },
+      {
+        "word": "Gitarre",
+        "image": "1F3B8"
+      },
+      {
+        "word": "Geschenk",
+        "image": "1F381"
+      },
+      {
+        "word": "Gurke",
+        "image": "1F952"
+      }
+    ]
+  },
+  "H": {
+    "name": "Ha",
+    "sound": "Hhh",
+    "examples": [
+      {
+        "word": "Hase",
+        "image": "1F430"
+      },
+      {
+        "word": "Haus",
+        "image": "1F3E0"
+      },
+      {
+        "word": "Hund",
+        "image": "1F436"
+      }
+    ]
+  },
+  "I": {
+    "name": "I",
+    "sound": "Iii",
+    "examples": [
+      {
+        "word": "Igel",
+        "image": "1F994"
+      },
+      {
+        "word": "Insel",
+        "image": "1F3DD"
+      }
+    ]
+  },
+  "J": {
+    "name": "Jott",
+    "sound": "Jjj",
+    "examples": [
+      {
+        "word": "Jacke",
+        "image": "1F9E5"
+      },
+      {
+        "word": "Junge",
+        "image": "1F466"
+      },
+      {
+        "word": "Jeans",
+        "image": "1F456"
+      }
+    ]
+  },
+  "K": {
+    "name": "Ka",
+    "sound": "Ke",
+    "examples": [
+      {
+        "word": "Katze",
+        "image": "1F431"
+      },
+      {
+        "word": "Kuh",
+        "image": "1F42E"
+      },
+      {
+        "word": "Kuchen",
+        "image": "1F370"
+      },
+      {
+        "word": "Krone",
+        "image": "1F451"
+      }
+    ]
+  },
+  "L": {
+    "name": "El",
+    "sound": "Lll",
+    "examples": [
+      {
+        "word": "Löwe",
+        "image": "1F981"
+      },
+      {
+        "word": "Löffel",
+        "image": "1F944"
+      },
+      {
+        "word": "Lastwagen",
+        "image": "1F69A"
+      },
+      {
+        "word": "Lampe",
+        "image": "1F4A1"
+      }
+    ]
+  },
+  "M": {
+    "name": "Em",
+    "sound": "Mmm",
+    "examples": [
+      {
+        "word": "Maus",
+        "image": "1F42D"
+      },
+      {
+        "word": "Mond",
+        "image": "1F319"
+      },
+      {
+        "word": "Melone",
+        "image": "1F348"
+      }
+    ]
+  },
+  "N": {
+    "name": "En",
+    "sound": "Nnn",
+    "examples": [
+      {
+        "word": "Nase",
+        "image": "1F443"
+      },
+      {
+        "word": "Nudeln",
+        "image": "1F35D"
+      },
+      {
+        "word": "Nashorn",
+        "image": "1F98F"
+      }
+    ]
+  },
+  "O": {
+    "name": "O",
+    "sound": "Ooo",
+    "examples": [
+      {
+        "word": "Ohr",
+        "image": "1F442"
+      },
+      {
+        "word": "Orange",
+        "image": "1F34A"
+      },
+      {
+        "word": "Oma",
+        "image": "1F475"
+      }
+    ]
+  },
+  "P": {
+    "name": "Pe",
+    "sound": "Pe",
+    "examples": [
+      {
+        "word": "Pinguin",
+        "image": "1F427"
+      },
+      {
+        "word": "Pizza",
+        "image": "1F355"
+      },
+      {
+        "word": "Pilz",
+        "image": "1F344"
+      },
+      {
+        "word": "Panda",
+        "image": "1F43C"
+      }
+    ]
+  },
+  "Q": {
+    "name": "Ku",
+    "sound": "Kwe",
+    "examples": [
+      {
+        "word": "Qualle",
+        "image": "1FABC"
+      }
+    ]
+  },
+  "R": {
+    "name": "Er",
+    "sound": "Rrr",
+    "examples": [
+      {
+        "word": "Rakete",
+        "image": "1F680"
+      },
+      {
+        "word": "Rose",
+        "image": "1F339"
+      },
+      {
+        "word": "Regenbogen",
+        "image": "1F308"
+      }
+    ]
+  },
+  "S": {
+    "name": "Es",
+    "sound": "Sss",
+    "examples": [
+      {
+        "word": "Sonne",
+        "image": "1F31E"
+      },
+      {
+        "word": "Salat",
+        "image": "1F957"
+      },
+      {
+        "word": "Segelboot",
+        "image": "26F5"
+      }
+    ]
+  },
+  "T": {
+    "name": "Te",
+    "sound": "Te",
+    "examples": [
+      {
+        "word": "Tiger",
+        "image": "1F405"
+      },
+      {
+        "word": "Tomate",
+        "image": "1F345"
+      },
+      {
+        "word": "Torte",
+        "image": "1F382"
+      },
+      {
+        "word": "Tasse",
+        "image": "1F375"
+      }
+    ]
+  },
+  "U": {
+    "name": "U",
+    "sound": "Uuu",
+    "examples": [
+      {
+        "word": "Uhr",
+        "image": "23F0"
+      },
+      {
+        "word": "Uhu",
+        "image": "1F989"
+      },
+      {
+        "word": "Ufo",
+        "image": "1F6F8"
+      }
+    ]
+  },
+  "V": {
+    "name": "Vau",
+    "sound": "Fff",
+    "examples": [
+      {
+        "word": "Vogel",
+        "image": "1F426"
+      },
+      {
+        "word": "Vulkan",
+        "image": "1F30B"
+      },
+      {
+        "word": "Violine",
+        "image": "1F3BB"
+      }
+    ]
+  },
+  "W": {
+    "name": "We",
+    "sound": "Wwww",
+    "examples": [
+      {
+        "word": "Wal",
+        "image": "1F433"
+      },
+      {
+        "word": "Wassermelone",
+        "image": "1F349"
+      },
+      {
+        "word": "Wolf",
+        "image": "1F43A"
+      }
+    ]
+  },
+  "X": {
+    "name": "Ix",
+    "sound": "Iks",
+    "examples": [
+      {
+        "word": "Xylofon",
+        "image": "1F3B5"
+      }
+    ]
+  },
+  "Y": {
+    "name": "Ypsilon",
+    "sound": "Üüü",
+    "examples": [
+      {
+        "word": "Yo-Yo",
+        "image": "1FA80"
+      }
+    ]
+  },
+  "Z": {
+    "name": "Zett",
+    "sound": "Zzz",
+    "examples": [
+      {
+        "word": "Zebra",
+        "image": "1F993"
+      },
+      {
+        "word": "Zitrone",
+        "image": "1F34B"
+      },
+      {
+        "word": "Zug",
+        "image": "1F686"
+      },
+      {
+        "word": "Zahn",
+        "image": "1F9B7"
+      }
+    ]
+  },
+  "Ä": {
+    "name": "Ä",
+    "sound": "Ääh",
+    "examples": [
+      {
+        "word": "Äpfel",
+        "image": "1F34E"
+      },
+      {
+        "word": "Ähre",
+        "image": "1F33E"
+      }
+    ]
+  },
+  "Ö": {
+    "name": "Ö",
+    "sound": "Öööh",
+    "examples": [
+      {
+        "word": "Öl",
+        "image": "1F6E2"
+      }
+    ]
+  },
+  "Ü": {
+    "name": "Ü",
+    "sound": "Üüü",
+    "examples": [
+      {
+        "word": "Überraschungsei",
+        "image": "1F95A"
+      }
+    ]
+  }
+}
