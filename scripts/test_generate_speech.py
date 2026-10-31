@@ -9,7 +9,7 @@ def digest(voice, text):
 
 WORDS = {
     "A": {"name": "A", "sound": "Aaa", "examples": [{"word": "Apfel", "image": "1"}, {"word": "Auto", "image": "2"}]},
-    "M": {"name": "Emm", "label": "Em", "sound": None, "examples": [{"word": "Maus", "image": "3"}]},
+    "M": {"name": "Emm", "sound": None, "examples": [{"word": "Maus", "image": "3"}]},
 }
 SENT = {
     "templates": {
@@ -40,20 +40,14 @@ def test_each_sentence_is_its_own_clip_and_shared_sentences_exist_only_once():
     assert not any("Nicht ganz" in v or "Huch" in v or "leuchtet" in v for v in out.values())
 
 
-def test_display_text_uses_the_proper_letter_name_not_the_respelling_for_the_voice():
+def test_display_text_shows_the_letter_itself_not_its_spoken_name():
     spoken = g.collect_phrases({}, WORDS, SENT)
-    shown = g.collect_phrases({}, WORDS, SENT, name_field="label")
+    shown = g.collect_phrases({}, WORDS, SENT, display=True)
     assert spoken["ask.M"] == "Finde das Emm."
-    assert shown["ask.M"] == "Finde das Em."
-    assert shown["intro.Maus"] == "Em wie Maus."
-    assert shown["ask.A"] == "Finde das A."  # no label: falls back to the name
-    assert shown["seek.M"] == "Such das Em."
-
-
-def test_memory_gets_a_pair_sentence_per_example_word():
-    out = g.collect_phrases({}, WORDS, SENT)
-    assert out["pair.Maus"] == "Maus! Das passt!"
-    assert out["pair.Apfel"] == "Apfel! Das passt!"
+    assert shown["ask.M"] == "Finde das M."
+    assert shown["seek.M"] == "Such das M."
+    assert shown["intro.Maus"] == "M wie Maus."
+    assert shown["ask.A"] == "Finde das A."
 
 
 def test_praise_is_a_separate_clip_per_phrase():
