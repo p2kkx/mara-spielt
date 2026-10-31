@@ -43,6 +43,7 @@ The three goals carry equal weight:
 
 - UI and speech: **German**. Code, comments, commits and docs: **English**.
 - **Static site only**, deployable to e.g. GitHub Pages.
+- **All build tooling runs in Docker**, so the host stays clean and others can build easily (host needs only Docker + git).
 - **Images from open sources only** (CC0 / CC-BY / OFL), with attribution tracked in-repo.
 - Repo: `git@github.com:p2kkx/mara-spielt.git`, committed regularly.
 
