@@ -2,7 +2,8 @@
   import { t } from '../core/i18n/i18n'
   import { games } from '../games/registry'
   import BackButton from './BackButton.svelte'
-  import { audio, currentProfile, app, go, img } from './state.svelte'
+  import { currentProfile, app, go, img } from './state.svelte'
+  import { speakOn } from './speakOn'
 
   const stars = $derived((app.save, currentProfile()?.stars ?? 0))
 </script>
@@ -16,15 +17,14 @@
         data-testid="game-{g.id}"
         aria-label={t(g.titleKey)}
         onclick={() => go({ name: 'levels', gameId: g.id })}
-        onpointerenter={() => audio.speak([g.titleKey])}
-        onfocus={() => audio.speak([g.titleKey])}
+        use:speakOn={[g.titleKey]}
       >
         <img src={img(g.icon)} alt="" />
         <span>{t(g.titleKey)}</span>
       </button>
     {/each}
   </div>
-  <div class="stars" role="status" aria-label={t('ui.stars')} data-testid="stars" onpointerenter={() => audio.speak(['ui.stars'])}>
+  <div class="stars" role="status" aria-label={t('ui.stars')} data-testid="stars">
     <img src={img('2B50')} alt="" /><span>{stars}</span>
   </div>
   <button class="lock" aria-label={t('ui.lock')} data-testid="lock" onclick={() => go({ name: 'parent' })}>
