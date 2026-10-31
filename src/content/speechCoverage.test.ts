@@ -22,11 +22,24 @@ describe('speech coverage (de)', () => {
     expect(missing).toEqual([])
   })
 
-  it('lists every clip with its spoken text, with no orphans left behind', () => {
+  it('has no orphan clips: every rendered clip has a text, a spoken text and a file', () => {
     const texts = JSON.parse(readFileSync(`${dir}/texts.json`, 'utf8')) as Record<string, string>
-    for (const k of Object.keys(texts)) expect(existsSync(`${dir}/${k}.ogg`), k).toBe(true)
-    const onDisk = (JSON.parse(readFileSync(`${dir}/manifest.json`, 'utf8')) as Record<string, string>)
-    expect(Object.keys(onDisk).sort()).toEqual(Object.keys(texts).sort())
+    const spoken = JSON.parse(readFileSync(`${dir}/spoken.json`, 'utf8')) as Record<string, string>
+    const rendered = Object.keys(JSON.parse(readFileSync(`${dir}/manifest.json`, 'utf8')) as Record<string, string>)
+    for (const k of rendered) {
+      expect(texts[k], `text for ${k}`).toBeTruthy()
+      expect(spoken[k], `spoken text for ${k}`).toBeTruthy()
+      expect(existsSync(`${dir}/${k}.ogg`), k).toBe(true)
+    }
+    // Texts without a clip are allowed: audio for new games is rendered only after the audio is approved.
+    expect(Object.keys(texts).length).toBeGreaterThanOrEqual(rendered.length)
+  })
+
+  it('shows the proper letter name on screen, not the respelling given to the voice', () => {
+    const texts = JSON.parse(readFileSync(`${dir}/texts.json`, 'utf8')) as Record<string, string>
+    const spoken = JSON.parse(readFileSync(`${dir}/spoken.json`, 'utf8')) as Record<string, string>
+    expect(texts['ask.M']).toBe('Finde das Em.')
+    expect(spoken['ask.M']).toBe('Finde das Emm.')
   })
 
   it('uses whole sentences, never joined fragments', () => {

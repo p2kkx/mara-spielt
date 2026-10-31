@@ -8,7 +8,8 @@ export const LETTERS: readonly string[] = [
 ]
 
 export type Example = { word: string; image: string }
-export type LetterEntry = { name: string; sound: string | null; examples: Example[] }
+/** `name` is what the voice is given (phonetic); `label` is the proper spelling to show on screen. */
+export type LetterEntry = { name: string; label?: string; sound: string | null; examples: Example[] }
 
 export function getLetter(letter: string): LetterEntry {
   const entry = (wordsData() as Record<string, LetterEntry>)[letter]

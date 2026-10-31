@@ -9,7 +9,7 @@ def digest(voice, text):
 
 WORDS = {
     "A": {"name": "A", "sound": "Aaa", "examples": [{"word": "Apfel", "image": "1"}, {"word": "Auto", "image": "2"}]},
-    "M": {"name": "Em", "sound": None, "examples": [{"word": "Maus", "image": "3"}]},
+    "M": {"name": "Emm", "label": "Em", "sound": None, "examples": [{"word": "Maus", "image": "3"}]},
 }
 SENT = {
     "templates": {
@@ -26,11 +26,20 @@ SENT = {
 def test_collect_phrases_builds_whole_sentences_per_letter_and_word():
     out = g.collect_phrases({"phrase.press_any": "Drück eine Taste!"}, WORDS, SENT)
     assert out["phrase.press_any"] == "Drück eine Taste!"
-    assert out["ask.M"] == "Finde das Em."
-    assert out["ask_small.M"] == "Finde das kleine Em."
+    assert out["ask.M"] == "Finde das Emm."
+    assert out["ask_small.M"] == "Finde das kleine Emm."
     assert out["hint.A"] == "Nicht ganz. Such das A."
-    assert out["balloon.M"] == "Huch! Finde das Em."
-    assert out["intro.Maus"] == "Em wie Maus."
+    assert out["balloon.M"] == "Huch! Finde das Emm."
+    assert out["intro.Maus"] == "Emm wie Maus."
+
+
+def test_display_text_uses_the_proper_letter_name_not_the_respelling_for_the_voice():
+    spoken = g.collect_phrases({}, WORDS, SENT)
+    shown = g.collect_phrases({}, WORDS, SENT, name_field="label")
+    assert spoken["ask.M"] == "Finde das Emm."
+    assert shown["ask.M"] == "Finde das Em."
+    assert shown["intro.Maus"] == "Em wie Maus."
+    assert shown["ask.A"] == "Finde das A."  # no label: falls back to the name
 
 
 def test_praise_is_a_separate_clip_per_phrase():

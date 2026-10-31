@@ -1,6 +1,7 @@
 import { browserAudioDeps, createAudio } from '../core/audio/audio'
 import { grantConsent, hasConsent, revokeConsent } from '../core/storage/consent'
 import { activeProfile, createStore } from '../core/storage/storage'
+import { createCaptionController } from './captions'
 import { href, parseRoute, type Route } from './router'
 
 const consented = hasConsent()
@@ -42,6 +43,29 @@ store.subscribe((s) => {
 window.addEventListener('hashchange', () => {
   app.route = parseRoute(location.hash)
 })
+
+/** The text being read aloud, shown on screen by <Captions />. */
+export const captionState = $state({ text: '' })
+let captionTexts: Record<string, string> = {}
+const captionTextsReady: Promise<void> = fetch(`${import.meta.env.BASE_URL}audio/de/texts.json`)
+  .then((r) => (r.ok ? r.json() : {}))
+  .then((t) => { captionTexts = t })
+  .catch(() => {})
+const captions = createCaptionController((t) => { captionState.text = t }, () => captionTexts)
+
+/** All speech goes through here so the spoken text is always shown on screen too. */
+export const speech = {
+  speak(keys: string[]): Promise<void> {
+    const done = audio.speak(keys)
+    // The first speech after a fresh page load can start before the texts have arrived.
+    void captionTextsReady.then(() => captions.show(keys, done))
+    return done
+  },
+  stop(): void {
+    captions.hide()
+    audio.stop()
+  },
+}
 
 // Browsers only allow sound after a user gesture: unlock audio on the first click or key press.
 for (const type of ['pointerdown', 'keydown'] as const) {

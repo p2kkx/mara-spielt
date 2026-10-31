@@ -140,9 +140,9 @@
 
 <style>
   main { position: absolute; inset: 0; }
-  .letter { position: absolute; left: 330px; top: 40px; width: 500px; text-align: center; font-size: 460px; line-height: 1.05; font-weight: 600; color: var(--brand); }
-  .idle { position: absolute; left: 600px; top: 120px; width: 400px; height: 400px; opacity: 0.8; }
-  .example { position: absolute; left: 880px; top: 90px; width: 420px; display: flex; flex-direction: column; align-items: center; font-size: 64px; }
+  .letter { position: absolute; left: 330px; top: 120px; width: 500px; text-align: center; font-size: 400px; line-height: 1.05; font-weight: 600; color: var(--brand); }
+  .idle { position: absolute; left: 600px; top: 170px; width: 400px; height: 400px; opacity: 0.8; }
+  .example { position: absolute; left: 880px; top: 150px; width: 420px; display: flex; flex-direction: column; align-items: center; font-size: 64px; }
   .example img { width: 340px; height: 340px; }
   .offer { position: absolute; inset: 0; z-index: 5; background: rgba(255, 255, 255, 0.85); display: flex; gap: 100px; align-items: center; justify-content: center; }
   .offer button { width: 340px; height: 340px; border-radius: 60px; background: #fff; box-shadow: 0 12px 0 var(--brand); display: grid; place-items: center; }

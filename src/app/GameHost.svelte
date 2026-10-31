@@ -5,7 +5,7 @@
   import { gameById } from '../games/registry'
   import type { GameApi } from '../games/types'
   import BackButton from './BackButton.svelte'
-  import { audio, currentProfile, go, store } from './state.svelte'
+  import { audio, currentProfile, go, speech, store } from './state.svelte'
 
   let { gameId, level }: { gameId: string; level: number } = $props()
   const game = $derived(gameById(gameId))
@@ -13,8 +13,8 @@
   const seed = params.get('seed')
 
   const api: GameApi = {
-    speak: (keys) => audio.speak(keys),
-    stopSpeech: () => audio.stop(),
+    speak: (keys) => speech.speak(keys),
+    stopSpeech: () => speech.stop(),
     jingle: (n) => audio.jingle(n),
     success() {
       const p = currentProfile()
@@ -42,7 +42,7 @@
   $effect(() => {
     if (!game || level > game.levels.length) go({ name: 'levels', gameId })
   })
-  onDestroy(() => audio.stop())
+  onDestroy(() => speech.stop())
 </script>
 
 <BackButton to={{ name: 'levels', gameId }} />
