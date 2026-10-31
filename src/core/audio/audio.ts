@@ -1,5 +1,4 @@
 import type { Locale } from '../i18n/i18n'
-import { spokenText } from '../i18n/i18n'
 import { createSynth } from './jingles'
 
 export type JingleName = 'success' | 'levelUp' | 'gentle' | 'pop'
@@ -16,8 +15,6 @@ export interface AudioDeps {
   baseUrl: string
   locale: Locale
   play: (url: string, signal: AbortSignal) => Promise<'ok' | 'missing'>
-  fallback: (text: string, signal: AbortSignal) => Promise<void>
-  text: (key: string) => string | undefined
   synth: (name: JingleName) => void
   unlock?: () => Promise<void>
 }
@@ -59,10 +56,8 @@ export function createAudio(deps: AudioDeps): AudioService {
         const url = `${deps.baseUrl}audio/${deps.locale}/${key}.ogg`
         const res = await abortable(deps.play(url, ctl.signal).catch(() => 'missing' as const), ctl.signal)
         if (res === 'aborted') return
-        if (res === 'missing') {
-          const text = deps.text(key)
-          if (text) await abortable(deps.fallback(text, ctl.signal).catch(() => {}), ctl.signal)
-        }
+        // A missing or blocked clip is skipped silently: never a second (browser) voice.
+        if (res === 'missing') console.warn(`[audio] clip missing or blocked: ${key}`)
       }
       if (current === ctl) current = null
     },
@@ -73,7 +68,6 @@ export function createAudio(deps: AudioDeps): AudioService {
 export function browserAudioDeps(): Omit<AudioDeps, 'baseUrl' | 'locale'> {
   const synth = createSynth()
   return {
-    text: spokenText,
     synth: synth.play,
     unlock: synth.unlock,
     play: (url, signal) =>
@@ -87,20 +81,6 @@ export function browserAudioDeps(): Omit<AudioDeps, 'baseUrl' | 'locale'> {
         el.addEventListener('error', () => done('missing'), { once: true })
         signal.addEventListener('abort', () => { el.pause(); done('ok') }, { once: true })
         el.play().catch(() => done('missing'))
-      }),
-    fallback: (text, signal) =>
-      new Promise((resolve, reject) => {
-        const synthApi = window.speechSynthesis
-        if (!synthApi) return reject(new Error('no speech synthesis'))
-        const voice = synthApi.getVoices().find((v) => v.lang.toLowerCase().startsWith('de'))
-        if (!voice) return reject(new Error('no german voice'))
-        const u = new SpeechSynthesisUtterance(text)
-        u.voice = voice
-        u.lang = voice.lang
-        u.onend = () => resolve()
-        u.onerror = () => reject(new Error('speech error'))
-        signal.addEventListener('abort', () => { synthApi.cancel(); resolve() }, { once: true })
-        synthApi.speak(u)
       }),
   }
 }
