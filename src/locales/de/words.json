@@ -51,8 +51,7 @@
         "word": "Clown",
         "image": "1F921"
       }
-    ],
-    "label": "Ce"
+    ]
   },
   "D": {
     "name": "De",
@@ -226,8 +225,7 @@
         "word": "Lampe",
         "image": "1F4A1"
       }
-    ],
-    "label": "El"
+    ]
   },
   "M": {
     "name": "Emm",
@@ -245,8 +243,7 @@
         "word": "Melone",
         "image": "1F348"
       }
-    ],
-    "label": "Em"
+    ]
   },
   "N": {
     "name": "Enn",
@@ -264,8 +261,7 @@
         "word": "Nashorn",
         "image": "1F98F"
       }
-    ],
-    "label": "En"
+    ]
   },
   "O": {
     "name": "O",
@@ -409,8 +405,7 @@
         "word": "Violine",
         "image": "1F3BB"
       }
-    ],
-    "label": "Vau"
+    ]
   },
   "W": {
     "name": "We",
@@ -448,8 +443,7 @@
         "word": "Yo-Yo",
         "image": "1FA80"
       }
-    ],
-    "label": "Ypsilon"
+    ]
   },
   "Z": {
     "name": "Zett",
@@ -485,8 +479,7 @@
         "word": "Ähre",
         "image": "1F33E"
       }
-    ],
-    "label": "Ä"
+    ]
   },
   "Ö": {
     "name": "Ö",

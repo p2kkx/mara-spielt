@@ -24,21 +24,22 @@ _LEAD = "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.03"
 TRIM = f"{_LEAD},areverse,{_LEAD},areverse"
 
 
-def collect_phrases(speech: dict, words: dict, sentences: dict, name_field: str = "name") -> dict:
+def collect_phrases(speech: dict, words: dict, sentences: dict, display: bool = False) -> dict:
     """Hand-written UI phrases plus whole sentences per letter and example word.
 
     Every spoken output is one complete sentence rendered in a single piece. The praise lines
     are separate clips (praise.1 ...), played before a sentence, never inside one.
 
-    `name_field="name"` gives the text for the voice (phonetic respellings such as "Emm");
-    `name_field="label"` gives the text to show on screen (proper spelling "Em", falling back to name).
+    `display=False` gives the text for the voice (letter names, phonetic respellings such as "Emm");
+    `display=True` gives the text to show on screen, where a letter is written as the letter itself
+    ("Finde das M.", not "Finde das Em."): children learn the symbol, not its spoken name.
     """
     t = sentences["templates"]
     out = dict(speech)
     for i, line in enumerate(sentences["praise"], 1):
         out[f"praise.{i}"] = line
     for letter, entry in words.items():
-        name = entry.get(name_field) or entry["name"]
+        name = letter if display else entry["name"]
         for family in ("ask", "ask_small", "seek"):
             out[f"{family}.{letter}"] = t[family].format(name=name)
         for ex in entry["examples"]:
@@ -104,7 +105,7 @@ def main() -> int:
     words_data = json.loads((locale_dir / "words.json").read_text("utf-8"))
     sentences_data = json.loads((locale_dir / "sentences.json").read_text("utf-8"))
     speech_data = json.loads((locale_dir / "speech.json").read_text("utf-8"))
-    shown = collect_phrases(speech_data, words_data, sentences_data, name_field="label")
+    shown = collect_phrases(speech_data, words_data, sentences_data, display=True)
     (out_dir / "texts.json").write_text(json.dumps(shown, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
     (out_dir / "spoken.json").write_text(json.dumps(phrases, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
     if args.texts_only:

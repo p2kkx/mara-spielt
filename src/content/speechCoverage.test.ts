@@ -35,10 +35,12 @@ describe('speech coverage (de)', () => {
     expect(Object.keys(texts).length).toBeGreaterThanOrEqual(rendered.length)
   })
 
-  it('shows the proper letter name on screen, not the respelling given to the voice', () => {
+  it('shows the letter itself on screen, not the spoken name given to the voice', () => {
     const texts = JSON.parse(readFileSync(`${dir}/texts.json`, 'utf8')) as Record<string, string>
     const spoken = JSON.parse(readFileSync(`${dir}/spoken.json`, 'utf8')) as Record<string, string>
-    expect(texts['ask.M']).toBe('Finde das Em.')
+    expect(texts['ask.M']).toBe('Finde das M.')
+    expect(texts['ask.Q']).toBe('Finde das Q.')
+    expect(texts['intro.Maus']).toBe('M wie Maus.')
     expect(spoken['ask.M']).toBe('Finde das Emm.')
   })
 
