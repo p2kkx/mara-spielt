@@ -1,0 +1,51 @@
+<script lang="ts">
+  import { onDestroy } from 'svelte'
+  import { createRng } from '../core/random'
+  import { recordSuccess } from '../core/rewards/rewards'
+  import { gameById } from '../games/registry'
+  import type { GameApi } from '../games/types'
+  import BackButton from './BackButton.svelte'
+  import { audio, currentProfile, go, store } from './state.svelte'
+
+  let { gameId, level }: { gameId: string; level: number } = $props()
+  const game = $derived(gameById(gameId))
+  const params = new URLSearchParams(location.search)
+  const seed = params.get('seed')
+
+  const api: GameApi = {
+    speak: (keys) => audio.speak(keys),
+    stopSpeech: () => audio.stop(),
+    jingle: (n) => audio.jingle(n),
+    success() {
+      const p = currentProfile()
+      const g = gameById(gameId)
+      if (!p || !g) return { offerNextLevel: false }
+      audio.jingle('success')
+      return { offerNextLevel: recordSuccess(store, p.id, gameId, level, g.levels.length).offerNextLevel }
+    },
+    loadState: <T,>() => currentProfile()?.games[gameId]?.state as T | undefined,
+    saveState(s) {
+      const p = currentProfile()
+      if (!p) return
+      store.update((save) => {
+        const prof = save.profiles.find((x) => x.id === p.id)!
+        const g = (prof.games[gameId] ??= { highestLevel: 1, successes: {} })
+        g.state = s
+      })
+    },
+    rng: createRng(seed === null ? undefined : Number(seed)),
+    param: (name) => params.get(name),
+    exit: () => go({ name: 'levels', gameId }),
+  }
+
+  $effect(() => {
+    if (!game || level > game.levels.length) go({ name: 'levels', gameId })
+  })
+  onDestroy(() => audio.stop())
+</script>
+
+<BackButton to={{ name: 'levels', gameId }} />
+{#if game && level <= game.levels.length}
+  {@const Game = game.component}
+  <Game {level} {api} />
+{/if}

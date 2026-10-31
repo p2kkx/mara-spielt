@@ -19,6 +19,8 @@ SHARED = {
     "1F984": "unicorn", "1F431": "cat face", "1F436": "dog face", "1F98A": "fox",
     "1F981": "lion", "1F989": "owl", "1F69C": "tractor", "1F478": "princess",
     "2B05": "left arrow", "2B50": "star", "1F512": "lock", "2699": "gear",
+    "1F524": "input latin letters", "1F50D": "magnifying glass", "1F4A1": "light bulb",
+    "1F3AF": "bullseye", "1F388": "balloon", "1F520": "input latin uppercase", "2705": "check mark",
 }
 
 

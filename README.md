@@ -10,7 +10,7 @@ Docker and git. Nothing else is installed on the host; all tooling runs in a con
 
 ```sh
 ./dev npm ci                  # install dependencies (once)
-./dev npm run dev             # dev server → http://localhost:5173/mara-spielt/
+./dev serve                   # dev server → http://localhost:5173/mara-spielt/
 ./dev npm test                # unit tests
 ./dev npm run e2e             # end-to-end tests (Playwright, Chromium)
 ./dev npm run build           # static build into dist/

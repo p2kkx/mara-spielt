@@ -27,6 +27,8 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F375.svg` – teacup
 - `1F381.svg` – gift
 - `1F382.svg` – birthday cake
+- `1F388.svg` – balloon
+- `1F3AF.svg` – bullseye
 - `1F3B5.svg` – musical note
 - `1F3B8.svg` – guitar
 - `1F3BB.svg` – violin
@@ -58,7 +60,10 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F478.svg` – princess
 - `1F47C.svg` – baby angel
 - `1F4A1.svg` – light bulb
+- `1F50D.svg` – magnifying glass
 - `1F512.svg` – lock
+- `1F520.svg` – input latin uppercase
+- `1F524.svg` – input latin letters
 - `1F525.svg` – fire
 - `1F680.svg` – rocket
 - `1F686.svg` – train
@@ -91,5 +96,6 @@ Files in `openmoji/` (named by Unicode hex code):
 - `2699.svg` – gear
 - `26BD.svg` – soccer ball
 - `26F5.svg` – sailboat
+- `2705.svg` – check mark
 - `2B05.svg` – left arrow
 - `2B50.svg` – star
