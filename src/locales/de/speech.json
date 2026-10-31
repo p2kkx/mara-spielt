@@ -22,5 +22,11 @@
   "hint.not_quite": "Nicht ganz.",
   "hint.glow": "Schau, es leuchtet!",
   "balloon.gone": "Huch, der Ballon ist weggeflogen.",
-  "balloon.new": "Hier kommt ein neuer!"
+  "balloon.new": "Hier kommt ein neuer!",
+  "game.puzzle.title": "Puzzle",
+  "puzzle.start": "Setz das Bild zusammen!",
+  "level.puzzle.1": "Vier Teile",
+  "level.puzzle.2": "Sechs Teile",
+  "level.puzzle.3": "Neun Teile",
+  "level.puzzle.4": "Zwölf Teile"
 }
