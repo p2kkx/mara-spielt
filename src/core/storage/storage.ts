@@ -1,0 +1,99 @@
+import { CURRENT_VERSION, defaultSave, migrate, type Profile, type SaveV1 } from './schema'
+
+export type { Profile, SaveV1, Theme } from './schema'
+
+const KEY = 'mara-spielt.save'
+
+export interface Store {
+  get(): SaveV1
+  update(fn: (s: SaveV1) => void): void
+  subscribe(fn: (s: SaveV1) => void): () => void
+  exportJson(): string
+  importJson(json: string): { ok: true } | { ok: false; reason: 'invalid' | 'newer-version' }
+}
+
+function defaultBackend(): Storage | null {
+  try {
+    return window.localStorage
+  } catch {
+    return null
+  }
+}
+
+export function createStore(backend: Storage | null = defaultBackend()): Store {
+  const listeners = new Set<(s: SaveV1) => void>()
+
+  function read(): SaveV1 {
+    try {
+      const raw = backend?.getItem(KEY)
+      if (raw) return migrate(JSON.parse(raw)) ?? defaultSave()
+    } catch {
+      /* unreadable storage or corrupt JSON: start fresh */
+    }
+    return defaultSave()
+  }
+
+  function persist(): void {
+    try {
+      backend?.setItem(KEY, JSON.stringify(state))
+    } catch {
+      /* quota or denied: keep in-memory state */
+    }
+  }
+
+  let state = read()
+  const notify = () => listeners.forEach((fn) => fn(state))
+
+  return {
+    get: () => state,
+    update(fn) {
+      const next = structuredClone(state)
+      fn(next)
+      state = next
+      persist()
+      notify()
+    },
+    subscribe(fn) {
+      listeners.add(fn)
+      return () => void listeners.delete(fn)
+    },
+    exportJson: () => JSON.stringify(state, null, 2),
+    importJson(json) {
+      let raw: unknown
+      try {
+        raw = JSON.parse(json)
+      } catch {
+        return { ok: false, reason: 'invalid' }
+      }
+      const version = (raw as { version?: unknown } | null)?.version
+      if (typeof version === 'number' && version > CURRENT_VERSION) return { ok: false, reason: 'newer-version' }
+      const migrated = migrate(raw)
+      if (!migrated) return { ok: false, reason: 'invalid' }
+      state = migrated
+      persist()
+      notify()
+      return { ok: true }
+    },
+  }
+}
+
+export function addProfile(store: Store, name: string, avatar: string): Profile {
+  const profile: Profile = { id: crypto.randomUUID(), name, avatar, stars: 0, games: {} }
+  store.update((s) => {
+    s.profiles.push(profile)
+    s.activeProfileId = profile.id
+  })
+  return profile
+}
+
+export function removeProfile(store: Store, id: string): void {
+  store.update((s) => {
+    s.profiles = s.profiles.filter((p) => p.id !== id)
+    if (s.activeProfileId === id) s.activeProfileId = null
+  })
+}
+
+export function activeProfile(store: Store): Profile | null {
+  const s = store.get()
+  return s.profiles.find((p) => p.id === s.activeProfileId) ?? null
+}
