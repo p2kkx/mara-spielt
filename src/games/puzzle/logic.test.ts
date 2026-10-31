@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest'
+import { createRng } from '../../core/random'
+import { BOARD, LEVELS, SNAP, TRAY, completionSpeech, isComplete, pieceSize, scatter, slotRect, snapsTo } from './logic'
+
+describe('geometry', () => {
+  it('has levels with 4, 6, 9 and 12 pieces and a ghost image only on level 1', () => {
+    expect(LEVELS.map((l) => l.cols * l.rows)).toEqual([4, 6, 9, 12])
+    expect(LEVELS.map((l) => l.ghost)).toEqual([true, false, false, false])
+  })
+
+  it('slots tile the board exactly, row by row', () => {
+    for (const spec of LEVELS) {
+      const n = spec.cols * spec.rows
+      const { w, h } = pieceSize(spec)
+      expect(w * spec.cols).toBeCloseTo(BOARD.w)
+      expect(h * spec.rows).toBeCloseTo(BOARD.h)
+      expect(slotRect(spec, 0)).toMatchObject({ x: BOARD.x, y: BOARD.y })
+      const last = slotRect(spec, n - 1)
+      expect(last.x + last.w).toBeCloseTo(BOARD.x + BOARD.w)
+      expect(last.y + last.h).toBeCloseTo(BOARD.y + BOARD.h)
+    }
+  })
+})
+
+describe('snapping', () => {
+  const spec = LEVELS[0]
+
+  it('snaps when the piece is dropped close to its own slot', () => {
+    const slot = slotRect(spec, 2)
+    expect(snapsTo(spec, 2, { x: slot.x + SNAP - 5, y: slot.y })).toBe(true)
+    expect(snapsTo(spec, 2, { x: slot.x, y: slot.y })).toBe(true)
+  })
+
+  it('does not snap when too far away, or when dropped on another slot', () => {
+    const slot = slotRect(spec, 2)
+    expect(snapsTo(spec, 2, { x: slot.x + SNAP + 40, y: slot.y })).toBe(false)
+    const other = slotRect(spec, 1)
+    expect(snapsTo(spec, 2, { x: other.x, y: other.y })).toBe(false)
+  })
+})
+
+describe('scatter', () => {
+  it('puts every piece fully inside the tray, one position per piece', () => {
+    for (const spec of LEVELS) {
+      const { w, h } = pieceSize(spec)
+      const spots = scatter(spec, createRng(5))
+      expect(spots).toHaveLength(spec.cols * spec.rows)
+      for (const p of spots) {
+        expect(p.x).toBeGreaterThanOrEqual(TRAY.x)
+        expect(p.y).toBeGreaterThanOrEqual(TRAY.y)
+        expect(p.x + w).toBeLessThanOrEqual(TRAY.x + TRAY.w + 0.01)
+        expect(p.y + h).toBeLessThanOrEqual(TRAY.y + TRAY.h + 0.01)
+      }
+    }
+  })
+
+  it('is repeatable for a seed and differs between seeds', () => {
+    const a = scatter(LEVELS[3], createRng(1))
+    expect(scatter(LEVELS[3], createRng(1))).toEqual(a)
+    expect(scatter(LEVELS[3], createRng(2))).not.toEqual(a)
+  })
+
+  it('never starts a piece on the board', () => {
+    for (const spec of LEVELS)
+      for (const p of scatter(spec, createRng(9))) expect(p.x).toBeGreaterThanOrEqual(BOARD.x + BOARD.w)
+  })
+})
+
+describe('completion', () => {
+  it('is complete only when every piece is placed', () => {
+    expect(isComplete([true, true, false])).toBe(false)
+    expect(isComplete([true, true, true])).toBe(true)
+    expect(isComplete([])).toBe(false)
+  })
+
+  it('completion speech is a praise clip then the "M wie Maus" sentence', () => {
+    expect(completionSpeech('Maus', () => 0)).toEqual(['praise.1', 'intro.Maus'])
+  })
+})
