@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
-import { BOARD, LEVELS, SNAP, TRAY, completionSpeech, isComplete, pieceSize, scatter, slotRect, snapsTo } from './logic'
+import { BOARD, LEVELS, SNAP, TRAY, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect, snapsTo } from './logic'
 
 describe('geometry', () => {
   it('has levels with 4, 6, 9 and 12 pieces and a ghost image only on level 1', () => {
@@ -89,5 +89,66 @@ describe('completion', () => {
 
   it('completion speech is a praise clip then the "M wie Maus" sentence', () => {
     expect(completionSpeech('Maus', () => 0)).toEqual(['praise.1', 'intro.Maus'])
+  })
+})
+
+describe('identical pieces fit everywhere an identical piece belongs', () => {
+  const spec = LEVELS[0] // 2x2, slots 0..3
+
+  it('groups slices with the same signature into one class', () => {
+    expect(classesFromSignatures(['a', 'b', 'a', 'c', 'a'])).toEqual([0, 1, 0, 2, 0])
+  })
+
+  it('with all pieces different, a piece only fits its own slot', () => {
+    const classes = [0, 1, 2, 3]
+    const own = slotRect(spec, 2)
+    const other = slotRect(spec, 1)
+    expect(slotFor(spec, 2, { x: own.x, y: own.y }, classes, [])).toBe(2)
+    expect(slotFor(spec, 2, { x: other.x, y: other.y }, classes, [])).toBeNull()
+  })
+
+  it('identical pieces fit each other\'s slots', () => {
+    const classes = [0, 1, 2, 0] // pieces 0 and 3 look the same
+    const s3 = slotRect(spec, 3)
+    const s0 = slotRect(spec, 0)
+    expect(slotFor(spec, 0, { x: s3.x, y: s3.y }, classes, [])).toBe(3)
+    expect(slotFor(spec, 0, { x: s0.x, y: s0.y }, classes, [])).toBe(0)
+    expect(slotFor(spec, 3, { x: s0.x, y: s0.y }, classes, [])).toBe(0)
+  })
+
+  it('does not snap into a slot that is already taken, and not when far away', () => {
+    const classes = [0, 1, 2, 0]
+    const s3 = slotRect(spec, 3)
+    expect(slotFor(spec, 0, { x: s3.x, y: s3.y }, classes, [false, false, false, true])).toBeNull()
+    expect(slotFor(spec, 0, { x: s3.x + SNAP + 50, y: s3.y }, classes, [])).toBeNull()
+  })
+})
+
+describe('sliceSignature', () => {
+  const W = 12
+  const blank = () => new Uint8ClampedArray(W * W * 4)
+  const dot = (data: Uint8ClampedArray, x: number, y: number) => {
+    const i = (y * W + x) * 4
+    data[i] = 0; data[i + 1] = 0; data[i + 2] = 0; data[i + 3] = 255
+  }
+  const A = { x: 0, y: 0, w: 6, h: 6 }
+  const B = { x: 6, y: 6, w: 6, h: 6 }
+
+  it('two empty slices have the same signature', () => {
+    const d = blank()
+    expect(sliceSignature(d, W, W, A)).toBe(sliceSignature(d, W, W, B))
+  })
+
+  it('a slice with content differs from an empty one', () => {
+    const d = blank()
+    dot(d, 1, 1)
+    expect(sliceSignature(d, W, W, A)).not.toBe(sliceSignature(d, W, W, B))
+  })
+
+  it('the same content at the same place inside two slices gives the same signature', () => {
+    const d = blank()
+    dot(d, 1, 1)
+    dot(d, 7, 7)
+    expect(sliceSignature(d, W, W, A)).toBe(sliceSignature(d, W, W, B))
   })
 })

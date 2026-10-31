@@ -54,6 +54,68 @@ export function scatter(spec: LevelSpec, rng: () => number, tray: Rect = TRAY, b
   }))
 }
 
+/** Same signature, same class: pieces in one class look identical and are interchangeable. */
+export function classesFromSignatures(signatures: string[]): number[] {
+  const ids = new Map<string, number>()
+  return signatures.map((sig) => {
+    if (!ids.has(sig)) ids.set(sig, ids.size)
+    return ids.get(sig)!
+  })
+}
+
+/**
+ * The slot a dropped piece snaps into, or null. A piece fits its own slot and the slot of every
+ * piece that looks identical (`classes`), if that slot is free (`occupied[slot]`) and close enough.
+ */
+export function slotFor(
+  spec: LevelSpec,
+  piece: number,
+  topLeft: { x: number; y: number },
+  classes: number[],
+  occupied: boolean[],
+  board: Rect = BOARD,
+  snap = SNAP,
+): number | null {
+  let best: number | null = null
+  let bestDistance = Infinity
+  for (let slot = 0; slot < spec.cols * spec.rows; slot++) {
+    if (classes[slot] !== classes[piece] || occupied[slot]) continue
+    const r = slotRect(spec, slot, board)
+    const d = Math.hypot(topLeft.x - r.x, topLeft.y - r.y)
+    if (d <= snap && d < bestDistance) {
+      best = slot
+      bestDistance = d
+    }
+  }
+  return best
+}
+
+/**
+ * A compact fingerprint of the picture inside `rect` (RGBA pixel data of the whole image):
+ * average colour and opacity of a cells×cells grid, coarsely quantised, so slices that look
+ * the same (empty margins, flat colour) get the same string.
+ */
+export function sliceSignature(data: Uint8ClampedArray, imgW: number, imgH: number, rect: Rect, cells = 6): string {
+  const parts: string[] = []
+  for (let cy = 0; cy < cells; cy++) {
+    for (let cx = 0; cx < cells; cx++) {
+      const x0 = Math.floor(rect.x + (cx * rect.w) / cells)
+      const x1 = Math.max(x0 + 1, Math.floor(rect.x + ((cx + 1) * rect.w) / cells))
+      const y0 = Math.floor(rect.y + (cy * rect.h) / cells)
+      const y1 = Math.max(y0 + 1, Math.floor(rect.y + ((cy + 1) * rect.h) / cells))
+      let r = 0, g = 0, b = 0, a = 0, n = 0
+      for (let y = y0; y < y1 && y < imgH; y++)
+        for (let x = x0; x < x1 && x < imgW; x++) {
+          const i = (y * imgW + x) * 4
+          r += data[i] * data[i + 3]; g += data[i + 1] * data[i + 3]; b += data[i + 2] * data[i + 3]; a += data[i + 3]; n++
+        }
+      if (a === 0 || n === 0) { parts.push('-'); continue }
+      parts.push(`${(r / a) >> 5}${(g / a) >> 5}${(b / a) >> 5}${(a / n) >> 6}`)
+    }
+  }
+  return parts.join(',')
+}
+
 export const isComplete = (placed: boolean[]): boolean => placed.length > 0 && placed.every(Boolean)
 
 /** After a finished puzzle: a praise clip, then the sentence clip "M wie Maus." */

@@ -4,9 +4,9 @@ import { createProfile } from './helpers'
 const stars = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('mara-spielt.save')!).profiles[0].stars as number)
 
-async function openPuzzle(page: Page, level: number) {
+async function openPuzzle(page: Page, level: number, query = 'seed=1') {
   await createProfile(page, 'Mia')
-  await page.goto(`?seed=1#/game/puzzle/${level}`)
+  await page.goto(`?${query}#/game/puzzle/${level}`)
   await expect(page.getByTestId('piece-0')).toBeVisible()
 }
 
@@ -85,3 +85,20 @@ for (const [w, h] of [[1280, 720], [1920, 1080]]) {
     }
   })
 }
+
+test('identical pieces fit everywhere an identical piece belongs', async ({ page }) => {
+  await openPuzzle(page, 4, 'seed=1&picture=1F34C') // the banana has empty and repeated parts
+  await expect(page.getByTestId('puzzle')).toHaveAttribute('data-ready', 'true')
+  const classes: string[] = []
+  for (let i = 0; i < 12; i++) classes.push((await page.getByTestId(`piece-${i}`).getAttribute('data-class'))!)
+  let pair: [number, number] | null = null
+  for (let i = 0; i < 12 && !pair; i++)
+    for (let j = i + 1; j < 12 && !pair; j++) if (classes[i] === classes[j]) pair = [i, j]
+  expect(pair, 'this picture has no two identical pieces').not.toBeNull()
+  const [a, b] = pair!
+  await drag(page, a, b) // piece a dropped on the slot that belongs to the identical piece b
+  await expect(page.getByTestId(`piece-${a}`)).toHaveAttribute('data-placed', 'true')
+  await expect(page.getByTestId(`piece-${a}`)).toHaveAttribute('data-slot', String(b))
+  await drag(page, b, a) // and the other one goes to the first one's slot
+  await expect(page.getByTestId(`piece-${b}`)).toHaveAttribute('data-slot', String(a))
+})

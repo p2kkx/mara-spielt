@@ -1,11 +1,12 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
-  import { LETTERS, pickExample, type Example } from '../../content/letters'
+  import { LETTERS, findExampleByImage, pickExample, type Example } from '../../content/letters'
   import { img } from '../../core/img'
+  import { rasterizeSvg } from '../../core/svgImage'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
-  import { BOARD, LEVELS, completionSpeech, isComplete, pieceSize, scatter, slotRect, snapsTo } from './logic'
+  import { BOARD, LEVELS, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect } from './logic'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
@@ -15,19 +16,27 @@
   const count = spec.cols * spec.rows
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-  interface Piece { i: number; x: number; y: number; placed: boolean }
+  /** `slot` is the board slot the piece sits in (not always its own: identical pieces are interchangeable). */
+  interface Piece { i: number; x: number; y: number; slot: number | null }
+
+  // `?picture=<OpenMoji code>` fixes the first picture (for tests and debugging).
+  let forced = untrack(() => api.param('picture'))
 
   function newRound(): { picture: Example; pieces: Piece[] } {
+    const fixed = forced ? findExampleByImage(forced) : undefined
+    forced = null
     const letter = LETTERS[Math.floor(api.rng() * LETTERS.length)]
-    const picture = pickExample(letter, api.rng)
+    const picture = fixed ?? pickExample(letter, api.rng)
     const spots = scatter(spec, api.rng)
-    return { picture, pieces: spots.map((p, i) => ({ i, x: p.x, y: p.y, placed: false })) }
+    return { picture, pieces: spots.map((p, i) => ({ i, x: p.x, y: p.y, slot: null })) }
   }
 
   const first = untrack(newRound)
   let picture = $state(first.picture)
   let pieces = $state<Piece[]>(first.pieces)
   let order = $state<number[]>(Array.from({ length: count }, (_, i) => i)) // paint order, last on top
+  let classes = $state<number[]>(Array.from({ length: count }, (_, i) => i))
+  let ready = $state(false)
   let dragging = $state<number | null>(null)
   let grab = { dx: 0, dy: 0 }
   let celebrations = $state(0)
@@ -35,7 +44,25 @@
   let root: HTMLElement
   let alive = true
 
-  onMount(() => { api.speak(['puzzle.start']) })
+  /** Pieces whose part of the picture looks identical (empty margins, flat colour) get the same class. */
+  async function findIdenticalPieces() {
+    ready = false
+    const shown = picture
+    const canvas = await rasterizeSvg(img(shown.image), BOARD.w)
+    if (!alive || shown !== picture) return
+    const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data
+    const signatures = Array.from({ length: count }, (_, slot) => {
+      const r = slotRect(spec, slot)
+      return sliceSignature(data, canvas.width, canvas.height, { x: r.x - BOARD.x, y: r.y - BOARD.y, w: r.w, h: r.h })
+    })
+    classes = classesFromSignatures(signatures)
+    ready = true
+  }
+
+  onMount(() => {
+    api.speak(['puzzle.start'])
+    void findIdenticalPieces().catch((e) => { console.warn('[puzzle] could not compare pieces', e); ready = true })
+  })
   onDestroy(() => { alive = false })
 
   /** Pointer position in stage coordinates (the stage is scaled to the window). */
@@ -46,7 +73,7 @@
   }
 
   function down(e: PointerEvent, i: number) {
-    if (pieces[i].placed || offer) return
+    if (pieces[i].slot !== null || offer) return
     ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
     const p = toStage(e)
     grab = { dx: p.x - pieces[i].x, dy: p.y - pieces[i].y }
@@ -64,13 +91,15 @@
   function up(i: number) {
     if (dragging !== i) return
     dragging = null
-    if (!snapsTo(spec, i, pieces[i])) return
-    const slot = slotRect(spec, i)
+    const occupied = Array.from({ length: count }, (_, slot) => pieces.some((p) => p.slot === slot))
+    const target = slotFor(spec, i, pieces[i], classes, occupied)
+    if (target === null) return
+    const slot = slotRect(spec, target)
     pieces[i].x = slot.x
     pieces[i].y = slot.y
-    pieces[i].placed = true
+    pieces[i].slot = target
     api.jingle('pop')
-    if (isComplete(pieces.map((p) => p.placed))) void finish()
+    if (isComplete(pieces.map((p) => p.slot !== null))) void finish()
   }
 
   async function finish() {
@@ -89,12 +118,13 @@
     pieces = r.pieces
     order = Array.from({ length: count }, (_, i) => i)
     api.speak(['puzzle.start'])
+    void findIdenticalPieces().catch((e) => { console.warn('[puzzle] could not compare pieces', e); ready = true })
   }
 
   const slice = (i: number) => `-${(i % spec.cols) * pw}px -${Math.floor(i / spec.cols) * ph}px`
 </script>
 
-<main bind:this={root} data-testid="puzzle" data-level={level}>
+<main bind:this={root} data-testid="puzzle" data-level={level} data-ready={ready}>
   <div class="board" style:left="{BOARD.x}px" style:top="{BOARD.y}px" style:width="{BOARD.w}px" style:height="{BOARD.h}px">
     {#if spec.ghost}
       <img class="ghost" data-testid="ghost" src={img(picture.image)} alt="" />
@@ -108,16 +138,18 @@
   {#each pieces as p (p.i)}
     <div
       class="piece"
-      class:placed={p.placed}
+      class:placed={p.slot !== null}
       class:dragging={dragging === p.i}
       data-testid="piece-{p.i}"
-      data-placed={p.placed}
+      data-placed={p.slot !== null}
+      data-slot={p.slot ?? ''}
+      data-class={classes[p.i]}
       role="presentation"
       style:left="{p.x}px"
       style:top="{p.y}px"
       style:width="{pw}px"
       style:height="{ph}px"
-      style:z-index={p.placed ? 1 : 2 + order.indexOf(p.i)}
+      style:z-index={p.slot !== null ? 1 : 2 + order.indexOf(p.i)}
       style:background-image="url({img(picture.image)})"
       style:background-size="{BOARD.w}px {BOARD.h}px"
       style:background-position={slice(p.i)}
