@@ -43,6 +43,8 @@ def collect_phrases(speech: dict, words: dict, sentences: dict, name_field: str 
             out[f"{family}.{letter}"] = t[family].format(name=name)
         for ex in entry["examples"]:
             out[f"intro.{ex['word']}"] = t["intro"].format(name=name, word=ex["word"])
+            if "pair" in t:  # memory: "Maus! Das passt!"
+                out[f"pair.{ex['word']}"] = t["pair"].format(name=name, word=ex["word"])
     return out
 
 

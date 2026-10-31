@@ -18,6 +18,7 @@ SENT = {
         "ask_small": "Finde das kleine {name}.",
         "hint": "Nicht ganz. Such das {name}.",
         "balloon": "Huch! Finde das {name}.",
+        "pair": "{word}! Das passt!",
     },
     "praise": ["Super!", "Toll!"],
 }
@@ -40,6 +41,12 @@ def test_display_text_uses_the_proper_letter_name_not_the_respelling_for_the_voi
     assert shown["ask.M"] == "Finde das Em."
     assert shown["intro.Maus"] == "Em wie Maus."
     assert shown["ask.A"] == "Finde das A."  # no label: falls back to the name
+
+
+def test_memory_gets_a_pair_sentence_per_example_word():
+    out = g.collect_phrases({}, WORDS, SENT)
+    assert out["pair.Maus"] == "Maus! Das passt!"
+    assert out["pair.Apfel"] == "Apfel! Das passt!"
 
 
 def test_praise_is_a_separate_clip_per_phrase():
