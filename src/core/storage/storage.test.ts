@@ -97,3 +97,32 @@ describe('storage', () => {
     expect(activeProfile(store)).toBeNull()
   })
 })
+
+describe('persistence switch (consent)', () => {
+  it('neither reads nor writes while not persistent', () => {
+    const backend = fakeBackend()
+    createStore(backend).update((s) => { s.settings.theme = 'blue' })
+    const saved = backend.getItem(KEY)
+    const store = createStore(backend, false)
+    expect(store.get().settings.theme).toBe('pink')
+    store.update((s) => { s.settings.muted = true })
+    expect(backend.getItem(KEY)).toBe(saved)
+  })
+
+  it('setPersistent(true) writes the current in-memory state', () => {
+    const backend = fakeBackend()
+    const store = createStore(backend, false)
+    addProfile(store, 'Mia', '1F984')
+    store.setPersistent(true)
+    expect(createStore(backend).get().profiles[0].name).toBe('Mia')
+  })
+
+  it('setPersistent(false) deletes saved data but keeps the session state', () => {
+    const backend = fakeBackend()
+    const store = createStore(backend)
+    addProfile(store, 'Mia', '1F984')
+    store.setPersistent(false)
+    expect(backend.getItem(KEY)).toBeNull()
+    expect(store.get().profiles).toHaveLength(1)
+  })
+})
