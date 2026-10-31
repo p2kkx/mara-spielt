@@ -1,0 +1,74 @@
+import type { Locale } from '../i18n/i18n'
+
+export type Theme = 'pink' | 'blue'
+
+export interface GameProgress {
+  highestLevel: number
+  successes: Record<number, number>
+  state?: unknown
+}
+
+export interface Profile {
+  id: string
+  name: string
+  /** OpenMoji hex code of the avatar picture. */
+  avatar: string
+  stars: number
+  games: Record<string, GameProgress>
+}
+
+export interface SaveV1 {
+  version: 1
+  settings: { theme: Theme; muted: boolean; locale: Locale }
+  profiles: Profile[]
+  activeProfileId: string | null
+}
+
+export const CURRENT_VERSION = 1
+
+export function defaultSave(): SaveV1 {
+  return {
+    version: 1,
+    settings: { theme: 'pink', muted: false, locale: 'de' },
+    profiles: [],
+    activeProfileId: null,
+  }
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+
+function isProfile(p: unknown): p is Profile {
+  return (
+    isObj(p) &&
+    typeof p.id === 'string' &&
+    typeof p.name === 'string' &&
+    typeof p.avatar === 'string' &&
+    typeof p.stars === 'number' &&
+    isObj(p.games)
+  )
+}
+
+function isSaveV1(v: unknown): v is SaveV1 {
+  if (!isObj(v) || v.version !== 1) return false
+  const s = v.settings
+  return (
+    isObj(s) &&
+    (s.theme === 'pink' || s.theme === 'blue') &&
+    typeof s.muted === 'boolean' &&
+    s.locale === 'de' &&
+    Array.isArray(v.profiles) &&
+    v.profiles.every(isProfile) &&
+    (v.activeProfileId === null || typeof v.activeProfileId === 'string')
+  )
+}
+
+/** Migration table: raw data of any known version → current schema, or null if invalid. */
+export function migrate(raw: unknown): SaveV1 | null {
+  if (!isObj(raw)) return null
+  switch (raw.version) {
+    case 1:
+      return isSaveV1(raw) ? raw : null
+    default:
+      return null
+  }
+}
