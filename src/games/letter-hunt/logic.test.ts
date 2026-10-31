@@ -55,9 +55,10 @@ describe('nextTarget', () => {
 describe('speech is always one whole-sentence clip', () => {
   const first = () => getLetter('M').examples[0]
 
-  it('success is a single clip per example word', () => {
+  it('success is a separate praise clip followed by one "M wie Maus" sentence clip', () => {
     const ex = first()
-    expect(successSpeech(ex)).toEqual([`win.${ex.word}`])
+    expect(successSpeech(ex, () => 0)).toEqual(['praise.1', `intro.${ex.word}`])
+    expect(successSpeech(ex, () => 0.999)).toEqual(['praise.6', `intro.${ex.word}`])
   })
 
   it('discover is a single clip per example word', () => {

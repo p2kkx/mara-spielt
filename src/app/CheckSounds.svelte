@@ -1,11 +1,13 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte'
-    import { buildReport, orderKeys, type Clip, type Rating } from './checkSounds'
+    import { buildReport, filterClips, orderKeys, type Clip, type Rating } from './checkSounds'
 
   // Developer page for adults: listen to every clip in turn, press J (good) or N (bad),
   // then paste the report back to the developer. Nothing is stored.
   const base = import.meta.env.BASE_URL
-  const set = new URLSearchParams(location.hash.split('?')[1] ?? '').get('set') ?? 'default'
+  const query = new URLSearchParams(location.hash.split('?')[1] ?? '')
+  const set = query.get('set') ?? 'default'
+  const only = query.get('only')
 
   let clips = $state<Clip[]>([])
   let loadError = $state('')
@@ -31,6 +33,7 @@
       } else {
         clips = (await (await fetch(`${base}audio-${set}/manifest.json`)).json()) as Clip[]
       }
+      clips = filterClips(clips, only)
     } catch (e) {
       loadError = String(e)
     }
@@ -103,7 +106,7 @@
       <button onclick={() => { finished = false; go(0) }}>Von vorn</button>
     </p>
   {:else if !started}
-    <p>{clips.length} Aufnahmen (Set: {set}). Jede wird automatisch abgespielt.</p>
+    <p>{clips.length} Aufnahmen (Set: {set}{only ? `, Filter: ${only}` : ''}). Jede wird automatisch abgespielt.</p>
     <p><b>J</b> = gut · <b>N</b> = schlecht · <b>Leertaste/R</b> = nochmal · <b>←/Z</b> = zurück · <b>E</b> = früher beenden</p>
     <button onclick={begin}>Start (oder Leertaste)</button>
   {:else}

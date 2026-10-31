@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildReport, orderKeys, type Clip } from './checkSounds'
+import { buildReport, filterClips, orderKeys, type Clip } from './checkSounds'
 
 describe('orderKeys', () => {
   it('groups sentence families, letters in alphabet order (Ä Ö Ü last), then intro/win by word, then the rest', () => {
@@ -34,5 +34,18 @@ describe('buildReport', () => {
     expect(r).toContain('BAD 0')
     expect(r).toContain('GOOD 0')
     expect(r).toContain('UNRATED 3')
+  })
+})
+
+describe('filterClips', () => {
+  const clips: Clip[] = ['ask.A', 'ask.M', 'hint.A', 'intro.Maus'].map((id) => ({ id, url: `${id}.ogg`, text: id }))
+
+  it('returns everything without a filter', () => {
+    expect(filterClips(clips, null)).toHaveLength(4)
+    expect(filterClips(clips, '')).toHaveLength(4)
+  })
+
+  it('keeps clips whose id equals or starts with any comma-separated token', () => {
+    expect(filterClips(clips, 'hint.,ask.M').map((c) => c.id)).toEqual(['ask.M', 'hint.A'])
   })
 })

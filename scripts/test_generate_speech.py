@@ -13,8 +13,7 @@ WORDS = {
 }
 SENT = {
     "templates": {
-        "intro": "Das ist das {name}. {name} wie {word}.",
-        "win": "{praise} Das ist das {name}. {name} wie {word}.",
+        "intro": "{name} wie {word}.",
         "ask": "Finde das {name}.",
         "ask_small": "Finde das kleine {name}.",
         "hint": "Nicht ganz. Such das {name}.",
@@ -31,19 +30,19 @@ def test_collect_phrases_builds_whole_sentences_per_letter_and_word():
     assert out["ask_small.M"] == "Finde das kleine Em."
     assert out["hint.A"] == "Nicht ganz. Such das A."
     assert out["balloon.M"] == "Huch! Finde das Em."
-    assert out["intro.Maus"] == "Das ist das Em. Em wie Maus."
+    assert out["intro.Maus"] == "Em wie Maus."
 
 
-def test_win_sentences_cycle_through_the_praise_list_in_example_order():
+def test_praise_is_a_separate_clip_per_phrase():
     out = g.collect_phrases({}, WORDS, SENT)
-    assert out["win.Apfel"] == "Super! Das ist das A. A wie Apfel."
-    assert out["win.Auto"] == "Toll! Das ist das A. A wie Auto."
-    assert out["win.Maus"] == "Super! Das ist das Em. Em wie Maus."
+    assert out["praise.1"] == "Super!"
+    assert out["praise.2"] == "Toll!"
+    assert not any(k.startswith("win.") for k in out)
 
 
 def test_no_fragment_keys_are_produced():
     out = g.collect_phrases({}, WORDS, SENT)
-    assert not any(k.startswith(("letter.", "word.", "praise.")) for k in out)
+    assert not any(k.startswith(("letter.", "word.")) for k in out)
 
 
 def test_plan_jobs_returns_new_and_changed_keys_only():
@@ -58,3 +57,24 @@ def test_plan_jobs_reruns_everything_when_the_voice_changes():
 
 def test_plan_jobs_returns_nothing_when_unchanged():
     assert g.plan_jobs({"a": "eins"}, {"a": digest("v", "eins")}, "v") == []
+
+
+def _duration(path):
+    import subprocess
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                         capture_output=True, text=True, check=True).stdout
+    return float(out.strip())
+
+
+def test_trim_removes_edge_silence_but_keeps_pauses_inside_the_clip(tmp_path):
+    """Two beeps (0.4-0.7 s and 1.2-1.5 s) in 1.9 s with a pause between: the pause must survive."""
+    import subprocess
+    wav, ogg = tmp_path / "in.wav", tmp_path / "out.ogg"
+    subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+         "aevalsrc=if(between(t\\,0.4\\,0.7)+between(t\\,1.2\\,1.5)\\,sin(2*PI*440*t)\\,0):d=1.9:s=22050", str(wav)],
+        check=True,
+    )
+    g.encode(wav, ogg)
+    d = _duration(ogg)
+    assert 0.95 < d < 1.35, d  # ~1.1 s of content; the old filter cut it to ~0.3 s

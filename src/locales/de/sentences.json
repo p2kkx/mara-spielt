@@ -1,11 +1,17 @@
 {
   "templates": {
-    "intro": "Das ist das {name}. {name} wie {word}.",
-    "win": "{praise} Das ist das {name}. {name} wie {word}.",
+    "intro": "{name} wie {word}.",
     "ask": "Finde das {name}.",
     "ask_small": "Finde das kleine {name}.",
     "hint": "Nicht ganz. Such das {name}. Schau, es leuchtet!",
     "balloon": "Huch, der Ballon ist weggeflogen. Hier kommt ein neuer! Finde das {name}."
   },
-  "praise": ["Super!", "Toll gemacht!", "Richtig!", "Klasse!", "Prima!", "Wow, genau!"]
+  "praise": [
+    "Super!",
+    "Toll gemacht!",
+    "Richtig!",
+    "Klasse!",
+    "Prima!",
+    "Wow, genau!"
+  ]
 }
