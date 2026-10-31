@@ -1,6 +1,7 @@
 <script lang="ts">
   import { loadLocale } from './core/i18n/i18n'
   import Stage from './core/scaling/Stage.svelte'
+  import Captions from './app/Captions.svelte'
   import Consent from './app/Consent.svelte'
   import Credits from './app/Credits.svelte'
   import GameHost from './app/GameHost.svelte'
@@ -48,6 +49,7 @@
       {:else if app.route.name === 'credits'}
         <Credits />
       {/if}
+      <Captions />
       {#if app.consent === 'undecided'}
         <Consent />
       {/if}

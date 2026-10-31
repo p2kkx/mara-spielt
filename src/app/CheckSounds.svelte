@@ -28,8 +28,9 @@
   onMount(async () => {
     try {
       if (set === 'default') {
-        const texts = (await (await fetch(`${base}audio/de/texts.json`)).json()) as Record<string, string>
-        clips = orderKeys(Object.keys(texts)).map((id) => ({ id, url: `audio/de/${id}.ogg`, text: texts[id] }))
+        const manifest = (await (await fetch(`${base}audio/de/manifest.json`)).json()) as Record<string, string>
+        const spoken = (await (await fetch(`${base}audio/de/spoken.json`)).json()) as Record<string, string>
+        clips = orderKeys(Object.keys(manifest)).map((id) => ({ id, url: `audio/de/${id}.ogg`, text: spoken[id] ?? id }))
       } else {
         clips = (await (await fetch(`${base}audio-${set}/manifest.json`)).json()) as Clip[]
       }

@@ -11,7 +11,7 @@
 </div>
 
 <style>
-  .balloon { position: absolute; left: 560px; top: 90px; width: 440px; height: 440px; animation: rise linear forwards; }
+  .balloon { position: absolute; left: 560px; top: 150px; width: 440px; height: 440px; animation: rise linear forwards; }
   img { width: 100%; height: 100%; }
   span { position: absolute; inset: 0 0 90px; display: grid; place-items: center; font-size: 230px; font-weight: 600; color: #fff; text-shadow: 0 6px 0 rgba(0, 0, 0, 0.25); }
   @keyframes rise { from { transform: translateY(380px); } to { transform: translateY(-700px); } }

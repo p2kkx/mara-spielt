@@ -74,3 +74,19 @@ test('level 1: any letter is introduced with its picture', async ({ page }) => {
   await page.keyboard.press('Shift')
   await expect(page.getByTestId('big-letter')).toHaveText('M')
 })
+
+test('the spoken text is shown on screen as a caption', async ({ page }) => {
+  await openGame(page, 2)
+  await expect(page.getByTestId('caption')).toContainText('Finde das')
+  const t = (await target(page))!
+  await page.keyboard.press(t.toLowerCase())
+  await expect(page.getByTestId('caption')).toContainText('wie')
+})
+
+test('captions also show for hover labels on the home screen', async ({ page }) => {
+  await createProfile(page, 'Mia')
+  const tile = page.getByTestId('game-letter-hunt')
+  await tile.hover()
+  await page.mouse.move(700, 480)
+  await expect(page.getByTestId('caption')).toContainText('Buchstaben-Jagd')
+})

@@ -14,7 +14,7 @@
 </div>
 
 <style>
-  .burst { position: absolute; left: 800px; top: 330px; pointer-events: none; }
+  .burst { position: absolute; left: 800px; top: 380px; pointer-events: none; }
   img { position: absolute; width: 90px; height: 90px; margin: -45px; animation: fly 1.2s ease-out forwards; opacity: 0; }
   @keyframes fly { 0% { transform: translate(0, 0) scale(0.2); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(1.1) rotate(200deg); opacity: 0; } }
 </style>

@@ -24,18 +24,21 @@ _LEAD = "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.03"
 TRIM = f"{_LEAD},areverse,{_LEAD},areverse"
 
 
-def collect_phrases(speech: dict, words: dict, sentences: dict) -> dict:
+def collect_phrases(speech: dict, words: dict, sentences: dict, name_field: str = "name") -> dict:
     """Hand-written UI phrases plus whole sentences per letter and example word.
 
     Every spoken output is one complete sentence rendered in a single piece. The praise lines
     are separate clips (praise.1 ...), played before a sentence, never inside one.
+
+    `name_field="name"` gives the text for the voice (phonetic respellings such as "Emm");
+    `name_field="label"` gives the text to show on screen (proper spelling "Em", falling back to name).
     """
     t = sentences["templates"]
     out = dict(speech)
     for i, line in enumerate(sentences["praise"], 1):
         out[f"praise.{i}"] = line
     for letter, entry in words.items():
-        name = entry["name"]
+        name = entry.get(name_field) or entry["name"]
         for family in ("ask", "ask_small", "hint", "balloon"):
             out[f"{family}.{letter}"] = t[family].format(name=name)
         for ex in entry["examples"]:
@@ -76,6 +79,7 @@ def main() -> int:
     ap.add_argument("--locale", required=True)
     ap.add_argument("--only", default="", help="only keys starting with this prefix")
     ap.add_argument("--force", action="store_true", help="regenerate even if unchanged")
+    ap.add_argument("--texts-only", action="store_true", help="write texts.json/spoken.json but render no audio")
     args = ap.parse_args()
 
     voice = VOICES[args.locale]
@@ -89,8 +93,16 @@ def main() -> int:
         json.loads((locale_dir / "words.json").read_text("utf-8")),
         json.loads((locale_dir / "sentences.json").read_text("utf-8")),
     )
-    # Texts of every clip, for the review page and for debugging.
-    (out_dir / "texts.json").write_text(json.dumps(phrases, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
+    # texts.json: what to SHOW on screen (proper spelling). spoken.json: what the voice was given.
+    words_data = json.loads((locale_dir / "words.json").read_text("utf-8"))
+    sentences_data = json.loads((locale_dir / "sentences.json").read_text("utf-8"))
+    speech_data = json.loads((locale_dir / "speech.json").read_text("utf-8"))
+    shown = collect_phrases(speech_data, words_data, sentences_data, name_field="label")
+    (out_dir / "texts.json").write_text(json.dumps(shown, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
+    (out_dir / "spoken.json").write_text(json.dumps(phrases, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
+    if args.texts_only:
+        print(f"texts only: {len(shown)} texts written, no audio generated")
+        return 0
     voice_tag = f"{voice}|{TRIM}"  # re-render everything when the voice or the trimming changes
     manifest_path = out_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text("utf-8")) if manifest_path.exists() else {}
