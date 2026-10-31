@@ -230,7 +230,7 @@ interface SaveV1 { version: 1; settings: { theme: Theme; muted: boolean; locale:
 
 ### Task 8: Speech generation + sound check (human checkpoint)
 
-**Files:** Create `scripts/generate_speech.py`, `scripts/test_generate_speech.py`, `src/locales/de/speech.json`, `public/audio/de/*.ogg`, `public/audio/de/manifest.json`, `src/app/SoundCheck.svelte` (route `#/dev/sounds`).
+**Files:** Create `scripts/generate_speech.py`, `scripts/test_generate_speech.py`, `src/locales/de/speech.json`, `public/audio/de/*.ogg`, `public/audio/de/manifest.json`, `src/app/CheckSounds.svelte` (route `#/check-sounds`, J/N review + pasteable report).
 
 `speech.json` is a flat `key → spoken text` map. Key families:
 - `letter.<L>.name`, `letter.<L>.sound`
@@ -246,7 +246,7 @@ Letter sounds are built by sequencing keys, e.g. `['phrase.this_is_the','letter.
 - [ ] **Step 3:** Implement. For each job, run Piper → wav → `ffmpeg -i x.wav -c:a libopus -b:a 32k <key>.ogg`, then trim leading and trailing silence (`silenceremove`) so concatenated clips flow. Update the manifest afterwards. CLI: `generate_speech.py --locale de [--only letter.]`.
 - [ ] **Step 4:** Run tests (PASS), then generate everything. Expected: one `.ogg` per key, total < 15 MB.
 - [ ] **Step 5:** Build `SoundCheck.svelte`: a grid of all 29 letters, each with buttons ▶ Name, ▶ Laut and ▶ the full sentence. It is only linked from the parent area under "Entwickler".
-- [ ] **Step 6:** **User checkpoint.** Ask the user to listen at `./dev npm run dev` → http://localhost:5173/mara-spielt/#/dev/sounds and name the letters whose sound is bad. Retune their `sound` text in `words.json` (spelling variants, adding a vowel) and regenerate. Repeat at most twice. Letters still rejected after that get `sound: null`. This decision belongs to the user; record it in the commit message.
+- [ ] **Step 6:** **User checkpoint.** Ask the user to listen at `./dev npm run dev` → http://localhost:5173/mara-spielt/#/check-sounds and name the letters whose sound is bad. Retune their `sound` text in `words.json` (spelling variants, adding a vowel) and regenerate. Repeat at most twice. Letters still rejected after that get `sound: null`. This decision belongs to the user; record it in the commit message.
 - [ ] **Step 7:** Commit `feat(speech): piper pipeline, german clips and sound check`.
 
 ### Task 9: Game contract, registry, shell + navigation
@@ -266,7 +266,7 @@ interface GameModule { id: string; icon: string; titleKey: string; levels: Level
   component: Component<{ level: number; api: GameApi }>; }
 ```
 - `registry.ts`: `export const games: GameModule[] = [letterHunt]`. Adding a game = one import plus one array entry.
-- Routes (`router.ts`, hash-based): `#/` → Start, `#/profiles`, `#/home`, `#/game/:id` (level picker), `#/game/:id/:level`, `#/parent`, `#/credits`, `#/dev/sounds`. `parseRoute(hash): Route` and `href(route): string`.
+- Routes (`router.ts`, hash-based): `#/` → Start, `#/profiles`, `#/home`, `#/game/:id` (level picker), `#/game/:id/:level`, `#/parent`, `#/credits`, `#/check-sounds`. `parseRoute(hash): Route` and `href(route): string`.
 - `guards.ts`: `installGuards()` adds `beforeunload` (only when a profile is active), `preventDefault` on Backspace outside inputs, and on F5 / Ctrl+R where allowed. The Ctrl+W limitation is documented in a comment.
 
 Behaviour:

@@ -6,20 +6,19 @@ export type Route =
   | { name: 'game'; gameId: string; level: number }
   | { name: 'parent' }
   | { name: 'credits' }
-  | { name: 'sounds' }
+  | { name: 'check-sounds' }
 
 const HOME: Route = { name: 'home' }
 
 export function parseRoute(hash: string): Route {
-  const path = hash.replace(/^#/, '')
+  const path = hash.replace(/^#/, '').split('?')[0]
   if (path === '' || path === '/') return { name: 'start' }
   const parts = path.split('/').filter(Boolean)
   switch (parts[0]) {
     case 'profiles': return parts.length === 1 ? { name: 'profiles' } : HOME
-    case 'home': return parts.length === 1 ? HOME : HOME
     case 'parent': return parts.length === 1 ? { name: 'parent' } : HOME
     case 'credits': return parts.length === 1 ? { name: 'credits' } : HOME
-    case 'dev': return parts[1] === 'sounds' && parts.length === 2 ? { name: 'sounds' } : HOME
+    case 'check-sounds': return parts.length === 1 ? { name: 'check-sounds' } : HOME
     case 'game': {
       if (parts.length === 2) return { name: 'levels', gameId: parts[1] }
       if (parts.length === 3 && /^[1-9]\d*$/.test(parts[2])) return { name: 'game', gameId: parts[1], level: Number(parts[2]) }
@@ -38,6 +37,6 @@ export function href(r: Route): string {
     case 'game': return `#/game/${r.gameId}/${r.level}`
     case 'parent': return '#/parent'
     case 'credits': return '#/credits'
-    case 'sounds': return '#/dev/sounds'
+    case 'check-sounds': return '#/check-sounds'
   }
 }
