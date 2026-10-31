@@ -1,0 +1,35 @@
+import type { Component } from 'svelte'
+import type { JingleName } from '../core/audio/audio'
+
+export interface LevelDef {
+  id: number
+  /** OpenMoji hex code, shown instead of text. */
+  icon: string
+  /** Key of the spoken label, e.g. 'level.letter-hunt.1'. */
+  labelKey: string
+}
+
+export interface GameApi {
+  speak(keys: string[]): Promise<void>
+  stopSpeech(): void
+  jingle(n: JingleName): void
+  /** Records a success (star, level progress) and plays the success jingle. */
+  success(): { offerNextLevel: boolean }
+  loadState<T>(): T | undefined
+  saveState<T>(s: T): void
+  rng: () => number
+  /** Query-string parameter (e.g. `seed`), for tests and debugging. */
+  param(name: string): string | null
+  /** Leave the game, back to its level picker. */
+  exit(): void
+}
+
+export interface GameModule {
+  id: string
+  /** OpenMoji hex code for the home tile. */
+  icon: string
+  /** Key used for the spoken (and displayed) title. */
+  titleKey: string
+  levels: LevelDef[]
+  component: Component<{ level: number; api: GameApi }>
+}

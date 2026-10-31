@@ -1,14 +1,45 @@
 <script lang="ts">
   import { loadLocale } from './core/i18n/i18n'
+  import Stage from './core/scaling/Stage.svelte'
+  import GameHost from './app/GameHost.svelte'
+  import Home from './app/Home.svelte'
+  import LevelPicker from './app/LevelPicker.svelte'
+  import ProfilePicker from './app/ProfilePicker.svelte'
   import SoundCheck from './app/SoundCheck.svelte'
+  import Start from './app/Start.svelte'
+  import { installGuards } from './app/guards'
+  import { app, currentProfile, go } from './app/state.svelte'
 
   const ready = loadLocale('de')
+  installGuards(() => currentProfile() !== null)
+
+  $effect(() => {
+    document.documentElement.dataset.theme = app.save.settings.theme
+  })
+
+  // Screens that need a profile send you to the picker when there is none.
+  const needsProfile = $derived(['home', 'levels', 'game', 'parent', 'credits'].includes(app.route.name))
+  $effect(() => {
+    if (needsProfile && !currentProfile()) go({ name: 'profiles' })
+  })
 </script>
 
 {#await ready then}
-  {#if location.hash.startsWith('#/dev/sounds')}
+  {#if app.route.name === 'sounds'}
     <SoundCheck />
   {:else}
-    <main><h1>Mara spielt</h1></main>
+    <Stage>
+      {#if app.route.name === 'start'}
+        <Start />
+      {:else if app.route.name === 'profiles'}
+        <ProfilePicker />
+      {:else if app.route.name === 'home'}
+        <Home />
+      {:else if app.route.name === 'levels'}
+        <LevelPicker gameId={app.route.gameId} />
+      {:else if app.route.name === 'game'}
+        <GameHost gameId={app.route.gameId} level={app.route.level} />
+      {/if}
+    </Stage>
   {/if}
 {/await}
