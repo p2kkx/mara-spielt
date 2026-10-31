@@ -66,10 +66,16 @@ describe('speech is always one whole-sentence clip', () => {
     expect(discoverSpeech(ex)).toEqual([`intro.${ex.word}`])
   })
 
-  it('hint, ask and balloon are single clips per target letter', () => {
-    expect(hintSpeech('A')).toEqual(['hint.A'])
+  it('ask is one clip per target letter', () => {
     expect(askSpeech('A')).toEqual(['ask.A'])
     expect(askSpeech('A', true)).toEqual(['ask_small.A'])
-    expect(balloonSpeech('A')).toEqual(['balloon.A'])
+  })
+
+  it('the hint is three sentence clips: "Nicht ganz." + "Such das X." + "Schau, es leuchtet!"', () => {
+    expect(hintSpeech('A')).toEqual(['hint.not_quite', 'seek.A', 'hint.glow'])
+  })
+
+  it('the balloon message is three sentence clips ending with the new target', () => {
+    expect(balloonSpeech('A')).toEqual(['balloon.gone', 'balloon.new', 'ask.A'])
   })
 })

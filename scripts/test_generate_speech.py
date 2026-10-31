@@ -16,8 +16,7 @@ SENT = {
         "intro": "{name} wie {word}.",
         "ask": "Finde das {name}.",
         "ask_small": "Finde das kleine {name}.",
-        "hint": "Nicht ganz. Such das {name}.",
-        "balloon": "Huch! Finde das {name}.",
+        "seek": "Such das {name}.",
         "pair": "{word}! Das passt!",
     },
     "praise": ["Super!", "Toll!"],
@@ -29,9 +28,16 @@ def test_collect_phrases_builds_whole_sentences_per_letter_and_word():
     assert out["phrase.press_any"] == "Drück eine Taste!"
     assert out["ask.M"] == "Finde das Emm."
     assert out["ask_small.M"] == "Finde das kleine Emm."
-    assert out["hint.A"] == "Nicht ganz. Such das A."
-    assert out["balloon.M"] == "Huch! Finde das Emm."
+    assert out["seek.A"] == "Such das A."
     assert out["intro.Maus"] == "Emm wie Maus."
+
+
+def test_each_sentence_is_its_own_clip_and_shared_sentences_exist_only_once():
+    """Hint = "Nicht ganz." + "Such das X." + "Schau, es leuchtet!": only the middle one depends on the letter."""
+    out = g.collect_phrases({}, WORDS, SENT)
+    assert out["seek.M"] == "Such das Emm."
+    assert not any(k.startswith(("hint.", "balloon.")) for k in out)
+    assert not any("Nicht ganz" in v or "Huch" in v or "leuchtet" in v for v in out.values())
 
 
 def test_display_text_uses_the_proper_letter_name_not_the_respelling_for_the_voice():
@@ -41,6 +47,7 @@ def test_display_text_uses_the_proper_letter_name_not_the_respelling_for_the_voi
     assert shown["ask.M"] == "Finde das Em."
     assert shown["intro.Maus"] == "Em wie Maus."
     assert shown["ask.A"] == "Finde das A."  # no label: falls back to the name
+    assert shown["seek.M"] == "Such das Em."
 
 
 def test_memory_gets_a_pair_sentence_per_example_word():
@@ -94,3 +101,14 @@ def test_trim_removes_edge_silence_but_keeps_pauses_inside_the_clip(tmp_path):
     g.encode(wav, ogg)
     d = _duration(ogg)
     assert 0.95 < d < 1.35, d  # ~1.1 s of content; the old filter cut it to ~0.3 s
+
+
+def test_deferred_prefixes_get_texts_but_no_audio():
+    phrases = {"ask.A": "Finde das A.", "pair.Maus": "Maus! Das passt!", "memory.start": "Finde die Paare!", "level.memory.1": "Zwei Paare"}
+    audible = g.audible_phrases(phrases, ["pair.", "memory.", "level.memory."])
+    assert audible == {"ask.A": "Finde das A."}
+
+
+def test_nothing_is_deferred_without_a_list():
+    phrases = {"ask.A": "Finde das A.", "pair.Maus": "Maus!"}
+    assert g.audible_phrases(phrases, []) == phrases

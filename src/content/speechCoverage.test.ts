@@ -13,10 +13,10 @@ describe('speech coverage (de)', () => {
     const missing: string[] = []
     const need = (key: string) => { if (!existsSync(`${dir}/${key}.ogg`)) missing.push(key) }
     for (const l of LETTERS) {
-      for (const f of ['ask', 'ask_small', 'hint', 'balloon']) need(`${f}.${l}`)
+      for (const f of ['ask', 'ask_small', 'seek']) need(`${f}.${l}`)
       for (const ex of getLetter(l).examples) { need(`intro.${ex.word}`) }
     }
-    for (const k of ['phrase.press_any', 'phrase.next_level', 'ui.back', 'ui.stars', 'ui.new_profile', 'game.letter-hunt.title']) need(k)
+    for (const k of ['hint.not_quite', 'hint.glow', 'balloon.gone', 'balloon.new', 'phrase.press_any', 'phrase.next_level', 'ui.back', 'ui.stars', 'ui.new_profile', 'game.letter-hunt.title']) need(k)
     for (let i = 1; i <= 5; i++) need(`level.letter-hunt.${i}`)
     for (let i = 1; i <= 6; i++) need(`praise.${i}`)
     expect(missing).toEqual([])

@@ -35,5 +35,6 @@
   "parent.delete_confirm": "Dieses Profil wirklich löschen?",
   "parent.delete": "Löschen",
   "parent.developer": "Entwickler: Sound-Check",
-  "credits.title": "Bildnachweise"
+  "credits.title": "Bildnachweise",
+  "game.memory.title": "Memory"
 }

@@ -4,7 +4,8 @@
   import { img } from '../../core/img'
   import type { GameApi } from '../types'
   import Balloon from './Balloon.svelte'
-  import Celebration from './Celebration.svelte'
+  import Celebration from '../shared/Celebration.svelte'
+  import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import { askSpeech, balloonSpeech, discoverSpeech, evaluateKey, hintSpeech, nextTarget, normalizeKey, successSpeech } from './logic'
   import OnScreenKeyboard from './OnScreenKeyboard.svelte'
 
@@ -129,10 +130,7 @@
   {/if}
 
   {#if offer}
-    <div class="offer" data-testid="offer">
-      <button aria-label="weiter" onclick={() => { offer = false; startRound() }}><img src={img('1F501')} alt="" /></button>
-      <button aria-label="schwerer" onclick={() => api.goLevel(level + 1)}><img src={img('1F680')} alt="" /></button>
-    </div>
+    <NextLevelOffer onstay={() => { offer = false; startRound() }} onharder={() => api.goLevel(level + 1)} />
   {/if}
 
   <OnScreenKeyboard {glow} {flash} />
@@ -144,7 +142,4 @@
   .idle { position: absolute; left: 600px; top: 170px; width: 400px; height: 400px; opacity: 0.8; }
   .example { position: absolute; left: 880px; top: 150px; width: 420px; display: flex; flex-direction: column; align-items: center; font-size: 64px; }
   .example img { width: 340px; height: 340px; }
-  .offer { position: absolute; inset: 0; z-index: 5; background: rgba(255, 255, 255, 0.85); display: flex; gap: 100px; align-items: center; justify-content: center; }
-  .offer button { width: 340px; height: 340px; border-radius: 60px; background: #fff; box-shadow: 0 12px 0 var(--brand); display: grid; place-items: center; }
-  .offer img { width: 230px; height: 230px; }
 </style>

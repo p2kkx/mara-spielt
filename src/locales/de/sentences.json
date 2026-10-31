@@ -3,9 +3,8 @@
     "intro": "{name} wie {word}.",
     "ask": "Finde das {name}.",
     "ask_small": "Finde das kleine {name}.",
-    "hint": "Nicht ganz. Such das {name}. Schau, es leuchtet!",
-    "balloon": "Huch, der Ballon ist weggeflogen. Hier kommt ein neuer! Finde das {name}.",
-    "pair": "{word}! Das passt!"
+    "pair": "{word}! Das passt!",
+    "seek": "Such das {name}."
   },
   "praise": [
     "Super!",
