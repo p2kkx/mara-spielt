@@ -8,6 +8,8 @@ export interface Store {
   get(): SaveV1
   update(fn: (s: SaveV1) => void): void
   subscribe(fn: (s: SaveV1) => void): () => void
+  /** Turn saving on or off (consent). Off deletes saved data but keeps the session state. */
+  setPersistent(on: boolean): void
   exportJson(): string
   importJson(json: string): { ok: true } | { ok: false; reason: 'invalid' | 'newer-version' }
 }
@@ -20,10 +22,11 @@ function defaultBackend(): Storage | null {
   }
 }
 
-export function createStore(backend: Storage | null = defaultBackend()): Store {
+export function createStore(backend: Storage | null = defaultBackend(), persistent = true): Store {
   const listeners = new Set<(s: SaveV1) => void>()
 
   function read(): SaveV1 {
+    if (!persistent) return defaultSave()
     try {
       const raw = backend?.getItem(KEY)
       if (raw) return migrate(JSON.parse(raw)) ?? defaultSave()
@@ -34,6 +37,7 @@ export function createStore(backend: Storage | null = defaultBackend()): Store {
   }
 
   function persist(): void {
+    if (!persistent) return
     try {
       backend?.setItem(KEY, JSON.stringify(state))
     } catch {
@@ -46,6 +50,15 @@ export function createStore(backend: Storage | null = defaultBackend()): Store {
 
   return {
     get: () => state,
+    setPersistent(on) {
+      persistent = on
+      if (on) return persist()
+      try {
+        backend?.removeItem(KEY)
+      } catch {
+        /* nothing to remove */
+      }
+    },
     update(fn) {
       const next = structuredClone(state)
       fn(next)
