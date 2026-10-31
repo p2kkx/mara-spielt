@@ -16,8 +16,6 @@ function makeDeps(over: Partial<AudioDeps> = {}) {
       played.push(url)
       return 'ok'
     },
-    fallback: async () => {},
-    text: (k) => `text:${k}`,
     synth: () => {},
     ...over,
   }
@@ -70,21 +68,25 @@ describe('audio', () => {
     expect(played).toHaveLength(1)
   })
 
-  it('missing clip and no voice resolves silently', async () => {
+  it('skips a missing or blocked clip silently and still plays the next one', async () => {
+    const played: string[] = []
     const { deps } = makeDeps({
-      play: async () => 'missing',
-      fallback: async () => {
-        throw new Error('no voice')
+      play: async (url) => {
+        played.push(url)
+        return url.endsWith('/a.ogg') ? 'missing' : 'ok'
       },
     })
-    await expect(createAudio(deps).speak(['a'])).resolves.toBeUndefined()
+    await expect(createAudio(deps).speak(['a', 'b'])).resolves.toBeUndefined()
+    expect(played).toEqual(['/base/audio/de/a.ogg', '/base/audio/de/b.ogg'])
   })
 
-  it('uses fallback with the spoken text when a clip is missing', async () => {
-    const fallback = vi.fn(async () => {})
-    const { deps } = makeDeps({ play: async () => 'missing', fallback })
-    await createAudio(deps).speak(['hello'])
-    expect(fallback).toHaveBeenCalledWith('text:hello', expect.any(AbortSignal))
+  it('never produces a second voice: only clip playback is used', async () => {
+    const speech = vi.fn()
+    ;(globalThis as any).speechSynthesis = { speak: speech, getVoices: () => [{ lang: 'de-DE' }] }
+    const { deps } = makeDeps({ play: async () => 'missing' })
+    await createAudio(deps).speak(['a'])
+    expect(speech).not.toHaveBeenCalled()
+    delete (globalThis as any).speechSynthesis
   })
 
   it('does nothing when muted', async () => {

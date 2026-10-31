@@ -55,7 +55,7 @@ The three goals carry equal weight:
 | Language | TypeScript (strict) | Safe refactoring as games grow |
 | UI | Svelte 5 | Small runtime, easy component-level animation |
 | Drawing games | Canvas 2D for painting and fill; SVG for outlines and line art | Flood fill needs pixels; outlines scale crisply |
-| Audio | Pre-generated speech clips plus Web Audio for jingles; Web Speech API as fallback | Browser voices vary wildly and are often missing on Linux |
+| Audio | Pre-generated speech clips plus Web Audio for jingles. No browser (Web Speech) fallback voice: a missing or blocked clip is silent | Browser voices vary wildly and are often missing on Linux |
 | TTS generation | **Piper TTS** (open, offline, German voice e.g. `de_DE-thorsten-medium`), run by a build-time script | Consistent quality, works offline, no API keys |
 | Storage | `localStorage` (versioned JSON) | No backend; enough for profiles and progress |
 | Tests | Vitest for logic, Playwright smoke tests for each game | |
