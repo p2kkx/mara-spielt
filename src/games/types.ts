@@ -22,6 +22,8 @@ export interface GameApi {
   param(name: string): string | null
   /** Leave the game, back to its level picker. */
   exit(): void
+  /** Switch to another level of this game. */
+  goLevel(level: number): void
 }
 
 export interface GameModule {

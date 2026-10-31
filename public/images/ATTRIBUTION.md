@@ -60,6 +60,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F478.svg` – princess
 - `1F47C.svg` – baby angel
 - `1F4A1.svg` – light bulb
+- `1F501.svg` – repeat button
 - `1F50D.svg` – magnifying glass
 - `1F512.svg` – lock
 - `1F520.svg` – input latin uppercase
@@ -92,6 +93,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F9E5.svg` – coat
 - `1FA80.svg` – yo-yo
 - `1FABC.svg` – jellyfish
+- `2328.svg` – keyboard
 - `23F0.svg` – alarm clock
 - `2699.svg` – gear
 - `26BD.svg` – soccer ball

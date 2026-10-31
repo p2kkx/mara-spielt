@@ -36,6 +36,7 @@
     rng: createRng(seed === null ? undefined : Number(seed)),
     param: (name) => params.get(name),
     exit: () => go({ name: 'levels', gameId }),
+    goLevel: (l) => go({ name: 'game', gameId, level: l }),
   }
 
   $effect(() => {
@@ -47,5 +48,7 @@
 <BackButton to={{ name: 'levels', gameId }} />
 {#if game && level <= game.levels.length}
   {@const Game = game.component}
-  <Game {level} {api} />
+  {#key level}
+    <Game {level} {api} />
+  {/key}
 {/if}
