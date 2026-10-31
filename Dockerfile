@@ -17,4 +17,6 @@ RUN mkdir -p /opt/voices \
  && curl -fsSL -o /opt/voices/de_DE-thorsten-medium.onnx.json "$VOICE_BASE/de_DE-thorsten-medium.onnx.json"
 ENV PIPER_VOICE_DIR=/opt/voices
 
+# Pre-create so the named node_modules volume is writable by the non-root host uid.
+RUN mkdir -p /app/node_modules && chmod 777 /app/node_modules
 WORKDIR /app
