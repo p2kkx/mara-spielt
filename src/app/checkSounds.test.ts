@@ -11,6 +11,16 @@ describe('orderKeys', () => {
   })
 })
 
+describe('orderKeys with umlauts', () => {
+  it('keeps letters in alphabet order with Ä Ö Ü at the end and name before sound', () => {
+    const keys = ['letter.Ä.name', 'letter.A.sound', 'letter.Z.name', 'letter.A.name', 'letter.Ü.sound', 'letter.Ö.name', 'letter.Ä.sound']
+    expect(orderKeys(keys)).toEqual([
+      'letter.A.name', 'letter.A.sound', 'letter.Z.name',
+      'letter.Ä.name', 'letter.Ä.sound', 'letter.Ö.name', 'letter.Ü.sound',
+    ])
+  })
+})
+
 describe('buildReport', () => {
   const clips: Clip[] = [
     { id: 'a', url: 'a.ogg', text: 'Eins' },
