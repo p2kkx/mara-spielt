@@ -9,7 +9,7 @@
   import ParentArea from './app/ParentArea.svelte'
   import ParentGate from './app/ParentGate.svelte'
   import ProfilePicker from './app/ProfilePicker.svelte'
-  import SoundCheck from './app/SoundCheck.svelte'
+  import CheckSounds from './app/CheckSounds.svelte'
   import Start from './app/Start.svelte'
   import { installGuards } from './app/guards'
   import { app, currentProfile, go } from './app/state.svelte'
@@ -29,8 +29,8 @@
 </script>
 
 {#await ready then}
-  {#if app.route.name === 'sounds'}
-    <SoundCheck />
+  {#if app.route.name === 'check-sounds'}
+    <CheckSounds />
   {:else}
     <Stage>
       {#if app.route.name === 'start'}

@@ -9,7 +9,7 @@ const ROUTES: Route[] = [
   { name: 'game', gameId: 'letter-hunt', level: 3 },
   { name: 'parent' },
   { name: 'credits' },
-  { name: 'sounds' },
+  { name: 'check-sounds' },
 ]
 
 describe('router', () => {
@@ -19,7 +19,11 @@ describe('router', () => {
 
   it('formats hash hrefs', () => {
     expect(href({ name: 'game', gameId: 'letter-hunt', level: 2 })).toBe('#/game/letter-hunt/2')
-    expect(href({ name: 'sounds' })).toBe('#/dev/sounds')
+    expect(href({ name: 'check-sounds' })).toBe('#/check-sounds')
+  })
+
+  it('ignores a query string inside the hash', () => {
+    expect(parseRoute('#/check-sounds?set=lab')).toEqual({ name: 'check-sounds' })
   })
 
   it('treats an empty hash as start', () => {

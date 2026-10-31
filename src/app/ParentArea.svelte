@@ -85,7 +85,7 @@
 
   <section>
     <button onclick={() => go({ name: 'credits' })}>{t('parent.credits')}</button>
-    <button onclick={() => go({ name: 'sounds' })}>{t('parent.developer')}</button>
+    <button onclick={() => go({ name: 'check-sounds' })}>{t('parent.developer')}</button>
   </section>
 </main>
 
