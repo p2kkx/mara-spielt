@@ -10,7 +10,11 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F30B.svg` – volcano
 - `1F319.svg` – crescent moon
 - `1F31E.svg` – sun with face
+- `1F331.svg` – seedling
+- `1F333.svg` – deciduous tree
+- `1F337.svg` – tulip
 - `1F339.svg` – rose
+- `1F33B.svg` – sunflower
 - `1F33E.svg` – sheaf of rice
 - `1F344.svg` – mushroom
 - `1F345.svg` – tomato
@@ -95,6 +99,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F995.svg` – sauropod
 - `1F9B7.svg` – tooth
 - `1F9E5.svg` – coat
+- `1F9E9.svg` – puzzle piece
 - `1FA80.svg` – yo-yo
 - `1FABC.svg` – jellyfish
 - `2328.svg` – keyboard

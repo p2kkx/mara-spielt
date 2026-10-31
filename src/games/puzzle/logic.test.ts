@@ -60,6 +60,20 @@ describe('scatter', () => {
     expect(scatter(LEVELS[3], createRng(2))).not.toEqual(a)
   })
 
+  it('never lets two loose pieces overlap at the start, for any level and seed', () => {
+    for (const spec of LEVELS) {
+      const { w, h } = pieceSize(spec)
+      for (let seed = 1; seed <= 25; seed++) {
+        const spots = scatter(spec, createRng(seed))
+        for (let a = 0; a < spots.length; a++)
+          for (let b = a + 1; b < spots.length; b++) {
+            const apart = Math.abs(spots[a].x - spots[b].x) >= w - 0.01 || Math.abs(spots[a].y - spots[b].y) >= h - 0.01
+            expect(apart, `level ${spec.cols}x${spec.rows} seed ${seed} pieces ${a},${b}`).toBe(true)
+          }
+      }
+    }
+  })
+
   it('never starts a piece on the board', () => {
     for (const spec of LEVELS)
       for (const p of scatter(spec, createRng(9))) expect(p.x).toBeGreaterThanOrEqual(BOARD.x + BOARD.w)

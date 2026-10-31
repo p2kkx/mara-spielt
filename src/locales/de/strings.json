@@ -36,5 +36,6 @@
   "parent.delete": "Löschen",
   "parent.developer": "Entwickler: Sound-Check",
   "credits.title": "Bildnachweise",
-  "game.memory.title": "Memory"
+  "game.memory.title": "Memory",
+  "game.puzzle.title": "Puzzle"
 }

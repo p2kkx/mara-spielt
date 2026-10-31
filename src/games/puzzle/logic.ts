@@ -10,8 +10,8 @@ export const LEVELS: LevelSpec[] = [
 ]
 
 /** Stage coordinates (1600×1000): the board on the left, a tray with the loose pieces on the right. */
-export const BOARD: Rect = { x: 100, y: 200, w: 700, h: 700 }
-export const TRAY: Rect = { x: 880, y: 170, w: 640, h: 780 }
+export const BOARD: Rect = { x: 60, y: 230, w: 600, h: 600 }
+export const TRAY: Rect = { x: 720, y: 170, w: 840, h: 790 }
 /** How close (px) a dropped piece must be to its slot to snap in. Generous, for small hands. */
 export const SNAP = 80
 
@@ -31,28 +31,27 @@ export function snapsTo(spec: LevelSpec, index: number, topLeft: { x: number; y:
   return Math.hypot(topLeft.x - slot.x, topLeft.y - slot.y) <= snap
 }
 
-/** Loose starting positions (top-left) for all pieces, spread over the tray with some jitter. */
+/**
+ * Loose starting positions (top-left) for all pieces: every piece gets its own cell of the tray
+ * (cells are at least piece-sized, so nothing overlaps) with some jitter inside the cell.
+ */
 export function scatter(spec: LevelSpec, rng: () => number, tray: Rect = TRAY, board: Rect = BOARD): { x: number; y: number }[] {
   const { w, h } = pieceSize(spec, board)
   const n = spec.cols * spec.rows
-  const cols = Math.ceil(Math.sqrt(n))
+  const cols = Math.max(1, Math.floor(tray.w / w))
   const rows = Math.ceil(n / cols)
-  const freeW = Math.max(0, tray.w - w)
-  const freeH = Math.max(0, tray.h - h)
+  const cellW = tray.w / cols
+  const cellH = tray.h / rows
   // Shuffle which piece goes to which cell, so neighbours in the picture are not neighbours in the tray.
   const cells = Array.from({ length: n }, (_, i) => i)
   for (let i = n - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1))
     ;[cells[i], cells[j]] = [cells[j], cells[i]]
   }
-  return Array.from({ length: n }, (_, piece) => {
-    const cell = cells[piece]
-    const cx = cell % cols
-    const cy = Math.floor(cell / cols)
-    const fx = (cx + 0.15 + 0.7 * rng()) / cols
-    const fy = (cy + 0.15 + 0.7 * rng()) / rows
-    return { x: tray.x + Math.min(1, fx) * freeW, y: tray.y + Math.min(1, fy) * freeH }
-  })
+  return cells.map((cell) => ({
+    x: tray.x + (cell % cols) * cellW + rng() * Math.max(0, cellW - w),
+    y: tray.y + Math.floor(cell / cols) * cellH + rng() * Math.max(0, cellH - h),
+  }))
 }
 
 export const isComplete = (placed: boolean[]): boolean => placed.length > 0 && placed.every(Boolean)

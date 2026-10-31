@@ -2,5 +2,8 @@
   "pair.",
   "memory.",
   "game.memory.",
-  "level.memory."
+  "level.memory.",
+  "puzzle.",
+  "game.puzzle.",
+  "level.puzzle."
 ]
