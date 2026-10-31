@@ -49,7 +49,6 @@ export function go(route: Route): void {
 
 export const currentProfile = () => activeProfile(store)
 
-/** Pictures and icons are OpenMoji SVGs named by hex code. */
-export const img = (hex: string): string => `${import.meta.env.BASE_URL}images/openmoji/${hex}.svg`
+export { img } from '../core/img'
 
 export const AVATARS = ['1F984', '1F431', '1F436', '1F98A', '1F981', '1F989', '1F69C', '1F478']
