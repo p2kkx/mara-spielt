@@ -1,4 +1,5 @@
 import type { Locale } from '../i18n/i18n'
+import { getContext } from './context'
 import { createSynth } from './jingles'
 
 export type JingleName = 'success' | 'levelUp' | 'gentle' | 'pop'
@@ -11,76 +12,131 @@ export interface AudioService {
   setMuted(muted: boolean): void
 }
 
+/** A playing clip. `stop()` silences it immediately and settles `finished` with 'ok'. */
+export interface ClipHandle {
+  finished: Promise<'ok' | 'missing'>
+  stop(): void
+}
+
 export interface AudioDeps {
   baseUrl: string
   locale: Locale
-  play: (url: string, signal: AbortSignal) => Promise<'ok' | 'missing'>
+  play: (url: string) => ClipHandle
+  preload?: (urls: string[]) => void
   synth: (name: JingleName) => void
   unlock?: () => Promise<void>
 }
 
-function abortable<T>(p: Promise<T>, signal: AbortSignal): Promise<T | 'aborted'> {
-  if (signal.aborted) return Promise.resolve('aborted')
-  return Promise.race([
-    p,
-    new Promise<'aborted'>((res) => signal.addEventListener('abort', () => res('aborted'), { once: true })),
-  ])
+/*
+ * One voice at a time, by construction.
+ *
+ * The speaker state is module-level, so every AudioService on the page (even a second one
+ * created by hot reload) shares it. Every clip starts through `startClip`, which first stops
+ * whatever is sounding, and `generation` invalidates all older speech sequences so that a
+ * stale sequence can never start another clip.
+ */
+let generation = 0
+let activeVoice: ClipHandle | null = null
+
+function silence(): void {
+  generation++
+  activeVoice?.stop()
+  activeVoice = null
+}
+
+function startClip(deps: AudioDeps, url: string): ClipHandle {
+  activeVoice?.stop()
+  const handle = deps.play(url)
+  activeVoice = handle
+  void handle.finished.then(() => {
+    if (activeVoice === handle) activeVoice = null
+  })
+  return handle
 }
 
 export function createAudio(deps: AudioDeps): AudioService {
   let muted = false
-  let current: AbortController | null = null
-
-  function stop(): void {
-    current?.abort()
-    current = null
-  }
+  const clipUrl = (key: string) => `${deps.baseUrl}audio/${deps.locale}/${key}.ogg`
 
   return {
     unlock: async () => deps.unlock?.(),
-    stop,
+    stop: silence,
     setMuted(m) {
       muted = m
-      if (m) stop()
+      if (m) silence()
     },
     jingle(name) {
       if (!muted) deps.synth(name)
     },
     async speak(keys) {
-      stop()
+      silence()
       if (muted) return
-      const ctl = new AbortController()
-      current = ctl
+      const mine = generation
+      deps.preload?.(keys.map(clipUrl))
       for (const key of keys) {
-        if (ctl.signal.aborted) return
-        const url = `${deps.baseUrl}audio/${deps.locale}/${key}.ogg`
-        const res = await abortable(deps.play(url, ctl.signal).catch(() => 'missing' as const), ctl.signal)
-        if (res === 'aborted') return
+        if (mine !== generation) return
+        const result = await startClip(deps, clipUrl(key)).finished
+        if (mine !== generation) return
         // A missing or blocked clip is skipped silently: never a second (browser) voice.
-        if (res === 'missing') console.warn(`[audio] clip missing or blocked: ${key}`)
+        if (result === 'missing') console.warn(`[audio] clip missing or blocked: ${key}`)
       }
-      if (current === ctl) current = null
     },
   }
 }
 
-/** Real browser implementations. */
+const buffers = new Map<string, Promise<AudioBuffer | null>>()
+
+function load(url: string): Promise<AudioBuffer | null> {
+  let p = buffers.get(url)
+  if (!p) {
+    p = fetch(url)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then((data) => getContext().decodeAudioData(data))
+      .catch(() => null)
+    buffers.set(url, p)
+  }
+  return p
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/** Real browser implementation: clips are decoded once and played through Web Audio. */
 export function browserAudioDeps(): Omit<AudioDeps, 'baseUrl' | 'locale'> {
   const synth = createSynth()
   return {
     synth: synth.play,
     unlock: synth.unlock,
-    play: (url, signal) =>
-      new Promise((resolve) => {
-        const el = new Audio(url)
-        const done = (r: 'ok' | 'missing') => {
-          el.removeAttribute('src')
-          resolve(r)
-        }
-        el.addEventListener('ended', () => done('ok'), { once: true })
-        el.addEventListener('error', () => done('missing'), { once: true })
-        signal.addEventListener('abort', () => { el.pause(); done('ok') }, { once: true })
-        el.play().catch(() => done('missing'))
-      }),
+    preload: (urls) => urls.forEach((u) => void load(u)),
+    play(url) {
+      let stopped = false
+      let source: AudioBufferSourceNode | null = null
+      let settle: (r: 'ok' | 'missing') => void = () => {}
+      const finished = new Promise<'ok' | 'missing'>((resolve) => (settle = resolve))
+
+      void (async () => {
+        const ctx = getContext()
+        // Without a user gesture the context stays suspended; do not wait for it, skip the clip.
+        if (ctx.state === 'suspended') await Promise.race([ctx.resume().catch(() => {}), sleep(150)])
+        if (stopped) return settle('ok')
+        if (ctx.state !== 'running') return settle('missing')
+        const buffer = await load(url)
+        if (stopped) return settle('ok')
+        if (!buffer) return settle('missing')
+        source = ctx.createBufferSource()
+        source.buffer = buffer
+        source.connect(ctx.destination)
+        source.onended = () => settle('ok')
+        source.start()
+      })()
+
+      return {
+        finished,
+        stop() {
+          stopped = true
+          try { source?.stop() } catch { /* already stopped */ }
+          settle('ok')
+        },
+      }
+    },
   }
 }

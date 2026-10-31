@@ -1,4 +1,5 @@
 import type { JingleName } from './audio'
+import { getContext } from './context'
 
 type Note = { f: number; t: number; d: number; gain?: number }
 
@@ -10,10 +11,9 @@ const MELODIES: Record<Exclude<JingleName, 'pop'>, Note[]> = {
   gentle: [{ f: 440, t: 0, d: 0.18, gain: 0.08 }, { f: 349.23, t: 0.2, d: 0.25, gain: 0.08 }],
 }
 
-/** Web Audio synth for short jingles. The context is created lazily on first use/unlock. */
+/** Web Audio synth for short jingles, on the shared context. */
 export function createSynth(): { play: (n: JingleName) => void; unlock: () => Promise<void> } {
-  let ctx: AudioContext | null = null
-  const get = () => (ctx ??= new AudioContext())
+  const get = getContext
 
   function tone(c: AudioContext, n: Note, start: number): void {
     const osc = c.createOscillator()

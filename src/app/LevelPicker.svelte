@@ -2,7 +2,8 @@
   import { spokenText, t } from '../core/i18n/i18n'
   import { gameById } from '../games/registry'
   import BackButton from './BackButton.svelte'
-  import { app, audio, currentProfile, go, img } from './state.svelte'
+  import { app, currentProfile, go, img } from './state.svelte'
+  import { speakOn } from './speakOn'
 
   let { gameId }: { gameId: string } = $props()
   const game = $derived(gameById(gameId))
@@ -25,8 +26,7 @@
           data-testid="level-{l.id}"
           aria-label={spokenText(l.labelKey)}
           onclick={() => go({ name: 'game', gameId, level: l.id })}
-          onpointerenter={() => audio.speak([l.labelKey])}
-          onfocus={() => audio.speak([l.labelKey])}
+          use:speakOn={[l.labelKey]}
         >
           <img src={img(l.icon)} alt="" />
           <span>{l.id}</span>

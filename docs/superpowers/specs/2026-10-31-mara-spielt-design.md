@@ -156,6 +156,7 @@ All games share these behaviours:
 - **Look:** soft rounded shapes, big friendly icons, gentle motion and a high-contrast focus. Uses a single rounded, legible font that the build hosts itself.
 - **Start:** the profile picker shows avatar tiles. After that comes the **home screen**: a grid of large game tiles. Hovering a tile speaks its name; clicking opens the game's level picker (levels shown as 1–4 stars or sizes, not text).
 - **Viewport fit:** every game renders inside a stage that scales to fill the window with no scrolling. Click targets are at least about 64 px. An optional fullscreen button is included.
+- **One voice at a time (architectural rule):** all speech goes through a single speaker (module-level state shared by every audio instance). Starting any clip first stops the current one, and a generation counter stops stale sequences from continuing. Labels speak on real pointer movement or keyboard focus only, never on a pointer that merely appears under a stationary mouse, and a click stops the label. Clips play through Web Audio, so `stop()` is immediate.
 - **Sound:** speech plus soft jingles. A mute toggle is in the parent area. Background music is off by default (Claude's call).
 
 ## 9. Profiles, save, export

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '../core/i18n/i18n'
-  import { audio, go, img } from './state.svelte'
+  import { go, img } from './state.svelte'
+  import { speakOn } from './speakOn'
   import type { Route } from './router'
 
   let { to }: { to: Route } = $props()
@@ -10,8 +11,7 @@
   class="back"
   aria-label={t('ui.back')}
   onclick={() => go(to)}
-  onpointerenter={() => audio.speak(['ui.back'])}
-  onfocus={() => audio.speak(['ui.back'])}
+  use:speakOn={['ui.back']}
 >
   <img src={img('2B05')} alt="" />
 </button>

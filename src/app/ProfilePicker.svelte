@@ -2,7 +2,8 @@
   import { t } from '../core/i18n/i18n'
   import { addProfile } from '../core/storage/storage'
   import BackButton from './BackButton.svelte'
-  import { AVATARS, app, audio, go, img, store } from './state.svelte'
+  import { AVATARS, app, go, img, store } from './state.svelte'
+  import { speakOn } from './speakOn'
 
   let adding = $state(false)
   let name = $state('')
@@ -43,7 +44,7 @@
         </button>
       {/each}
       <button class="tile" aria-label={t('ui.new_profile')} data-testid="new-profile" onclick={() => (adding = true)}
-        onpointerenter={() => audio.speak(['ui.new_profile'])}>
+        use:speakOn={['ui.new_profile']}>
         <span class="plus">+</span>
       </button>
     </div>
