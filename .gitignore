@@ -6,3 +6,6 @@ playwright-report
 public/audio-lab
 scripts/voices
 public/audio-sounds
+__pycache__
+*.pyc
+.pytest_cache

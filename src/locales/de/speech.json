@@ -11,5 +11,12 @@
   "level.letter-hunt.2": "Finden mit Hilfe",
   "level.letter-hunt.3": "Finden",
   "level.letter-hunt.4": "Ballon",
-  "level.letter-hunt.5": "Klein und Groß"
+  "level.letter-hunt.5": "Klein und Groß",
+  "game.memory.title": "Memory",
+  "memory.start": "Finde die Paare!",
+  "level.memory.1": "Zwei Paare",
+  "level.memory.2": "Drei Paare",
+  "level.memory.3": "Acht Paare",
+  "level.memory.4": "Zwölf Paare",
+  "level.memory.5": "Buchstaben und Bilder"
 }
