@@ -37,8 +37,19 @@ export function t(key: string, params?: Record<string, string>): string {
   return params ? raw.replace(/\{(\w+)\}/g, (m, k: string) => params[k] ?? m) : raw
 }
 
+type WordEntry = { name: string; sound: string | null; examples: { word: string }[] }
+
+/** Spoken text for a key: hand-written phrases plus letter names/sounds and example words. */
 export function spokenText(key: string): string | undefined {
-  return speech[key]
+  if (speech[key] !== undefined) return speech[key]
+  const words = wordData as Record<string, WordEntry>
+  const m = /^letter\.(.+)\.(name|sound)$/.exec(key)
+  if (m) return words[m[1]]?.[m[2] as 'name' | 'sound'] ?? undefined
+  if (key.startsWith('word.')) {
+    const w = key.slice(5)
+    return Object.values(words).some((e) => e.examples.some((x) => x.word === w)) ? w : undefined
+  }
+  return undefined
 }
 
 /** Raw per-locale word data (see content/letters.ts for the typed view). */

@@ -23,6 +23,13 @@ describe('i18n', () => {
     expect(t('profile.hello', { name: 'Mia' })).toBe('Hallo Mia!')
   })
 
+  it('derives spoken text for letters and words from words.json', () => {
+    expect(spokenText('letter.M.name')).toBe('Em')
+    expect(spokenText('letter.M.sound')).toBe('Mmm')
+    expect(spokenText('word.Maus')).toBe('Maus')
+    expect(spokenText('phrase.find')).toBe('Finde das')
+  })
+
   it('returns undefined for a missing spoken key', () => {
     expect(spokenText('no.such.key')).toBeUndefined()
   })
