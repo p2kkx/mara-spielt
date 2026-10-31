@@ -44,7 +44,7 @@
     ]
   },
   "C": {
-    "name": "Ce",
+    "name": "Zeh",
     "sound": "Ke",
     "examples": [
       {
@@ -206,7 +206,7 @@
     ]
   },
   "L": {
-    "name": "El",
+    "name": "Ell",
     "sound": "Lll",
     "examples": [
       {
@@ -228,7 +228,7 @@
     ]
   },
   "M": {
-    "name": "Em",
+    "name": "Emm",
     "sound": "Mmm",
     "examples": [
       {
@@ -246,7 +246,7 @@
     ]
   },
   "N": {
-    "name": "En",
+    "name": "Enn",
     "sound": "Nnn",
     "examples": [
       {
@@ -390,7 +390,7 @@
     ]
   },
   "V": {
-    "name": "Vau",
+    "name": "Fau",
     "sound": "Fff",
     "examples": [
       {
@@ -436,7 +436,7 @@
     ]
   },
   "Y": {
-    "name": "Ypsilon",
+    "name": "Üpsilon",
     "sound": "Üüü",
     "examples": [
       {
@@ -468,7 +468,7 @@
     ]
   },
   "Ä": {
-    "name": "Ä",
+    "name": "Äh",
     "sound": "Ääh",
     "examples": [
       {

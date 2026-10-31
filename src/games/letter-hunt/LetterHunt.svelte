@@ -66,7 +66,7 @@
     shown = letter
     celebrations++
     const { offerNextLevel } = api.success()
-    await Promise.all([api.speak(successSpeech(example)), sleep(1600)])
+    await Promise.all([api.speak(successSpeech(example, api.rng)), sleep(1600)])
     if (!alive) return
     busy = false
     if (offerNextLevel) {

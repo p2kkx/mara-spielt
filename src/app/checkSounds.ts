@@ -31,6 +31,13 @@ export function orderKeys(keys: string[]): string[] {
   })
 }
 
+/** Keep only clips whose id equals or starts with one of the comma-separated tokens (`?only=hint.,ask.M`). */
+export function filterClips(clips: Clip[], only: string | null): Clip[] {
+  const tokens = (only ?? '').split(',').map((t) => t.trim()).filter(Boolean)
+  if (!tokens.length) return clips
+  return clips.filter((c) => tokens.some((t) => c.id === t || c.id.startsWith(t)))
+}
+
 /** Plain-text report to paste back to the developer: bad clips with text, then good, then unrated. */
 export function buildReport(set: string, clips: Clip[], ratings: Record<string, Rating>): string {
   const bad = clips.filter((c) => ratings[c.id] === 'n')

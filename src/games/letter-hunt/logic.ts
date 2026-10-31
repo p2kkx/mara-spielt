@@ -27,9 +27,11 @@ export function nextTarget(rng: () => number, previous?: string, pool: readonly 
  * runtime, because stitched clips sound choppy. Keys are produced by scripts/generate_speech.py.
  */
 
-/** After a correct key: praise plus "Das ist das Em. Em wie Maus." as one clip. */
-export function successSpeech(example: Example): string[] {
-  return [`win.${example.word}`]
+const PRAISE_COUNT = 6
+
+/** After a correct key: a separate praise clip, then the sentence clip "M wie Maus." */
+export function successSpeech(example: Example, rng: () => number): string[] {
+  return [`praise.${Math.floor(rng() * PRAISE_COUNT) + 1}`, `intro.${example.word}`]
 }
 
 /** Level 1: any letter pressed is simply introduced, without praise. */

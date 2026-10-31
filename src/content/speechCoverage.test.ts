@@ -14,10 +14,11 @@ describe('speech coverage (de)', () => {
     const need = (key: string) => { if (!existsSync(`${dir}/${key}.ogg`)) missing.push(key) }
     for (const l of LETTERS) {
       for (const f of ['ask', 'ask_small', 'hint', 'balloon']) need(`${f}.${l}`)
-      for (const ex of getLetter(l).examples) { need(`intro.${ex.word}`); need(`win.${ex.word}`) }
+      for (const ex of getLetter(l).examples) { need(`intro.${ex.word}`) }
     }
     for (const k of ['phrase.press_any', 'phrase.next_level', 'ui.back', 'ui.stars', 'ui.new_profile', 'game.letter-hunt.title']) need(k)
     for (let i = 1; i <= 5; i++) need(`level.letter-hunt.${i}`)
+    for (let i = 1; i <= 6; i++) need(`praise.${i}`)
     expect(missing).toEqual([])
   })
 
@@ -30,7 +31,8 @@ describe('speech coverage (de)', () => {
 
   it('uses whole sentences, never joined fragments', () => {
     const texts = JSON.parse(readFileSync(`${dir}/texts.json`, 'utf8')) as Record<string, string>
-    expect(texts['win.Apfel']).toMatch(/^.+! Das ist das A\. A wie Apfel\.$/)
+    expect(texts['intro.Apfel']).toBe('A wie Apfel.')
+    expect(Object.keys(texts).some((k) => k.startsWith('win.'))).toBe(false)
     expect(Object.keys(texts).some((k) => k.startsWith('letter.') || k.startsWith('word.'))).toBe(false)
   })
 })

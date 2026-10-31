@@ -17,30 +17,29 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 VOICES = {"de": "de_DE-thorsten-medium"}
-TRIM = (
-    "silenceremove=start_periods=1:start_threshold=-50dB:"
-    "stop_periods=1:stop_threshold=-50dB:stop_duration=0.1"
-)
+# Trim silence at the START and the END only. Reversing the audio lets the same "leading
+# silence" filter trim the end; pauses between sentences inside the clip stay untouched.
+# (silenceremove's stop_periods would cut the clip at the first inner pause.)
+_LEAD = "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.03"
+TRIM = f"{_LEAD},areverse,{_LEAD},areverse"
 
 
 def collect_phrases(speech: dict, words: dict, sentences: dict) -> dict:
     """Hand-written UI phrases plus whole sentences per letter and example word.
 
-    Every spoken output is one complete sentence rendered in a single piece (no joined fragments).
+    Every spoken output is one complete sentence rendered in a single piece. The praise lines
+    are separate clips (praise.1 ...), played before a sentence, never inside one.
     """
     t = sentences["templates"]
-    praise = sentences["praise"]
     out = dict(speech)
-    n = 0
+    for i, line in enumerate(sentences["praise"], 1):
+        out[f"praise.{i}"] = line
     for letter, entry in words.items():
         name = entry["name"]
         for family in ("ask", "ask_small", "hint", "balloon"):
             out[f"{family}.{letter}"] = t[family].format(name=name)
         for ex in entry["examples"]:
-            word = ex["word"]
-            out[f"intro.{word}"] = t["intro"].format(name=name, word=word)
-            out[f"win.{word}"] = t["win"].format(name=name, word=word, praise=praise[n % len(praise)])
-            n += 1
+            out[f"intro.{ex['word']}"] = t["intro"].format(name=name, word=ex["word"])
     return out
 
 
@@ -53,6 +52,15 @@ def plan_jobs(phrases: dict, manifest: dict, voice: str) -> list:
     return [k for k, text in phrases.items() if manifest.get(k) != digest(voice, text)]
 
 
+def encode(wav: Path, out_ogg: Path) -> None:
+    """WAV -> Opus/Ogg, trimmed."""
+    subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-y", "-i", str(wav), "-af", TRIM,
+         "-c:a", "libopus", "-b:a", "32k", str(out_ogg)],
+        check=True,
+    )
+
+
 def synthesize(text: str, model: Path, out_ogg: Path) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / "clip.wav"
@@ -60,11 +68,7 @@ def synthesize(text: str, model: Path, out_ogg: Path) -> None:
             [sys.executable, "-m", "piper", "-m", str(model), "-f", str(wav)],
             input=text.encode("utf-8"), check=True, capture_output=True,
         )
-        subprocess.run(
-            ["ffmpeg", "-loglevel", "error", "-y", "-i", str(wav), "-af", TRIM,
-             "-c:a", "libopus", "-b:a", "32k", str(out_ogg)],
-            check=True,
-        )
+        encode(wav, out_ogg)
 
 
 def main() -> int:
@@ -87,14 +91,15 @@ def main() -> int:
     )
     # Texts of every clip, for the review page and for debugging.
     (out_dir / "texts.json").write_text(json.dumps(phrases, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
+    voice_tag = f"{voice}|{TRIM}"  # re-render everything when the voice or the trimming changes
     manifest_path = out_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text("utf-8")) if manifest_path.exists() else {}
 
-    jobs = [k for k in (phrases if args.force else plan_jobs(phrases, manifest, voice)) if k.startswith(args.only)]
+    jobs = [k for k in (phrases if args.force else plan_jobs(phrases, manifest, voice_tag)) if k.startswith(args.only)]
     for i, key in enumerate(jobs, 1):
         print(f"[{i}/{len(jobs)}] {key}: {phrases[key]}", flush=True)
         synthesize(phrases[key], model, out_dir / f"{key}.ogg")
-        manifest[key] = digest(voice, phrases[key])
+        manifest[key] = digest(voice_tag, phrases[key])
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
 
     # Drop clips whose key no longer exists.
