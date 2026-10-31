@@ -1,16 +1,9 @@
-import { expect, test, type Page } from '@playwright/test'
-
-async function createProfile(page: Page, name: string) {
-  await page.goto('')
-  await page.getByRole('button', { name: 'Spielen' }).click()
-  await page.getByTestId('new-profile').click()
-  await page.getByLabel('Name').fill(name)
-  await page.getByLabel('1F984').click()
-  await page.getByRole('button', { name: 'OK' }).click()
-}
+import { expect, test } from '@playwright/test'
+import { accept, createProfile } from './helpers'
 
 test('start button leads to the profile screen', async ({ page }) => {
   await page.goto('')
+  await accept(page)
   await page.getByRole('button', { name: 'Spielen' }).click()
   await expect(page.getByTestId('new-profile')).toBeVisible()
 })

@@ -1,0 +1,21 @@
+<script lang="ts">
+  import { t } from '../core/i18n/i18n'
+  import BackButton from './BackButton.svelte'
+</script>
+
+<BackButton to={{ name: 'home' }} />
+<main>
+  <h1>{t('credits.title')}</h1>
+  <ul>
+    <li>Bilder: <a href="https://openmoji.org/" target="_blank" rel="noreferrer">OpenMoji</a> – Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></li>
+    <li>Schrift: Fredoka – SIL Open Font License</li>
+    <li>Sprache: Piper TTS mit der Stimme „thorsten“ (de_DE, medium)</li>
+  </ul>
+</main>
+
+<style>
+  main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 40px; }
+  h1 { color: var(--brand); font-size: 72px; }
+  ul { line-height: 1.8; }
+  a { color: var(--ink); }
+</style>

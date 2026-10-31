@@ -1,12 +1,38 @@
 import { browserAudioDeps, createAudio } from '../core/audio/audio'
+import { grantConsent, hasConsent, revokeConsent } from '../core/storage/consent'
 import { activeProfile, createStore } from '../core/storage/storage'
 import { href, parseRoute, type Route } from './router'
 
-export const store = createStore()
+const consented = hasConsent()
+export const store = createStore(undefined, consented)
 export const audio = createAudio({ ...browserAudioDeps(), baseUrl: import.meta.env.BASE_URL, locale: 'de' })
 
 /** Reactive mirror of the save file and the current route. */
-export const app = $state({ save: store.get(), route: parseRoute(location.hash) })
+export type ConsentState = 'undecided' | 'granted' | 'denied'
+export const app = $state({
+  save: store.get(),
+  route: parseRoute(location.hash),
+  consent: (consented ? 'granted' : 'undecided') as ConsentState,
+})
+
+/** Parent agrees to saving data in the browser. Remembered, so they are not asked again. */
+export function acceptConsent(): void {
+  grantConsent()
+  store.setPersistent(true)
+  app.consent = 'granted'
+}
+
+/** Parent refuses: play works, nothing is saved, and we ask again next visit. */
+export function declineConsent(): void {
+  app.consent = 'denied'
+}
+
+/** Withdraw consent: delete everything saved on this device. The session keeps working in memory. */
+export function revokeConsentAndDelete(): void {
+  revokeConsent()
+  store.setPersistent(false)
+  app.consent = 'denied'
+}
 
 audio.setMuted(app.save.settings.muted)
 store.subscribe((s) => {

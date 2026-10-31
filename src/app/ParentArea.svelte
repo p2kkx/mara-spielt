@@ -1,0 +1,104 @@
+<script lang="ts">
+  import { t } from '../core/i18n/i18n'
+  import { removeProfile } from '../core/storage/storage'
+  import BackButton from './BackButton.svelte'
+  import { acceptConsent, app, go, img, revokeConsentAndDelete, store } from './state.svelte'
+
+  let message = $state('')
+
+  function exportData() {
+    const blob = new Blob([store.exportJson()], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `mara-spielt-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
+
+  async function importData(e: Event) {
+    const input = e.currentTarget as HTMLInputElement
+    const file = input.files?.[0]
+    if (!file) return
+    const res = store.importJson(await file.text())
+    message = res.ok ? t('parent.import.ok') : t(`parent.import.${res.reason}`)
+    input.value = ''
+  }
+
+  function rename(id: string, name: string) {
+    store.update((s) => {
+      const p = s.profiles.find((x) => x.id === id)
+      if (p) p.name = name
+    })
+  }
+
+  function remove(id: string) {
+    if (confirm(t('parent.delete_confirm'))) removeProfile(store, id)
+  }
+
+  const setTheme = (theme: 'pink' | 'blue') => store.update((s) => { s.settings.theme = theme })
+</script>
+
+<BackButton to={{ name: 'home' }} />
+<main data-testid="parent-area">
+  <h1>{t('parent.title')}</h1>
+
+  <section>
+    <h2>{t('parent.theme')}</h2>
+    <button data-testid="theme-pink" class:active={app.save.settings.theme === 'pink'} onclick={() => setTheme('pink')}>{t('parent.theme.pink')}</button>
+    <button data-testid="theme-blue" class:active={app.save.settings.theme === 'blue'} onclick={() => setTheme('blue')}>{t('parent.theme.blue')}</button>
+  </section>
+
+  <section>
+    <h2>{t('parent.sound')}</h2>
+    <button onclick={() => store.update((s) => { s.settings.muted = !s.settings.muted })}>
+      {app.save.settings.muted ? t('parent.sound.off') : t('parent.sound.on')}
+    </button>
+    <button onclick={() => document.documentElement.requestFullscreen?.()}>{t('parent.fullscreen')}</button>
+  </section>
+
+  <section>
+    <h2>{t('parent.storage')}</h2>
+    {#if app.consent === 'granted'}
+      <p data-testid="storage-status">{t('parent.storage.granted')}</p>
+      <button data-testid="revoke" onclick={revokeConsentAndDelete}>{t('parent.storage.revoke')}</button>
+    {:else}
+      <p data-testid="storage-status">{t('parent.storage.denied')}</p>
+      <button data-testid="grant" onclick={acceptConsent}>{t('parent.storage.grant')}</button>
+    {/if}
+  </section>
+
+  <section>
+    <h2>{t('parent.profiles')}</h2>
+    {#each app.save.profiles as p (p.id)}
+      <div class="profile">
+        <img src={img(p.avatar)} alt="" />
+        <input aria-label="Name" value={p.name} onchange={(e) => rename(p.id, e.currentTarget.value)} />
+        <button data-testid="delete-{p.name}" onclick={() => remove(p.id)}>{t('parent.delete')}</button>
+      </div>
+    {/each}
+    <button onclick={exportData} data-testid="export">{t('parent.export')}</button>
+    <label class="file">{t('parent.import')}
+      <input type="file" data-testid="import" accept=".json,application/json" onchange={importData} />
+    </label>
+    {#if message}<p role="status" data-testid="import-message">{message}</p>{/if}
+  </section>
+
+  <section>
+    <button onclick={() => go({ name: 'credits' })}>{t('parent.credits')}</button>
+    <button onclick={() => go({ name: 'sounds' })}>{t('parent.developer')}</button>
+  </section>
+</main>
+
+<style>
+  main { height: 100%; box-sizing: border-box; padding: 40px 80px 40px 200px; overflow-y: auto; font-size: 30px; }
+  h1 { margin: 0 0 16px; color: var(--brand); font-size: 64px; }
+  h2 { margin: 24px 0 8px; font-size: 34px; }
+  section { margin-bottom: 8px; }
+  button, .file { font-size: 28px; padding: 12px 28px; border-radius: 24px; background: var(--brand-soft); margin: 4px 12px 4px 0; display: inline-block; cursor: pointer; }
+  button.active { background: var(--brand); color: #fff; }
+  .profile { display: flex; align-items: center; gap: 16px; }
+  .profile img { width: 64px; height: 64px; }
+  .profile input { font: inherit; font-size: 28px; padding: 8px 16px; border-radius: 16px; border: 3px solid var(--brand-soft); }
+  .file input { display: none; }
+  p { margin: 4px 0; }
+</style>
