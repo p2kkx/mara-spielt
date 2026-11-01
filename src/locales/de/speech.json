@@ -509,5 +509,16 @@
   "tiles.hint.show": "Schau, diese beiden Steine passen zusammen.",
   "tiles.shuffle": "Hoppla, die Steine mischen sich neu!",
   "tiles.pair": "Ein Paar!",
-  "tiles.hint": "Tipp"
+  "tiles.hint": "Tipp",
+  "game.hexfall.title": "Waben-Regen",
+  "level.hexfall.1": "Ganz langsam",
+  "level.hexfall.2": "Langsam",
+  "level.hexfall.3": "Etwas schneller",
+  "hexfall.ask": "Bring drei gleiche Farben in eine Reihe!",
+  "hexfall.how": "Mit den Pfeilen schiebst du die Waben, und der Pfeil nach oben dreht die Farben.",
+  "hexfall.sink": "Hui, das Feld rutscht nach unten!",
+  "hexfall.left": "Nach links",
+  "hexfall.right": "Nach rechts",
+  "hexfall.turn": "Farben drehen",
+  "hexfall.down": "Schneller runter"
 }
