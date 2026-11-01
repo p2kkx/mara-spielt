@@ -60,7 +60,8 @@ export function createStore(backend: Storage | null = defaultBackend(), persiste
       }
     },
     update(fn) {
-      const next = structuredClone(state)
+      // JSON round trip (not structuredClone): games may have stored reactive proxies, and the save is JSON anyway.
+      const next = JSON.parse(JSON.stringify(state)) as SaveV1
       fn(next)
       state = next
       persist()
