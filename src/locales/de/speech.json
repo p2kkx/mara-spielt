@@ -68,5 +68,11 @@
   "shadow.ask": "Welcher Schatten passt?",
   "level.shadow.1": "Zwei Schatten",
   "level.shadow.2": "Drei Schatten",
-  "level.shadow.3": "Fünf Schatten"
+  "level.shadow.3": "Fünf Schatten",
+  "game.dig.title": "Traktor-Weg",
+  "dig.start": "Fahr zur Zielflagge!",
+  "dig.hint": "Drück die leuchtende Pfeiltaste.",
+  "level.dig.1": "Nur nach rechts",
+  "level.dig.2": "Rechts und runter",
+  "level.dig.3": "Alle Pfeile"
 }

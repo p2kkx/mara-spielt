@@ -46,6 +46,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F3B5.svg` – musical note
 - `1F3B8.svg` – guitar
 - `1F3BB.svg` – violin
+- `1F3C1.svg` – chequered flag
 - `1F3DD.svg` – desert island
 - `1F3E0.svg` – house
 - `1F3F0.svg` – colouring picture
@@ -151,6 +152,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F9E5.svg` – coat
 - `1F9E9.svg` – puzzle piece
 - `1FA80.svg` – yo-yo
+- `1FAA8.svg` – rock
 - `1FABC.svg` – jellyfish
 - `2328.svg` – keyboard
 - `23F0.svg` – alarm clock
@@ -165,4 +167,6 @@ Files in `openmoji/` (named by Unicode hex code):
 - `2753.svg` – red question mark
 - `27A1.svg` – right arrow
 - `2B05.svg` – left arrow
+- `2B06.svg` – up arrow
+- `2B07.svg` – down arrow
 - `2B50.svg` – star
