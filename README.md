@@ -1,6 +1,23 @@
 # mara-spielt
 
-Simple games and learning activities for children around 4 years old. German UI and speech; static site, no accounts, no tracking.
+Simple games and learning activities for children around 4 years old. German UI and speech; static site, no accounts, no tracking. Everything that is read aloud is also shown on screen.
+
+## Games
+
+| Game | What it trains |
+|---|---|
+| Buchstaben-Jagd (5 levels) | letters, keyboard |
+| Zahlen (4 levels) | numbers 0 to 9, counting |
+| Anfangslaut (3 levels) | first sound of a word |
+| Dinge raten (3 levels) | words, hover to hear them |
+| Ballons (3 levels) | mouse, letters and digits |
+| Ausmalen (2 levels) | mouse; fill and brush, 8 categories |
+| Memory (5 levels) | memory, letters |
+| Puzzle (4 levels) | dragging; identical pieces are interchangeable |
+| Schatten (3 levels) | shapes, dragging |
+| Traktor-Weg (3 levels) | arrow keys |
+| Prickeln (2 levels) | precise clicking |
+| Bügelperlen (3 levels) | precise clicking, copying a pattern |
 
 ## Requirements
 
@@ -12,18 +29,36 @@ Docker and git. Nothing else is installed on the host; all tooling runs in a con
 ./dev npm ci                  # install dependencies (once)
 ./dev serve                   # dev server → http://localhost:5173/mara-spielt/
 ./dev npm test                # unit tests
+./dev npm run check           # type check
 ./dev npm run e2e             # end-to-end tests (Playwright, Chromium)
 ./dev npm run build           # static build into dist/
-./dev python3 scripts/...     # content scripts (speech, images)
+./dev python3 -m pytest scripts   # tests of the content scripts
 ```
+
+Handy URLs while developing (add after `#`): `#/check-sounds` reviews all speech clips with J/N keys and prints a report; `#/check-sounds?only=ask.,hint.` reviews only some. Games accept `?seed=1` (repeatable randomness) in the query string, before the `#`.
+
+## Adding a game
+
+1. Create `src/games/<id>/` with `logic.ts` (pure, unit-tested), the Svelte component and `index.ts` exporting a `GameModule` (see `src/games/types.ts`).
+2. Add it to `src/games/registry.ts`. The home screen builds itself from that list.
+3. Speak only through `api.speak([...keys])`; the text is shown as a caption automatically. Add the texts to `src/locales/de/speech.json` or `sentences.json`.
+4. Write the e2e test first (`tests/e2e/<id>.spec.ts`), including a check that everything lies inside the 1600×1000 stage at two window sizes.
+
+## Speech and audio
+
+- Every spoken output is one pre-rendered clip per **sentence** (never joined fragments), generated offline with Piper TTS: `./dev python3 scripts/generate_speech.py --locale de`.
+- Sentence templates live in `src/locales/de/sentences.json`; `deferred.json` lists key prefixes that have texts (shown as captions) but no audio yet. `--texts-only` refreshes the texts without rendering anything.
+- Only one voice sounds at a time (one speaker for the whole page). There is no browser speech fallback.
+- Pictures: `./dev python3 -I scripts/fetch_images.py --locale de` downloads the OpenMoji files that the content needs.
 
 ## Docs
 
 - Design: `docs/superpowers/specs/2026-10-31-mara-spielt-design.md`
 - Plans: `docs/superpowers/plans/`
+- Open ideas and decisions: `docs/BACKLOG.md`
 
 ## Content and licences
 
-- Pictures: OpenMoji (CC BY-SA 4.0), see `public/images/ATTRIBUTION.md`.
+- Pictures: OpenMoji (CC BY-SA 4.0), see `public/images/ATTRIBUTION.md`. Colouring pages are derived from the OpenMoji outline layer and stay under the same licence.
 - Speech: generated with Piper TTS and the `de_DE-thorsten-medium` voice (Thorsten Müller; check the voice's licence on the [piper-voices](https://huggingface.co/rhasspy/piper-voices) page before redistributing).
 - Font: Fredoka (SIL OFL).
