@@ -173,7 +173,7 @@ function dotsOf(strokes: Stroke[], counts: number[]): Point[] {
   return dots
 }
 
-const minCount = (s: Stroke) => (s.closed ? 3 : 2)
+const minCount = (s: Stroke) => (s.closed ? 3 : strokeLength(s) === 0 ? 1 : 2) // a single dot (umlaut) is one point
 
 /** `n` dots spread over the strokes by length, each stroke keeping at least its minimum. */
 function split(strokes: Stroke[], n: number): number[] {

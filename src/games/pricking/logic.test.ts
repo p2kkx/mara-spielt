@@ -100,9 +100,9 @@ describe('next motif and speech', () => {
 describe('letters, digits and clocks', () => {
   beforeAll(async () => { await loadLocale('de') })
 
-  it('has 26 letters, 10 digits and 24 clock times next to the shapes', () => {
+  it('has 29 letters (with Ä, Ö, Ü), 10 digits and 24 clock times next to the shapes', () => {
     const names = Object.keys(ALL_MOTIFS)
-    expect(names.filter((n) => n.startsWith('letter-'))).toHaveLength(26)
+    expect(names.filter((n) => n.startsWith('letter-'))).toHaveLength(29)
     expect(names.filter((n) => n.startsWith('digit-'))).toHaveLength(10)
     expect(names.filter((n) => n.startsWith('clock-'))).toHaveLength(24)
     expect(motifKind('clock-3-30')).toBe('clock')

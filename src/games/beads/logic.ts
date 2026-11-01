@@ -63,6 +63,10 @@ export function place(board: Board, x: number, y: number, color: string): Board 
   return board.map((row, ry) => row.map((cell, rx) => (rx === x && ry === y ? (cell === color ? null : color) : cell)))
 }
 
+/** A saved board is only used when it is a size x size grid of known colours or empty pegs. */
+export const isValidBoard = (b: unknown, size: number): b is Board =>
+  Array.isArray(b) && b.length === size && b.every((row) => Array.isArray(row) && row.length === size && row.every((c) => c === null || (typeof c === 'string' && c in COLORS)))
+
 export const beadCount = (board: Board): number => board.flat().filter((c) => c !== null).length
 
 export function cellsToFill(t: Template): { x: number; y: number; color: string }[] {

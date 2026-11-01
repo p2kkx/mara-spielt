@@ -4,7 +4,7 @@
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
-  import { COLORS, LEVELS, TEMPLATES, beadCount, cellsToFill, emptyBoard, isComplete, nextTemplate, place, progress, startSpeech, winSpeech, type Board } from './logic'
+  import { COLORS, LEVELS, TEMPLATES, beadCount, isValidBoard, cellsToFill, emptyBoard, isComplete, nextTemplate, place, progress, startSpeech, winSpeech, type Board } from './logic'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
@@ -35,7 +35,7 @@
   onMount(() => {
     if (!spec.template) {
       const saved = api.loadState<{ board: Board }>()
-      if (saved?.board?.length === size) board = saved.board
+      if (isValidBoard(saved?.board, size)) board = saved.board
     }
     api.speak(startSpeech(level))
   })

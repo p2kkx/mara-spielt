@@ -56,6 +56,14 @@ export const SKELETONS: Record<string, Stroke[]> = {
   '9': [oval(50, 32, 28, 22), open(line([78, 34], [72, 62], [40, B]))],
 }
 
+// Umlauts: the letter squeezed into the lower part, two single dots on top (far enough apart for the biggest dots).
+const squeeze = (s: Stroke): Stroke => ({ ...s, pts: s.pts.map((q) => p(q.x, 26 + ((q.y - T) * 64) / (B - T))) })
+const dot = (x: number): Stroke => open(line([x, 8], [x, 8]))
+const umlaut = (base: Stroke[]): Stroke[] => [...base.map(squeeze), dot(36), dot(64)]
+SKELETONS['Ä'] = umlaut(SKELETONS.A)
+SKELETONS['Ö'] = umlaut(SKELETONS.O)
+SKELETONS['Ü'] = umlaut(SKELETONS.U)
+
 /** A clock face with both hands (a closed rim and two hands from the middle). */
 export function clockStrokes(h: number, m: number): Stroke[] {
   const hand = (deg: number, len: number) => open(line([50, 50], [50 + len * Math.sin((deg * Math.PI) / 180), 50 - len * Math.cos((deg * Math.PI) / 180)]))
