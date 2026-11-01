@@ -66,6 +66,15 @@ test('level 5: the target is shown in lowercase and the uppercase key is correct
   await expect(page.getByTestId('big-letter')).toHaveText(t)
 })
 
+test('level 5: a wrong key shows the capital letter as a tip', async ({ page }) => {
+  await openGame(page, 5)
+  const t = (await target(page))!
+  await expect(page.getByTestId('capital-hint')).toHaveCount(0)
+  await page.keyboard.press(t === 'Q' ? 'W' : 'Q')
+  await expect(page.getByTestId('capital-hint')).toContainText(t)
+  expect(await stars(page)).toBe(0)
+})
+
 test('level 1: any letter is introduced with its picture', async ({ page }) => {
   await openGame(page, 1)
   await page.keyboard.press('m')

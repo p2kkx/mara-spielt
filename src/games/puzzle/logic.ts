@@ -11,7 +11,9 @@ export const LEVELS: LevelSpec[] = [
 
 /** Stage coordinates (1600×1000): the board on the left, a tray with the loose pieces on the right. */
 export const BOARD: Rect = { x: 60, y: 230, w: 600, h: 600 }
-export const TRAY: Rect = { x: 720, y: 170, w: 840, h: 790 }
+export const TRAY: Rect = { x: 720, y: 330, w: 840, h: 630 }
+/** The whole picture as a small reference above the tray, so the child always sees what to build. */
+export const PREVIEW: Rect = { x: 1400, y: 165, w: 160, h: 160 }
 /** How close (px) a dropped piece must be to its slot to snap in. Generous, for small hands. */
 export const SNAP = 80
 
@@ -121,4 +123,16 @@ export const isComplete = (placed: boolean[]): boolean => placed.length > 0 && p
 /** After a finished puzzle: a praise clip, then the sentence clip "M wie Maus." */
 export function completionSpeech(word: string, rng: () => number): string[] {
   return [`praise.${Math.floor(rng() * 6) + 1}`, `intro.${word}`]
+}
+
+/**
+ * A tip for when nothing happened for a while: the first free slot and a loose piece that fits it
+ * (its own, or an identical one). Null when the puzzle is done.
+ */
+export function hintFor(classes: number[], slots: (number | null)[]): { slot: number; piece: number } | null {
+  const taken = new Set(slots.filter((s): s is number => s !== null))
+  const slot = classes.findIndex((_, s) => !taken.has(s))
+  if (slot < 0) return null
+  const piece = classes.findIndex((c, i) => slots[i] === null && c === classes[slot])
+  return piece < 0 ? null : { slot, piece }
 }
