@@ -1,0 +1,18 @@
+[
+ { "id": "mercury", "order": 1, "size": 64, "article": "der", "name": "Merkur",
+   "facts": ["Der Merkur ist der kleinste Planet.", "Der Merkur ist der Sonne am nächsten."] },
+ { "id": "venus", "order": 2, "size": 92, "article": "die", "name": "Venus",
+   "facts": ["Die Venus ist sehr heiß.", "Die Venus ist von dicken Wolken umhüllt."] },
+ { "id": "earth", "order": 3, "size": 96, "article": "die", "name": "Erde",
+   "facts": ["Die Erde ist unser Zuhause.", "Die Erde ist blau, weil es dort so viel Wasser gibt."] },
+ { "id": "mars", "order": 4, "size": 76, "article": "der", "name": "Mars",
+   "facts": ["Der Mars ist rot. Er ist voller Staub und Steine.", "Der Mars hat zwei kleine Monde."] },
+ { "id": "jupiter", "order": 5, "size": 180, "article": "der", "name": "Jupiter",
+   "facts": ["Der Jupiter ist der größte Planet.", "Auf dem Jupiter gibt es einen riesigen Sturm."] },
+ { "id": "saturn", "order": 6, "size": 150, "article": "der", "name": "Saturn", "ring": true,
+   "facts": ["Der Saturn hat riesige Ringe.", "Die Ringe vom Saturn bestehen aus Eis und Steinen."] },
+ { "id": "uranus", "order": 7, "size": 124, "article": "der", "name": "Uranus",
+   "facts": ["Der Uranus ist blaugrün und sehr kalt.", "Der Uranus liegt auf der Seite."] },
+ { "id": "neptune", "order": 8, "size": 118, "article": "der", "name": "Neptun",
+   "facts": ["Der Neptun ist blau und sehr weit weg.", "Auf dem Neptun gibt es sehr starke Stürme."] }
+]
