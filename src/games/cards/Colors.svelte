@@ -129,7 +129,7 @@
   main { position: absolute; inset: 0; }
   .fcard { position: absolute; top: 205px; }
   .draw { position: absolute; top: 420px; width: 150px; height: 210px; padding: 0; background: transparent; border-radius: 18px; }
-  .count { position: absolute; right: -14px; bottom: -14px; min-width: 56px; height: 56px; border-radius: 28px; background: #fff; color: var(--brand); font-size: 36px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 3px 0 var(--brand-soft); }
+  .count { position: absolute; right: -14px; bottom: -14px; min-width: 56px; height: 56px; border-radius: 28px; background: var(--card); color: var(--brand); font-size: 36px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 3px 0 var(--brand-soft); }
   .pile { position: absolute; top: 420px; width: 150px; height: 210px; }
   .ycard { position: absolute; top: 740px; width: 130px; height: 190px; padding: 0; background: transparent; border-radius: 18px; }
   .ycard:hover { transform: translateY(-10px); }

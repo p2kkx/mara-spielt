@@ -205,10 +205,10 @@
 
 <style>
   main { position: absolute; inset: 0; touch-action: none; }
-  .board { position: absolute; background: #fff; box-shadow: 0 0 0 8px var(--brand), 0 12px 0 8px var(--brand-soft); }
+  .board { position: absolute; background: var(--card); color: var(--ink); box-shadow: 0 0 0 8px var(--brand), 0 12px 0 8px var(--brand-soft); }
   .preview { position: absolute; box-sizing: border-box; padding: 8px; display: grid; place-items: center; background: #fff3c4; border: 8px solid #f5a000; border-radius: 36px; box-shadow: 0 8px 0 #c47f00; transform: rotate(3deg); }
   .preview span { font-size: 110px; font-weight: 700; color: #c47f00; line-height: 1; }
-  .preview.open { background: #fff; }
+  .preview.open { background: var(--card); color: var(--ink); }
   .preview img { width: 100%; height: 100%; object-fit: contain; }
   .slot.tip { opacity: 1; border-color: #f5a000; animation: pulse 0.9s ease-in-out infinite; }
   .piece.tip { filter: drop-shadow(0 0 8px #f5a000) drop-shadow(0 0 4px #f5a000); animation: pulse 0.9s ease-in-out infinite; }

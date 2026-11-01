@@ -139,13 +139,12 @@ describe('fillRegion (buffer-reusing fill)', () => {
         if (!want) { expect(got).toBeNull(); continue }
         expect(got).not.toBeNull()
         const { mask, box } = got!
+        const wrong: number[] = []
         for (let i = 0; i < w * h; i++) {
-          expect(mask[i], `pixel ${i}`).toBe(want[i])
-          if (mask[i]) {
-            const px = i % w, py = Math.floor(i / w)
-            expect(px >= box.x0 && px <= box.x1 && py >= box.y0 && py <= box.y1).toBe(true)
-          }
+          const px = i % w, py = Math.floor(i / w)
+          if (mask[i] !== want[i] || (mask[i] && !(px >= box.x0 && px <= box.x1 && py >= box.y0 && py <= box.y1))) wrong.push(i)
         }
+        expect(wrong).toEqual([]) // one check per fill: half a million single expects were too slow
       }
     }
   })

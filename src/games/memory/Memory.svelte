@@ -118,7 +118,7 @@
   .back, .front { position: absolute; inset: 0; border-radius: 28px; display: grid; place-items: center; backface-visibility: hidden; box-shadow: 0 8px 0 var(--brand-soft); }
   .back { background: var(--brand); }
   .back img { width: 55%; height: 55%; }
-  .front { background: #fff; transform: rotateY(180deg); }
+  .front { background: var(--card); color: var(--ink); transform: rotateY(180deg); }
   .front img { width: 80%; height: 80%; }
   .letter { font-weight: 600; color: var(--brand); line-height: 1; }
   .matched .front { background: #e4f9e6; box-shadow: 0 0 0 8px #7ee08a; }

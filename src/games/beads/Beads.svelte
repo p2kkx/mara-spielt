@@ -162,7 +162,7 @@
 
 <style>
   main { position: absolute; inset: 0; }
-  .board { position: absolute; display: grid; background: #fff; border-radius: 24px; padding: 0; box-shadow: 0 0 0 8px var(--brand), 0 12px 0 8px var(--brand-soft); overflow: hidden; transition: gap 0.8s; }
+  .board { position: absolute; display: grid; background: var(--card); color: var(--ink); border-radius: 24px; padding: 0; box-shadow: 0 0 0 8px var(--brand), 0 12px 0 8px var(--brand-soft); overflow: hidden; transition: gap 0.8s; }
   .peg { position: relative; padding: 0; background: none; display: grid; place-items: center; }
   .peg::before { content: ''; position: absolute; width: 22%; height: 22%; border-radius: 50%; background: var(--brand-soft); }
   .bead { position: relative; width: 84%; height: 84%; border-radius: 50%; border: 3px solid rgba(0, 0, 0, 0.15); box-sizing: border-box; box-shadow: inset 0 0 0 20px rgba(255, 255, 255, 0.0), 0 3px 0 rgba(0, 0, 0, 0.12); transition: border-radius 0.8s, width 0.8s, height 0.8s; }
@@ -174,7 +174,7 @@
   .palette { position: absolute; left: 1060px; top: 180px; display: grid; grid-template-columns: repeat(2, 96px); gap: 14px; }
   .swatch { width: 96px; height: 96px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15); }
   .swatch.selected { box-shadow: 0 0 0 7px var(--ink); }
-  .preview { position: absolute; left: 1320px; top: 180px; display: grid; gap: 0; background: #fff; border-radius: 12px; padding: 8px; box-shadow: 0 6px 0 var(--brand-soft); }
+  .preview { position: absolute; left: 1320px; top: 180px; display: grid; gap: 0; background: var(--card); color: var(--ink); border-radius: 12px; padding: 8px; box-shadow: 0 6px 0 var(--brand-soft); }
   /* Round beads that touch each other, like a real bead picture after ironing. */
   .preview span { position: relative; width: 20px; height: 20px; display: block; border-radius: 50%; box-sizing: border-box; }
   .preview span:not([style*='transparent'])::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2); }

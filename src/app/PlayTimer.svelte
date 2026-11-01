@@ -33,7 +33,7 @@
 {/if}
 
 <style>
-  .warn { position: absolute; right: 24px; top: 24px; z-index: 40; width: 110px; height: 110px; border-radius: 50%; background: #fff; border: 6px solid var(--brand); display: grid; place-items: center; animation: wobble 1.4s ease-in-out infinite; pointer-events: none; }
+  .warn { position: absolute; right: 24px; top: 24px; z-index: 40; width: 110px; height: 110px; border-radius: 50%; background: var(--card); color: var(--ink); border: 6px solid var(--brand); display: grid; place-items: center; animation: wobble 1.4s ease-in-out infinite; pointer-events: none; }
   .warn img { width: 70px; height: 70px; }
   .pause { position: absolute; inset: 0; z-index: 90; background: var(--brand-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
   .moon { width: 260px; height: 260px; }

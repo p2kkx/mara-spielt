@@ -110,7 +110,7 @@
   .pile { position: absolute; top: 230px; width: 200px; height: 280px; }
   .pile .empty { display: block; width: 200px; height: 280px; border-radius: 18px; box-shadow: inset 0 0 0 6px var(--brand-soft); }
   .pile.open { animation: shake 0.5s ease-in-out infinite; }
-  .bell { position: absolute; left: 640px; top: 640px; width: 320px; height: 190px; border-radius: 44px; background: #fff; box-shadow: 0 10px 0 var(--brand); display: grid; place-items: center; }
+  .bell { position: absolute; left: 640px; top: 640px; width: 320px; height: 190px; border-radius: 44px; background: var(--card); color: var(--ink); box-shadow: 0 10px 0 var(--brand); display: grid; place-items: center; }
   .bell img { width: 130px; height: 130px; pointer-events: none; }
   .bell.glow { background: #ffe38a; animation: pulse 0.5s ease-in-out infinite; }
   .bell:active { transform: translateY(6px); box-shadow: none; }

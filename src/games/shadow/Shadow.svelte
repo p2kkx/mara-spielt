@@ -111,7 +111,7 @@
 
 <style>
   main { position: absolute; inset: 0; touch-action: none; }
-  .slot { position: absolute; border-radius: 40px; background: #fff; box-shadow: 0 8px 0 var(--brand-soft); display: grid; place-items: center; }
+  .slot { position: absolute; border-radius: 40px; background: var(--card); color: var(--ink); box-shadow: 0 8px 0 var(--brand-soft); display: grid; place-items: center; }
   .shade { filter: brightness(0) opacity(0.35); }
   .item { position: absolute; cursor: grab; touch-action: none; user-select: none; }
   .item.home { transition: left 0.25s, top 0.25s; }

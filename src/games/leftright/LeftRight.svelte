@@ -109,7 +109,7 @@
   .cat.left { transform: translateX(-380px) translateY(-60px); }
   .cat.right { transform: translateX(380px) translateY(-60px); }
   .pips { position: absolute; left: 0; right: 0; top: 860px; display: flex; gap: 24px; justify-content: center; }
-  .pips span { width: 40px; height: 40px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 6px var(--brand-soft); }
+  .pips span { width: 40px; height: 40px; border-radius: 50%; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 6px var(--brand-soft); }
   .pips span.on { background: var(--brand); box-shadow: none; }
   @keyframes pulse { 50% { transform: scale(1.04); } }
 </style>

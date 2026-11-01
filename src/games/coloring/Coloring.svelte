@@ -248,17 +248,17 @@
 <style>
   main { position: absolute; inset: 0; }
   .cats { position: absolute; left: 40px; top: 170px; display: flex; flex-direction: column; gap: 10px; }
-  .cat { width: 88px; height: 88px; border-radius: 50%; background: #fff; box-shadow: 0 5px 0 var(--brand-soft); display: grid; place-items: center; }
+  .cat { width: 88px; height: 88px; border-radius: 50%; background: var(--card); color: var(--ink); box-shadow: 0 5px 0 var(--brand-soft); display: grid; place-items: center; }
   .cat img { width: 56px; height: 56px; }
   .cat.active { box-shadow: 0 0 0 6px var(--brand); }
-  .canvas { position: absolute; left: 200px; top: 180px; width: 760px; height: 760px; border-radius: 24px; overflow: hidden; background: #fff; box-shadow: 0 0 0 8px var(--brand), 0 12px 0 8px var(--brand-soft); touch-action: none; cursor: crosshair; }
+  .canvas { position: absolute; left: 200px; top: 180px; width: 760px; height: 760px; border-radius: 24px; overflow: hidden; background: var(--card); color: var(--ink); box-shadow: 0 0 0 8px var(--brand), 0 12px 0 8px var(--brand-soft); touch-action: none; cursor: crosshair; }
   .canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .canvas canvas:last-child { pointer-events: none; }
   .palette { position: absolute; left: 1010px; top: 180px; display: grid; grid-template-columns: repeat(2, 96px); gap: 14px; }
   .swatch { width: 96px; height: 96px; border-radius: 28px; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15); border: 4px solid #fff; }
   .swatch.selected { box-shadow: 0 0 0 7px var(--ink); }
   .brushes { position: absolute; left: 1010px; top: 850px; display: flex; gap: 14px; }
-  .brush { width: 64px; height: 64px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 4px 0 var(--brand-soft); }
+  .brush { width: 64px; height: 64px; border-radius: 50%; background: var(--card); color: var(--ink); display: grid; place-items: center; box-shadow: 0 4px 0 var(--brand-soft); }
   .brush.selected { box-shadow: 0 0 0 5px var(--brand); }
   .brush span { border-radius: 50%; display: block; max-width: 56px; max-height: 56px; }
   .controls { position: absolute; left: 1290px; top: 180px; display: flex; flex-direction: column; gap: 24px; }

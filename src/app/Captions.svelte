@@ -20,7 +20,7 @@
     line-height: 1.15;
     padding: 12px 36px;
     border-radius: 48px;
-    background: #fff;
+    background: var(--card); color: var(--ink);
     border: 6px solid var(--brand);
     box-shadow: 0 8px 0 var(--brand-soft);
     pointer-events: none;

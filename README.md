@@ -55,6 +55,10 @@ Docker and git. Nothing else is installed on the host; all tooling runs in a con
 
 Handy URLs while developing (add after `#`): `#/check-sounds` reviews all speech clips with J/N keys and prints a report; `#/check-sounds?only=ask.,hint.` reviews only some. Games accept `?seed=1` (repeatable randomness) in the query string, before the `#`. More: `?motif=letter-S` (pricking), `?today=2026-11-01` (calendar), `?hintMs=1500` (puzzle tip delay), and for the play timer `?timerSec=`, `warnSec=`, `graceSec=`, `freeGraceSec=`, `settleSec=`.
 
+## Colours
+
+The parent area sets the colour (pink or blue) and dark colours: Hell, Dunkel, or Wie das Gerät (follows the device's dark setting). In the dark look only the background turns dark; cards, tiles and captions stay light. Use `var(--card)` (not `#fff`) for new card surfaces and `var(--on-bg)` for text drawn straight on the stage.
+
 ## Play timer
 
 Parents set a play time in the parent area (off by default). The child is warned 3 minutes before the end (hourglass and a spoken hint). Then the running game may be finished: it ends after the next completed round, at most 3 minutes later; free play without rounds (`isFree` in the `GameModule`, e.g. free bead designs) ends after 1 minute. Then a pause screen appears that only a parent can end by holding the lock for 3 seconds; that starts the whole time again.

@@ -112,12 +112,12 @@
 <style>
   main { position: absolute; inset: 0; }
   .swap { position: absolute; inset: 0; }
-  .scene { position: absolute; left: 280px; top: 190px; width: 820px; height: 330px; border-radius: 48px; background: #fff; box-shadow: 0 10px 0 var(--brand-soft); }
+  .scene { position: absolute; left: 280px; top: 190px; width: 820px; height: 330px; border-radius: 48px; background: var(--card); color: var(--ink); box-shadow: 0 10px 0 var(--brand-soft); }
   .scene.basket { background: #f3dcb4; box-shadow: 0 10px 0 #c99a55; }
   .item { position: absolute; width: 120px; height: 120px; transition: transform 0.9s ease-in, opacity 0.9s; }
   .item.waiting { transform: translateX(480px); }
   .item.gone { transform: translate(700px, -420px); opacity: 0; }
-  .cell { position: absolute; width: 140px; height: 140px; border-radius: 28px; background: #fff; box-shadow: inset 0 0 0 6px var(--brand-soft); padding: 0; }
+  .cell { position: absolute; width: 140px; height: 140px; border-radius: 28px; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 6px var(--brand-soft); padding: 0; }
   .cell.full, .cell.aided { background: radial-gradient(circle at 50% 50%, var(--brand) 0 44px, #fff 46px); }
   .cell.aided { background: radial-gradient(circle at 50% 50%, #f5a000 0 44px, #fff 46px); }
   .cell.empty { background: #fff7d6; }

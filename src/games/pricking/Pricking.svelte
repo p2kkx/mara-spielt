@@ -103,7 +103,7 @@
   .dot { position: absolute; border-radius: 50%; background: var(--brand); border: 6px solid #fff; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18); padding: 0; z-index: 2; transition: transform 0.12s; }
   .dot:hover { transform: scale(1.12); }
   .dot.next { animation: pulse 0.9s ease-in-out infinite; }
-  .dot[data-state='punched'] { background: #fff; border-color: var(--brand-soft); box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.35); cursor: default; animation: none; transform: none; }
+  .dot[data-state='punched'] { background: var(--card); color: var(--ink); border-color: var(--brand-soft); box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.35); cursor: default; animation: none; transform: none; }
   .alive { position: absolute; z-index: 3; animation: popout 0.7s cubic-bezier(0.3, 1.6, 0.5, 1), wiggle 1.2s 0.7s ease-in-out infinite; }
   @keyframes pulse { 50% { transform: scale(1.18); } }
   @keyframes popout { from { transform: scale(0.1) rotate(-30deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }

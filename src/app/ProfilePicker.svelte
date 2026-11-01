@@ -58,7 +58,7 @@
   form { display: flex; flex-direction: column; align-items: center; gap: 40px; }
   input { font: inherit; font-size: 56px; padding: 16px 28px; border-radius: 32px; border: 6px solid var(--brand); text-align: center; width: 640px; }
   .avatars { display: grid; grid-template-columns: repeat(4, 180px); gap: 28px; }
-  .avatar { width: 180px; height: 180px; border-radius: 40px; background: #fff; display: grid; place-items: center; }
+  .avatar { width: 180px; height: 180px; border-radius: 40px; background: var(--card); color: var(--ink); display: grid; place-items: center; }
   .avatar img { width: 130px; height: 130px; }
   .ok { width: 160px; height: 160px; border-radius: 50%; background: var(--brand); display: grid; place-items: center; }
   .ok:disabled { opacity: 0.35; cursor: default; }

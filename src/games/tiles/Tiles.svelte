@@ -144,7 +144,7 @@
   .tile.leaving { transform: scale(0.2) rotate(18deg); opacity: 0; }
   .tile.shake { animation: shake 0.45s; }
   .tile.wiggle { animation: wiggle 0.5s; }
-  .hintbtn { position: absolute; left: 1390px; top: 800px; width: 140px; height: 140px; border-radius: 36px; background: #fff; box-shadow: 0 8px 0 var(--brand-soft); display: grid; place-items: center; }
+  .hintbtn { position: absolute; left: 1390px; top: 800px; width: 140px; height: 140px; border-radius: 36px; background: var(--card); color: var(--ink); box-shadow: 0 8px 0 var(--brand-soft); display: grid; place-items: center; }
   .hintbtn img { width: 90px; height: 90px; pointer-events: none; }
   @keyframes pulse { 50% { transform: translateY(-5px) scale(1.06); } }
   @keyframes shake { 20% { transform: translateX(-8px); } 60% { transform: translateX(8px); } }
