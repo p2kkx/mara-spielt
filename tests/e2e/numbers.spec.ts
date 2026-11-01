@@ -80,3 +80,12 @@ test('level 1: any digit is introduced with that many objects', async ({ page })
   await page.keyboard.press('a')
   await expect(page.getByTestId('big-number')).toHaveText('3')
 })
+
+test('Tab and Enter do not leave the game through the back button', async ({ page }) => {
+  await openNumbers(page, 2)
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Space')
+  await expect(page.getByTestId('numbers')).toBeVisible()
+  expect(page.url()).toContain('/game/numbers/2')
+})

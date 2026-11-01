@@ -45,6 +45,9 @@
   onDestroy(() => speech.stop())
 </script>
 
+<!-- A child mashing keys must not tab onto the back button and leave with Enter. -->
+<svelte:window onkeydown={(e) => { if (e.key === 'Tab') e.preventDefault() }} />
+
 <BackButton to={{ name: 'levels', gameId }} />
 {#if game && level <= game.levels.length}
   {@const Game = game.component}

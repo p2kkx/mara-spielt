@@ -32,8 +32,12 @@ export function createSynth(): { play: (n: JingleName) => void; unlock: () => Pr
 
   return {
     unlock: async () => {
-      const c = get()
-      if (c.state === 'suspended') await c.resume()
+      try {
+        const c = get()
+        if (c.state === 'suspended') await c.resume()
+      } catch {
+        /* no Web Audio: the site works without sound */
+      }
     },
     play(name) {
       try {
