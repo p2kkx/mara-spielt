@@ -17,9 +17,14 @@ SENT = {
         "ask": "Finde das {name}.",
         "ask_small": "Finde das kleine {name}.",
         "seek": "Such das {name}.",
+        "numask": "Finde die {name}.",
+        "numintro": "Das ist die {name}.",
+        "numseek": "Such die {name}.",
+        "numwin": "{name}!",
         "pair": "{word}! Das passt!",
     },
     "praise": ["Super!", "Toll!"],
+    "numbers": {"0": "Null", "2": "Zwei"},
 }
 
 
@@ -106,3 +111,14 @@ def test_deferred_prefixes_get_texts_but_no_audio():
 def test_nothing_is_deferred_without_a_list():
     phrases = {"ask.A": "Finde das A.", "pair.Maus": "Maus!"}
     assert g.audible_phrases(phrases, []) == phrases
+
+
+def test_numbers_get_sentences_with_the_spoken_name_and_show_the_digit_on_screen():
+    spoken = g.collect_phrases({}, WORDS, SENT)
+    shown = g.collect_phrases({}, WORDS, SENT, display=True)
+    assert spoken["numask.2"] == "Finde die Zwei."
+    assert spoken["numintro.0"] == "Das ist die Null."
+    assert spoken["numseek.2"] == "Such die Zwei."
+    assert spoken["numwin.2"] == "Zwei!"
+    assert shown["numask.2"] == "Finde die 2."
+    assert shown["numwin.0"] == "0!"

@@ -4,7 +4,11 @@
     "ask": "Finde das {name}.",
     "ask_small": "Finde das kleine {name}.",
     "pair": "{word}! Das passt!",
-    "seek": "Such das {name}."
+    "seek": "Such das {name}.",
+    "numask": "Finde die {name}.",
+    "numintro": "Das ist die {name}.",
+    "numseek": "Such die {name}.",
+    "numwin": "{name}!"
   },
   "praise": [
     "Super!",
@@ -13,5 +17,17 @@
     "Klasse!",
     "Prima!",
     "Wow, genau!"
-  ]
+  ],
+  "numbers": {
+    "0": "Null",
+    "1": "Eins",
+    "2": "Zwei",
+    "3": "Drei",
+    "4": "Vier",
+    "5": "Fünf",
+    "6": "Sechs",
+    "7": "Sieben",
+    "8": "Acht",
+    "9": "Neun"
+  }
 }
