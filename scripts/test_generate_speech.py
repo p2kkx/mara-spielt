@@ -140,3 +140,47 @@ def test_things_for_the_guessing_game_get_a_spoken_word_each():
     out = g.collect_phrases({}, WORDS, SENT, things=things)
     assert out["say.Gorilla"] == "Gorilla."
     assert out["say.Maus"] == "Maus."  # also an example word: still a single key
+
+
+MOODS = {
+    "moods": {"friendly": "f", "label": "l", "curious": "c", "inviting": "i", "gentle": "g"},
+    "default": "friendly",
+    "questionMood": "curious",
+    "exclaimMood": "inviting",
+    "keys": {"cards.nopair": "label"},
+    "rules": [["ui.*", "label"], ["*.hint.*", "gentle"]],
+}
+
+
+def test_mood_exact_key_wins_over_rules_and_punctuation():
+    assert g.mood_for("cards.nopair", "Nein?", MOODS) == "label"
+
+
+def test_mood_first_matching_rule_then_punctuation_then_default():
+    assert g.mood_for("ui.back", "Zurück!", MOODS) == "label"
+    assert g.mood_for("clock.hint.hour", "Der kurze Zeiger zeigt die Stunde.", MOODS) == "gentle"
+    assert g.mood_for("guess.ask", "Was ist das?", MOODS) == "curious"
+    assert g.mood_for("puzzle.start", "Setz das Bild zusammen!", MOODS) == "inviting"
+    assert g.mood_for("intro.Affe", "A wie Affe.", MOODS) == "friendly"
+    assert g.mood_prompt("ui.back", "Zurück", MOODS) == "l"
+
+
+def test_real_moods_file_is_consistent_with_the_texts():
+    import json
+
+    locale = g.ROOT / "src" / "locales" / "de"
+    moods = json.loads((locale / "moods.json").read_text("utf-8"))
+    texts = json.loads((locale / "texts.json").read_text("utf-8"))
+    known = set(moods["moods"])
+    assert {moods["default"], moods["questionMood"], moods["exclaimMood"]} <= known
+    assert set(moods["keys"].values()) <= known and set(moods["keys"]) <= set(texts)
+    for pattern, mood in moods["rules"]:
+        assert mood in known, pattern
+        assert any(g.fnmatch.fnmatchcase(k, pattern) for k in texts), f"rule {pattern} matches no text"
+    used = {g.mood_for(k, v, moods) for k, v in texts.items()}
+    assert known - {moods["default"]} <= used, f"unused moods: {known - used - {moods['default']}}"
+    # a few spot checks
+    assert g.mood_for("praise.1", texts["praise.1"], moods) == "cheerful"
+    assert g.mood_for("hint.not_quite", texts["hint.not_quite"], moods) == "gentle"
+    assert g.mood_for("guess.ask", texts["guess.ask"], moods) == "curious"
+    assert g.mood_for("ui.back", texts["ui.back"], moods) == "label"

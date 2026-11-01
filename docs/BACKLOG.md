@@ -18,7 +18,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 ## Open decisions (waiting for the owner)
 
 - Audio: the current Piper clips are accepted for now. At the end, all clips are re-rendered with another model (`scripts/generate_speech.py`). Then also decide on the isolated vowel sounds ("Aaah", "Iiih", M as "Hmmmm" worked; consonants did not).
-- **Mood per text for the AI voice.** Go through `src/locales/de/texts.json` and, where it helps, give each text a mood/style (e.g. cheerful for praise, calm for hints, curious for questions, gentle for "try again") so a TTS model with style or emotion control can read it that way. Keep it as metadata next to the text (e.g. a separate `moods.json` keyed like `texts.json`, with a default mood), use it in `scripts/generate_speech.py` at the final re-render.
+- **Mood per text for the AI voice:** prepared. `src/locales/de/moods.json` gives every clip a speaking style (11 moods with style prompts: label, task, curious, cheerful, gentle, explaining, ...) by key rules and the end of the text; `./dev python3 scripts/generate_speech.py --locale de --moods` lists the mood of every clip. Still open: when the final TTS model is chosen, pass `mood_prompt()` to it in `synthesize()` (Piper has no style control), and listen through the result.
 - Whether to render audio for the new games (Memory, Puzzle, Ausmalen). Their texts exist and show as captions; `src/locales/de/deferred.json` keeps them silent.
 
 ## Planned games (see the design spec, section 6)
@@ -37,7 +37,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 
 - Sorting game (Sortieren): done.
 - Stacking and lining-up game (Bauen und Reihen): done.
-- Classic games, child-friendly remakes: for example Hexagon (the falling-and-fitting hexagon puzzle) and Kyodai-style Mahjong (match free tiles). Own implementations and own artwork only, no copied assets or names. Steine-Paare (free tile pairs, 3 levels, audio): done.
+- Classic games, child-friendly remakes: for example Hexagon (the falling-and-fitting hexagon puzzle) and Kyodai-style Mahjong (match free tiles). Own implementations and own artwork only, no copied assets or names. Steine-Paare (free tile pairs, 3 levels, audio): done. Waben-Regen (falling hexagons, 3 levels, audio): done.
 
 - Sound game (Melodie-Maler): done.
 - Note reading game (Noten): done.
@@ -54,7 +54,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 
 ## Backlog games progress
 
-- Phase 1 done: shared drag helper and number pad, Zählen, Rechnen, Sortieren; puzzle and shadow use the drag helper (second pointer ignored).  Bauen und Reihen done too. Phase 2 done: Monate and Sonnensystem. Phase 3 done: Melodie-Maler and Noten.
+- Phase 1 done: shared drag helper and number pad, Zählen, Rechnen, Sortieren; puzzle and shadow use the drag helper (second pointer ignored).  Bauen und Reihen done too. Phase 2 done: Monate and Sonnensystem. Phase 3 done: Melodie-Maler and Noten. Phase 4 done: Karten, Steine-Paare, Waben-Regen.
 
 ## Before publishing
 
@@ -68,5 +68,5 @@ Fixed already (also: pricking level 2 dots are now 64 px, a sweep e2e checks all
 Still open from the review: the beads board shape is only checked by row count on load; Safari support for Ogg/Opus (needs a second audio format) was not tested.
 
 - Colouring allocates about 8 MB per fill and runs `toDataURL` on every save: use a bounding box, reuse buffers, `willReadFrequently`.
-- Small code issues: dead `slice` branch in `Balloons.svelte` (inside a `< MAX` check), a hint-glow timer can cancel a newer glow, a wrong comment in `letter-hunt/logic.ts` (Ctrl+letter counts), beads free mode gives a star every 3.2 s for the same board.
+- Small code issues: fixed (dead `slice` branch in `Balloons.svelte`, a mouse hint-glow timer could switch off a newer glow, the modifier comment in `letter-hunt/logic.ts`, beads free mode now gives a star only for a changed picture).
 - Not judged by the reviewer: two-line captions over game content (needs screenshots), Ogg/Opus decoding in Safari/Firefox, SVG-to-canvas tainting outside Chromium, whether a 3 s hold is a strong enough parent gate.
