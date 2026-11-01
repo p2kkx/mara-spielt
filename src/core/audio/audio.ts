@@ -1,4 +1,5 @@
 import type { Locale } from '../i18n/i18n'
+import { createBufferCache } from './bufferCache'
 import { getContext } from './context'
 import { createSynth } from './jingles'
 
@@ -84,19 +85,11 @@ export function createAudio(deps: AudioDeps): AudioService {
   }
 }
 
-const buffers = new Map<string, Promise<AudioBuffer | null>>()
-
-function load(url: string): Promise<AudioBuffer | null> {
-  let p = buffers.get(url)
-  if (!p) {
-    p = fetch(url)
-      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
-      .then((data) => getContext().decodeAudioData(data))
-      .catch(() => null)
-    buffers.set(url, p)
-  }
-  return p
-}
+const load = createBufferCache<AudioBuffer>((url) =>
+  fetch(url)
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+    .then((data) => getContext().decodeAudioData(data)),
+)
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
