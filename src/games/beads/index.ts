@@ -1,5 +1,6 @@
 import type { GameModule } from '../types'
 import Beads from './Beads.svelte'
+import { LEVELS } from './logic'
 
 export const beads: GameModule = {
   id: 'beads',
@@ -13,5 +14,6 @@ export const beads: GameModule = {
     { id: 5, icon: '1F7E1', labelKey: 'level.beads.5' },
     { id: 6, icon: '1F984', labelKey: 'level.beads.6' },
   ],
+  isFree: (level) => !LEVELS[level - 1].template,
   component: Beads,
 }

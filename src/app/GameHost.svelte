@@ -4,6 +4,7 @@
   import { recordSuccess } from '../core/rewards/rewards'
   import { gameById } from '../games/registry'
   import type { GameApi } from '../games/types'
+  import { noteRoundDone } from './playTimer.svelte'
   import BackButton from './BackButton.svelte'
   import { audio, currentProfile, go, speech, store } from './state.svelte'
 
@@ -21,6 +22,7 @@
       const g = gameById(gameId)
       if (!p || !g) return { offerNextLevel: false }
       audio.jingle('success')
+      noteRoundDone()
       return { offerNextLevel: recordSuccess(store, p.id, gameId, level, g.levels.length).offerNextLevel }
     },
     loadState: <T,>() => currentProfile()?.games[gameId]?.state as T | undefined,

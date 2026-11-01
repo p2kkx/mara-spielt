@@ -5,6 +5,16 @@ License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 
 Files in `openmoji/` (named by Unicode hex code):
 
+- `0030-FE0F-20E3.svg` – keycap 0
+- `0031-FE0F-20E3.svg` – keycap 1
+- `0032-FE0F-20E3.svg` – keycap 2
+- `0033-FE0F-20E3.svg` – keycap 3
+- `0034-FE0F-20E3.svg` – keycap 4
+- `0035-FE0F-20E3.svg` – keycap 5
+- `0036-FE0F-20E3.svg` – keycap 6
+- `0037-FE0F-20E3.svg` – keycap 7
+- `0038-FE0F-20E3.svg` – keycap 8
+- `0039-FE0F-20E3.svg` – keycap 9
 - `1F0CF.svg` – joker
 - `1F308.svg` – rainbow
 - `1F30B.svg` – volcano
@@ -84,6 +94,8 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F43C.svg` – panda
 - `1F442.svg` – ear
 - `1F443.svg` – nose
+- `1F448.svg` – backhand index pointing left
+- `1F449.svg` – backhand index pointing right
 - `1F451.svg` – crown
 - `1F453.svg` – Brille
 - `1F456.svg` – jeans
@@ -96,11 +108,14 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F48E.svg` – gem stone
 - `1F4A1.svg` – light bulb
 - `1F4A7.svg` – droplet
+- `1F4C5.svg` – calendar
+- `1F4C6.svg` – tear-off calendar
 - `1F4CC.svg` – pushpin
 - `1F4D6.svg` – Buch
 - `1F4F1.svg` – Telefon
 - `1F4FF.svg` – prayer beads
 - `1F501.svg` – repeat button
+- `1F504.svg` – counterclockwise arrows
 - `1F50A.svg` – speaker high volume
 - `1F50D.svg` – magnifying glass
 - `1F511.svg` – Schlüssel
@@ -111,8 +126,33 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F525.svg` – fire
 - `1F534.svg` – red circle
 - `1F535.svg` – blue circle
+- `1F550.svg` – clock 1 o'clock
+- `1F551.svg` – clock 2 o'clock
+- `1F552.svg` – clock 3 o'clock
+- `1F553.svg` – clock 4 o'clock
+- `1F554.svg` – clock 5 o'clock
+- `1F555.svg` – clock 6 o'clock
+- `1F556.svg` – clock 7 o'clock
+- `1F557.svg` – clock 8 o'clock
+- `1F558.svg` – clock 9 o'clock
+- `1F559.svg` – clock 10 o'clock
+- `1F55A.svg` – clock 11 o'clock
+- `1F55B.svg` – clock 12 o'clock
+- `1F55C.svg` – clock 1:30
+- `1F55D.svg` – clock 2:30
+- `1F55E.svg` – clock 3:30
+- `1F55F.svg` – clock 4:30
+- `1F560.svg` – clock 5:30
+- `1F561.svg` – clock 6:30
+- `1F562.svg` – clock 7:30
+- `1F563.svg` – clock 8:30
+- `1F564.svg` – clock 9:30
+- `1F565.svg` – clock 10:30
+- `1F566.svg` – clock 11:30
+- `1F567.svg` – clock 12:30
 - `1F56F.svg` – Kerze
 - `1F58C.svg` – paintbrush
+- `1F5B1.svg` – computer mouse
 - `1F5D1.svg` – wastebasket
 - `1F680.svg` – rocket
 - `1F681.svg` – Hubschrauber
@@ -159,11 +199,14 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F9DA.svg` – colouring picture
 - `1F9E5.svg` – coat
 - `1F9E9.svg` – puzzle piece
+- `1F9ED.svg` – compass
 - `1FA80.svg` – yo-yo
 - `1FAA8.svg` – rock
 - `1FABC.svg` – jellyfish
+- `2194.svg` – left-right arrow
 - `2328.svg` – keyboard
 - `23F0.svg` – alarm clock
+- `23F3.svg` – hourglass not done
 - `2600.svg` – sun
 - `2601.svg` – cloud
 - `2602.svg` – Schirm

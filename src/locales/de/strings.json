@@ -47,5 +47,10 @@
   "game.dig.title": "Traktor-Weg",
   "game.pricking.title": "Prickeln",
   "game.beads.title": "Bügelperlen",
-  "parent.import.not_saved": "Achtung: Speichern ist aus, die Daten werden nicht gespeichert und sind nach dem Schließen weg."
+  "parent.import.not_saved": "Achtung: Speichern ist aus, die Daten werden nicht gespeichert und sind nach dem Schließen weg.",
+  "parent.timer": "Spielzeit",
+  "parent.timer.off": "Aus",
+  "parent.timer.minutes": "{n} Min.",
+  "parent.timer.hint": "Nach Ablauf muss ein Erwachsener bestätigen, dass es weitergeht. Das Spiel darf noch zu Ende gespielt werden.",
+  "timer.pause.hold": "Zum Weiterspielen 3 Sekunden gedrückt halten"
 }
