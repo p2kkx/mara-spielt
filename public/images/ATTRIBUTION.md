@@ -24,10 +24,12 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F331.svg` – seedling
 - `1F333.svg` – deciduous tree
 - `1F337.svg` – tulip
+- `1F338.svg` – cherry blossom
 - `1F339.svg` – rose
 - `1F33B.svg` – sunflower
 - `1F33D.svg` – Mais
 - `1F33E.svg` – sheaf of rice
+- `1F342.svg` – fallen leaf
 - `1F344.svg` – mushroom
 - `1F345.svg` – tomato
 - `1F347.svg` – Trauben
@@ -227,6 +229,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `2702.svg` – Schere
 - `2705.svg` – check mark
 - `2708.svg` – Flugzeug
+- `2744.svg` – snowflake
 - `2753.svg` – red question mark
 - `2764.svg` – red heart
 - `2795.svg` – plus
