@@ -34,7 +34,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 - Simple card games (to be decided which): for example Schwarzer Peter, Mau-Mau light, Snap (matching cards), Memory variants with number or letter cards. Own card artwork only.
 
 - Sorting game (Sortieren): done.
-- Stacking and lining-up game: stack blocks into a tower, line things up in a row or in order (small to big, patterns).
+- Stacking and lining-up game (Bauen und Reihen): done.
 - Classic games, child-friendly remakes: for example Hexagon (the falling-and-fitting hexagon puzzle) and Kyodai-style Mahjong (match free tiles). Own implementations and own artwork only, no copied assets or names.
 
 - Sound game (melody maker): draw a melody on a grid or as a line, it plays back and loops; pick an instrument, change the speed. Synthesised in Web Audio, no clips needed.
@@ -52,7 +52,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 
 ## Backlog games progress
 
-- Phase 1 done: shared drag helper and number pad, Zählen, Rechnen, Sortieren; puzzle and shadow use the drag helper (second pointer ignored). Bauen und Reihen: see its entry below once done.
+- Phase 1 done: shared drag helper and number pad, Zählen, Rechnen, Sortieren; puzzle and shadow use the drag helper (second pointer ignored).  Bauen und Reihen done too.
 
 ## Before publishing
 

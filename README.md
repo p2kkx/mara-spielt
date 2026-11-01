@@ -25,6 +25,7 @@ Simple games and learning activities for children around 4 years old. German UI 
 | Zählen (5 levels: count to 5 and 10, more or less, number line with scattered answer tiles, order number cards by dragging) | counting, numbers, dragging |
 | Rechnen (5 levels: add and take away with animated pictures up to 5 and 10, number bonds to 10 on a ten-frame, groups as multiplication; the sum is shown as digits and spoken) | maths, numbers |
 | Sortieren (5 levels: colours, big and small, kinds, number of dots, two rules; drag into labelled boxes) | sorting, dragging |
+| Bauen und Reihen (4 levels: tower, stacking rings, line up by size, continue colour patterns) | stacking, dragging |
 
 Home screen: at most 5×3 game tiles per page, arrows turn the page. Win screens use six different animations and 18 praise lines.
 

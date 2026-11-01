@@ -407,5 +407,17 @@
   "sorthint.count.2": "Hier sind zwei Punkte. Das gehört in die Kiste mit der Zwei.",
   "sorthint.count.3": "Hier sind drei Punkte. Das gehört in die Kiste mit der Drei.",
   "sorthint.rule.yes": "Das passt zur Regel. Es gehört in die linke Kiste.",
-  "sorthint.rule.no": "Das passt nicht zur Regel. Es gehört in die rechte Kiste."
+  "sorthint.rule.no": "Das passt nicht zur Regel. Es gehört in die rechte Kiste.",
+  "game.stacking.title": "Bauen und Reihen",
+  "level.stacking.1": "Turm",
+  "level.stacking.2": "Ringe",
+  "level.stacking.3": "Klein nach groß",
+  "level.stacking.4": "Muster",
+  "stacking.ask.1": "Baue einen Turm!",
+  "stacking.ask.2": "Stapel die Ringe: der größte kommt nach unten!",
+  "stacking.ask.3": "Stell die Dinge der Größe nach in eine Reihe: erst die kleinen, dann die großen.",
+  "stacking.ask.4": "Welche Farben kommen als Nächstes?",
+  "stacking.hint.ring": "Der größte Ring kommt zuerst nach unten.",
+  "stacking.hint.line": "Die kleinste Sache kommt nach links, die größte nach rechts.",
+  "stacking.hint.pattern": "Die Farben wiederholen sich immer wieder."
 }
