@@ -82,7 +82,7 @@
 
   async function finishFree() {
     if (busy || offer) return
-    if (beadCount(board) < 10) { api.jingle('gentle'); return }
+    if (beadCount(board) === 0) { api.jingle('gentle'); return } // nothing to iron yet
     await reward()
   }
 
@@ -112,7 +112,6 @@
           onblur={() => (hover = null)}
         >
           {#if spec.tint && want && !bead}<span class="tint" class:white={want === 'W'} data-testid="tint-{x}-{y}" style:background={COLORS[want]}></span>{/if}
-          {#if spec.hint === 'marks' && want && !bead}<span class="mark" style:border-color={want === 'W' ? '#bbb' : COLORS[want]}></span>{/if}
           {#if bead}<span class="bead" style:background={COLORS[bead]}></span>{/if}
         </button>
       {/each}
@@ -135,7 +134,15 @@
 
   {#if !spec.template}
     <div class="controls">
-      <button class="ctl done" data-testid="done" aria-label="Fertig" onclick={finishFree}><img src={img('2705')} alt="" /></button>
+      <button class="ctl done" data-testid="done" aria-label="Fertig" onclick={finishFree}>
+        <!-- Own iron drawing: OpenMoji has no iron. -->
+        <svg viewBox="0 0 80 80" width="80" height="80" aria-hidden="true">
+          <path d="M22 26 Q24 14 40 14 H58 Q64 14 63 22" fill="none" stroke="#3d3d3d" stroke-width="7" stroke-linecap="round" />
+          <path d="M8 58 Q12 30 40 30 H70 L74 58 Z" fill="#e8f0ff" stroke="#3d3d3d" stroke-width="4" stroke-linejoin="round" />
+          <rect x="6" y="56" width="70" height="9" rx="4" fill="#9aa4b2" stroke="#3d3d3d" stroke-width="4" />
+          <circle cx="50" cy="44" r="5" fill="#ff6b6b" />
+        </svg>
+      </button>
       <button class="ctl" data-testid="clear" aria-label="Alles wegnehmen" onclick={clear}><img src={img('1F5D1')} alt="" /></button>
     </div>
   {/if}
@@ -157,7 +164,6 @@
   .bead::after { content: ''; position: absolute; inset: 38%; border-radius: 50%; background: rgba(255, 255, 255, 0.85); transition: opacity 0.8s; }
   .tint { position: absolute; width: 84%; height: 84%; border-radius: 50%; opacity: 0.4; }
   .tint.white { opacity: 1; background: #f1f1f1 !important; border: 3px dashed #bbb; box-sizing: border-box; }
-  .mark { position: absolute; width: 56%; height: 56%; border-radius: 50%; border: 6px dotted; box-sizing: border-box; opacity: 0.75; }
   /* Ironed: the beads grow until they touch, but stay round with their little hole, like the preview. */
   .ironed .bead { width: 100%; height: 100%; border-radius: 50%; border-color: rgba(0, 0, 0, 0.2); box-shadow: none; }
   .palette { position: absolute; left: 1060px; top: 180px; display: grid; grid-template-columns: repeat(2, 96px); gap: 14px; }

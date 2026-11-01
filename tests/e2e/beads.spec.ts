@@ -58,14 +58,13 @@ test('finishing the template gives one star, ironing and a new template', async 
   expect(await stars(page)).toBe(1)
 })
 
-test('level 3: free design, ten beads and the check button give a star, fewer do not', async ({ page }) => {
+test('level 3: free design, the iron works from the first bead, an empty board gives no star', async ({ page }) => {
   await openBeads(page, 3)
-  await page.getByTestId('swatch-P').click()
-  for (let x = 0; x < 4; x++) await page.getByTestId(`peg-${x}-0`).click()
   await page.getByTestId('done').click()
   await page.waitForTimeout(400)
   expect(await stars(page)).toBe(0)
-  for (let x = 4; x < 10; x++) await page.getByTestId(`peg-${x}-0`).click()
+  await page.getByTestId('swatch-P').click()
+  await page.getByTestId('peg-0-0').click()
   await page.getByTestId('done').click()
   await expect.poll(() => stars(page)).toBe(1)
 })
