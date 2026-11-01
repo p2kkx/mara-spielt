@@ -75,3 +75,13 @@ for (const [w, h] of [[1280, 720], [1920, 1080]]) {
     }
   })
 }
+
+test('a second pointer does not take over a running drag', async ({ page }) => {
+  await openShadow(page, 2)
+  const a = (await page.getByTestId('item-0').boundingBox())!
+  await page.mouse.move(a.x + 20, a.y + 20)
+  await page.mouse.down()
+  await page.getByTestId('item-1').dispatchEvent('pointerdown', { pointerId: 99, button: 0, clientX: 10, clientY: 10 })
+  await expect(page.getByTestId('item-1')).not.toHaveClass(/dragging/)
+  await page.mouse.up()
+})

@@ -27,7 +27,7 @@ let activePointer: number | null = null
 
 export interface DragOptions {
   /** Called on release with the zone under the piece centre (or null). Return true when the piece was accepted: the owner has then moved it, otherwise it flies back. */
-  onDrop: (zone: string | null, centre: Point) => boolean | void
+  onDrop: (zone: string | null, centre: Point, delta: Point) => boolean | void
   onStart?: () => void
   disabled?: boolean
   /** Extra px around every zone that still count as a hit. */
@@ -38,6 +38,7 @@ export function draggable(node: HTMLElement, opts: DragOptions) {
   let o = opts
   let start: Point | null = null
   let id: number | null = null
+  let delta: Point = { x: 0, y: 0 }
 
   const stage = () => (node.closest('.stage') as HTMLElement | null) ?? document.body
   const scale = () => { const r = stage().getBoundingClientRect(); return { k: r.width / 1600 || 1, left: r.left, top: r.top } }
@@ -48,6 +49,7 @@ export function draggable(node: HTMLElement, opts: DragOptions) {
     activePointer = id = e.pointerId
     try { node.setPointerCapture(e.pointerId) } catch { /* synthetic pointer */ }
     start = toStage(e.clientX, e.clientY)
+    delta = { x: 0, y: 0 }
     node.style.transition = 'none'
     node.style.zIndex = '60'
     node.classList.add('dragging')
@@ -57,7 +59,8 @@ export function draggable(node: HTMLElement, opts: DragOptions) {
   function move(e: PointerEvent) {
     if (e.pointerId !== id || !start) return
     const p = toStage(e.clientX, e.clientY)
-    node.style.transform = `translate(${p.x - start.x}px, ${p.y - start.y}px)`
+    delta = { x: p.x - start.x, y: p.y - start.y }
+    node.style.transform = `translate(${delta.x}px, ${delta.y}px)`
   }
   function end(e: PointerEvent) {
     if (e.pointerId !== id || !start) return
@@ -72,7 +75,7 @@ export function draggable(node: HTMLElement, opts: DragOptions) {
     })
     const hit = e.type === 'pointercancel' ? null : zoneAt(centre, rects, o.slack ?? 0)
     start = null
-    const accepted = o.onDrop(hit, centre) === true
+    const accepted = o.onDrop(hit, centre, delta) === true
     if (accepted) {
       node.style.transition = 'none'
       node.style.transform = ''
