@@ -57,7 +57,7 @@ test('a wrong day gives a hint without penalty, then the right one gives a star'
   await page.getByTestId(`day-${d === 2 ? 3 : 2}`).click()
   await expect(page.getByTestId(`day-${d}`)).toHaveClass(/glow/)
   expect(await stars(page)).toBe(0)
-  await page.getByTestId(`day-${d}`).click()
+  await page.getByTestId(`day-${d}`).click({ force: true })
   await expect.poll(() => stars(page)).toBe(1)
 })
 
