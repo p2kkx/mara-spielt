@@ -49,5 +49,10 @@
   "level.numbers.1": "Zahlen entdecken",
   "level.numbers.2": "Zahl finden",
   "level.numbers.3": "Zählen bis fünf",
-  "level.numbers.4": "Zählen bis neun"
+  "level.numbers.4": "Zählen bis neun",
+  "game.balloons.title": "Ballons",
+  "balloons.start": "Platze die Ballons!",
+  "level.balloons.1": "Alle platzen",
+  "level.balloons.2": "Der richtige Ballon",
+  "level.balloons.3": "Schnelle Ballons"
 }
