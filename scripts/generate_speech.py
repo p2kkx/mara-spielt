@@ -7,6 +7,7 @@ words.json (letter names, example words). Output: public/audio/<locale>/<key>.og
 plus manifest.json (key -> sha1(voice + text)) so only changed clips are rebuilt.
 """
 import argparse
+import fnmatch
 import hashlib
 import json
 import os
@@ -98,6 +99,26 @@ def audible_phrases(phrases: dict, deferred_prefixes: list) -> dict:
     return {k: v for k, v in phrases.items() if not any(k.startswith(p) for p in deferred_prefixes)}
 
 
+def mood_for(key: str, text: str, moods: dict) -> str:
+    """Speaking style for a clip (see src/<locale>/moods.json): exact key, first matching glob rule, end of the text, default."""
+    if key in moods.get("keys", {}):
+        return moods["keys"][key]
+    for pattern, mood in moods.get("rules", []):
+        if fnmatch.fnmatchcase(key, pattern):
+            return mood
+    t = text.rstrip()
+    if t.endswith("?") and moods.get("questionMood"):
+        return moods["questionMood"]
+    if t.endswith("!") and moods.get("exclaimMood"):
+        return moods["exclaimMood"]
+    return moods.get("default", "friendly")
+
+
+def mood_prompt(key: str, text: str, moods: dict) -> str:
+    """The style description to hand a TTS model with style control (Piper has none)."""
+    return moods["moods"][mood_for(key, text, moods)]
+
+
 def digest(voice: str, text: str) -> str:
     return hashlib.sha1((voice + text).encode("utf-8")).hexdigest()
 
@@ -132,6 +153,7 @@ def main() -> int:
     ap.add_argument("--only", default="", help="only keys starting with this prefix")
     ap.add_argument("--force", action="store_true", help="regenerate even if unchanged")
     ap.add_argument("--texts-only", action="store_true", help="write texts.json/spoken.json but render no audio")
+    ap.add_argument("--moods", action="store_true", help="print the mood of every clip (from moods.json) and render nothing")
     args = ap.parse_args()
 
     voice = VOICES[args.locale]
@@ -159,6 +181,15 @@ def main() -> int:
     (out_dir / "texts.json").write_text(shown_json, "utf-8")
     (locale_dir / "texts.json").write_text(shown_json, "utf-8")  # bundled into the app: captions never depend on a fetch
     (out_dir / "spoken.json").write_text(json.dumps(phrases, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
+    if args.moods:
+        moods = json.loads((locale_dir / "moods.json").read_text("utf-8"))
+        counts: dict = {}
+        for key in sorted(shown):
+            mood = mood_for(key, shown[key], moods)
+            counts[mood] = counts.get(mood, 0) + 1
+            print(f"{mood:<11} {key}: {shown[key]}")
+        print(", ".join(f"{m} {n}" for m, n in sorted(counts.items(), key=lambda x: -x[1])))
+        return 0
     if args.texts_only:
         print(f"texts only: {len(shown)} texts written, no audio generated")
         return 0
