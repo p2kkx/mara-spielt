@@ -58,5 +58,10 @@
   "game.anlaut.title": "Anfangslaut",
   "level.anlaut.1": "Zwei Bilder",
   "level.anlaut.2": "Drei Bilder",
-  "level.anlaut.3": "Vier Bilder"
+  "level.anlaut.3": "Vier Bilder",
+  "game.guess.title": "Dinge raten",
+  "guess.ask": "Was ist das?",
+  "level.guess.1": "Ganz verschieden",
+  "level.guess.2": "Ähnliche Dinge",
+  "level.guess.3": "Vier zur Wahl"
 }
