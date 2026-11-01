@@ -4,6 +4,7 @@ import { balloons } from './balloons'
 import { beads } from './beads'
 import { calendar } from './calendar'
 import { clock } from './clock'
+import { counting } from './counting'
 import { coloring } from './coloring'
 import { dig } from './dig'
 import { guess } from './guess'
@@ -17,6 +18,6 @@ import { puzzle } from './puzzle'
 import { shadow } from './shadow'
 
 /** Adding a game = one import plus one entry here. */
-export const games: GameModule[] = [letterHunt, numbers, anlaut, guess, balloons, coloring, memory, puzzle, shadow, dig, pricking, beads, leftright, mouse, clock, calendar]
+export const games: GameModule[] = [letterHunt, numbers, anlaut, guess, balloons, coloring, memory, puzzle, shadow, dig, pricking, beads, leftright, mouse, clock, calendar, counting]
 
 export const gameById = (id: string): GameModule | undefined => games.find((g) => g.id === id)

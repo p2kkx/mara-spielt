@@ -113,6 +113,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F4C5.svg` – calendar
 - `1F4C6.svg` – tear-off calendar
 - `1F4CC.svg` – pushpin
+- `1F4CF.svg` – straight ruler
 - `1F4D6.svg` – Buch
 - `1F4F1.svg` – Telefon
 - `1F4FF.svg` – prayer beads
@@ -122,6 +123,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F50D.svg` – magnifying glass
 - `1F511.svg` – Schlüssel
 - `1F512.svg` – lock
+- `1F51F.svg` – keycap 10
 - `1F520.svg` – input latin uppercase
 - `1F522.svg` – input numbers
 - `1F524.svg` – input latin letters
@@ -202,6 +204,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F9E5.svg` – coat
 - `1F9E9.svg` – puzzle piece
 - `1F9ED.svg` – compass
+- `1F9EE.svg` – abacus
 - `1FA80.svg` – yo-yo
 - `1FAA8.svg` – rock
 - `1FABC.svg` – jellyfish
@@ -212,6 +215,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `2600.svg` – sun
 - `2601.svg` – cloud
 - `2602.svg` – Schirm
+- `2696.svg` – balance scale
 - `2699.svg` – gear
 - `26BD.svg` – soccer ball
 - `26F5.svg` – sailboat

@@ -176,3 +176,11 @@ Each game is its own commit; each phase ends with a full test run and a short no
 
 - Seasons, weekdays and compass stay in "Ideas"; Monate level 5 covers seasons partly.
 - Birthday month is deferred (needs a profile field).
+- Ruling: owner rule (2026-11-01): clips may be split at sentence boundaries, never inside a sentence. "Schau, es leuchtet!" is always the separate clip `hint.glow`, chained as a second key; new hint templates are one sentence each. Main spec 5a updated.
+- Ruling: Step 0 calendar e2e failure: the glow target pulses (scale animation), so Playwright never saw it as stable; the code is right, the test now clicks with `force`.
+- Ruling: `npm run check` was red before this work (Snake.svelte used `snake`/`dir` before their declaration; `node` types missing for speechCoverage.test.ts). Fixed both.
+- Ruling: generic speech families added to `generate_speech.py`: `sentences.json` `numtemplates` (a template expanded for numbers 0..10, key `<family>.<n>`, voice gets the lower-case number word) and `lists` (`{template, items}` giving keys `<family>.<key>`). "10": "Zehn" added to `numbers`.
+- Ruling: tests check speech keys with `src/games/shared/testKeys.ts` (`hasText`) against the generated `texts.json`.
+- Ruling: Zählen level 1 pad shows 1..5, other levels 0..10. Counting aloud reuses `numwin.N` ("Eins!").
+- Ruling (owner): Zählen level 4 answer tiles are scattered in 2D below the number line (random positions from `api.rng`, slight rotation, >= 120 px tiles, no overlap), as the right number plus 3 distractors (plus one more per extra gap). Digit keys still answer. Other `NumberPad` uses give nothing away by position: counting levels 1-2 (objects scattered), Rechnen levels (pictures; ten-frame cells show the count to be worked out, not a position), so they keep the ordered pad.
+- Ruling: `npm run e2e` is load-sensitive on this 4-core box (calendar, coloring and stage checks time out occasionally when run with 2 workers while Docker is busy); each passes alone and the full run was green when nothing else ran.

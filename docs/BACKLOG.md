@@ -29,7 +29,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 
 ## Planned features
 
-- Simple maths and number games: counting objects, more and less, number line, adding and subtracting in small ranges with pictures, number bonds (to 10), simple multiplication as groups, ordering numbers.
+- Simple maths and number games: Zählen (counting, more or less, number line, ordering): done. Rechnen (adding and subtracting with pictures, number bonds to 10, groups): planned.
 
 - Simple card games (to be decided which): for example Schwarzer Peter, Mau-Mau light, Snap (matching cards), Memory variants with number or letter cards. Own card artwork only.
 
@@ -41,11 +41,14 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 - Note reading game: the notes on the stave (treble clef first), name or find the note, then play a short tune by tapping the notes in order.
 
 - Months game (the 12 months of the year): learn the names and the order, e.g. put the months in order, find the month before/after, which month has my birthday, seasons as a bonus link to the seasons game.
+- Geography games (Länder-Spiele): German federal states (Bundesländer), cities in Germany, Europe (countries, capitals), the world (continents, countries), a turnable globe, seas and oceans, big cities of the world. Ideas: find it on the map, drag it into place, puzzle a map from its pieces, simple facts spoken per place. Needs open-licensed map outlines (e.g. Natural Earth, public domain) drawn as own SVG.
 - Solar system game ("unser Sonnensystem"): the sun and the planets in order, name the planet, sort by size or distance, simple facts spoken per planet. Needs artwork beyond OpenMoji for the planets (OpenMoji has only the Earth globes, ringed planet and sun).
 
 - Sticker album and gallery of finished pictures.
 - On-screen keyboard layout as a parent setting, defaulting to the most common layout per language (data is already in `content/keyboard-layouts/`).
 - More languages (texts, words and clips per locale).
+
+- Older clips that bake "Schau, es leuchtet!" into a longer sentence (if any remain) should be split into the sentence plus `hint.glow` at the next audio re-render.
 
 ## Before publishing
 
