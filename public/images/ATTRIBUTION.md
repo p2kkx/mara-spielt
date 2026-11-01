@@ -176,6 +176,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F7E1.svg` – yellow circle
 - `1F7E3.svg` – purple circle
 - `1F7E5.svg` – red square
+- `1F7E6.svg` – blue square
 - `1F921.svg` – clown face
 - `1F944.svg` – spoon
 - `1F952.svg` – cucumber
@@ -207,6 +208,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F9E9.svg` – puzzle piece
 - `1F9ED.svg` – compass
 - `1F9EE.svg` – abacus
+- `1F9F1.svg` – brick
 - `1FA80.svg` – yo-yo
 - `1FAA8.svg` – rock
 - `1FABC.svg` – jellyfish

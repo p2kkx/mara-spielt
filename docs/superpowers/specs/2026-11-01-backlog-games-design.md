@@ -187,3 +187,6 @@ Each game is its own commit; each phase ends with a full test run and a short no
 - Ruling: Rechnen speaks the picture sentence (`maths.add` ...) and then the sum as its own clip `sumask.<a>.<plus|minus|mal>.<b>` (number words for the voice, digits in the caption). Number bonds (level 4) have no sum clip.
 - Ruling: Rechnen sub levels allow results 0 (everything flew away); level 1 pad is 1..5, level 2 pad 0..5.
 - Ruling (owner): a round change fades the whole old scene out and fades the new one in (`{#key}` wrapper with fade, 250 ms out, 300 ms delayed in); nothing is carried over between rounds. Applied to Zählen, Rechnen and Sortieren. Within a round the story animation (rolling in, flying away) stays.
+- Ruling: Bauen und Reihen level 2 accepts only the largest remaining ring (a smaller ring placed first would make the round impossible); any other ring slides back with a hint and the right ring glows.
+- Ruling: Bauen und Reihen level 4 offers all four colours as choices (colour hover reuses `sortbox.<colour>`).
+- Ruling: `drag.ts` `onDrop` also reports the drag delta, so free-position drag games (puzzle) can keep the piece where it was dropped.
