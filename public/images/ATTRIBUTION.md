@@ -45,6 +45,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F35D.svg` – spaghetti
 - `1F35E.svg` – Brot
 - `1F366.svg` – colouring picture
+- `1F36A.svg` – cookie
 - `1F370.svg` – cake
 - `1F375.svg` – teacup
 - `1F381.svg` – gift
@@ -72,7 +73,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F414.svg` – chicken
 - `1F418.svg` – elephant
 - `1F419.svg` – colouring picture
-- `1F41D.svg` – Biene
+- `1F41D.svg` – honeybee
 - `1F41F.svg` – fish
 - `1F422.svg` – colouring picture
 - `1F423.svg` – hatching chick
@@ -174,6 +175,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F6F8.svg` – flying saucer
 - `1F7E1.svg` – yellow circle
 - `1F7E3.svg` – purple circle
+- `1F7E5.svg` – red square
 - `1F921.svg` – clown face
 - `1F944.svg` – spoon
 - `1F952.svg` – cucumber
@@ -187,7 +189,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F988.svg` – colouring picture
 - `1F989.svg` – owl
 - `1F98A.svg` – fox
-- `1F98B.svg` – Schmetterling
+- `1F98B.svg` – butterfly
 - `1F98D.svg` – Gorilla
 - `1F98F.svg` – rhinoceros
 - `1F992.svg` – giraffe
@@ -225,6 +227,8 @@ Files in `openmoji/` (named by Unicode hex code):
 - `2708.svg` – Flugzeug
 - `2753.svg` – red question mark
 - `2764.svg` – red heart
+- `2795.svg` – plus
+- `2796.svg` – minus
 - `27A1.svg` – right arrow
 - `2B05.svg` – left arrow
 - `2B06.svg` – up arrow

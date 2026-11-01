@@ -351,5 +351,15 @@
   "counting.order": "Ordne die Zahlen: erst die kleinen, dann die großen.",
   "counting.hint.more": "Hier sind mehr.",
   "counting.hint.less": "Hier sind weniger.",
-  "counting.hint.order": "Die kleinste Zahl kommt zuerst."
+  "counting.hint.order": "Die kleinste Zahl kommt zuerst.",
+  "game.maths.title": "Rechnen",
+  "level.maths.1": "Dazu bis fünf",
+  "level.maths.2": "Weg bis fünf",
+  "level.maths.3": "Plus und minus",
+  "level.maths.4": "Zehner-Freunde",
+  "level.maths.5": "Gruppen",
+  "maths.add": "Wie viele sind es jetzt?",
+  "maths.sub": "Wie viele sind noch da?",
+  "maths.bond": "Wie viele fehlen bis zehn?",
+  "maths.groups": "Wie viele Kekse sind es zusammen?"
 }

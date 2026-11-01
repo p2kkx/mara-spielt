@@ -300,6 +300,423 @@
         "1F353": "Erdbeeren",
         "1F388": "Ballons"
       }
+    },
+    "sumask": {
+      "template": "{name} sind wie viele?",
+      "items": {
+        "1.plus.1": [
+          "1 + 1",
+          "eins plus eins"
+        ],
+        "1.plus.2": [
+          "1 + 2",
+          "eins plus zwei"
+        ],
+        "1.plus.3": [
+          "1 + 3",
+          "eins plus drei"
+        ],
+        "1.plus.4": [
+          "1 + 4",
+          "eins plus vier"
+        ],
+        "1.plus.5": [
+          "1 + 5",
+          "eins plus fünf"
+        ],
+        "1.plus.6": [
+          "1 + 6",
+          "eins plus sechs"
+        ],
+        "1.plus.7": [
+          "1 + 7",
+          "eins plus sieben"
+        ],
+        "1.plus.8": [
+          "1 + 8",
+          "eins plus acht"
+        ],
+        "1.plus.9": [
+          "1 + 9",
+          "eins plus neun"
+        ],
+        "2.plus.1": [
+          "2 + 1",
+          "zwei plus eins"
+        ],
+        "2.plus.2": [
+          "2 + 2",
+          "zwei plus zwei"
+        ],
+        "2.plus.3": [
+          "2 + 3",
+          "zwei plus drei"
+        ],
+        "2.plus.4": [
+          "2 + 4",
+          "zwei plus vier"
+        ],
+        "2.plus.5": [
+          "2 + 5",
+          "zwei plus fünf"
+        ],
+        "2.plus.6": [
+          "2 + 6",
+          "zwei plus sechs"
+        ],
+        "2.plus.7": [
+          "2 + 7",
+          "zwei plus sieben"
+        ],
+        "2.plus.8": [
+          "2 + 8",
+          "zwei plus acht"
+        ],
+        "3.plus.1": [
+          "3 + 1",
+          "drei plus eins"
+        ],
+        "3.plus.2": [
+          "3 + 2",
+          "drei plus zwei"
+        ],
+        "3.plus.3": [
+          "3 + 3",
+          "drei plus drei"
+        ],
+        "3.plus.4": [
+          "3 + 4",
+          "drei plus vier"
+        ],
+        "3.plus.5": [
+          "3 + 5",
+          "drei plus fünf"
+        ],
+        "3.plus.6": [
+          "3 + 6",
+          "drei plus sechs"
+        ],
+        "3.plus.7": [
+          "3 + 7",
+          "drei plus sieben"
+        ],
+        "4.plus.1": [
+          "4 + 1",
+          "vier plus eins"
+        ],
+        "4.plus.2": [
+          "4 + 2",
+          "vier plus zwei"
+        ],
+        "4.plus.3": [
+          "4 + 3",
+          "vier plus drei"
+        ],
+        "4.plus.4": [
+          "4 + 4",
+          "vier plus vier"
+        ],
+        "4.plus.5": [
+          "4 + 5",
+          "vier plus fünf"
+        ],
+        "4.plus.6": [
+          "4 + 6",
+          "vier plus sechs"
+        ],
+        "5.plus.1": [
+          "5 + 1",
+          "fünf plus eins"
+        ],
+        "5.plus.2": [
+          "5 + 2",
+          "fünf plus zwei"
+        ],
+        "5.plus.3": [
+          "5 + 3",
+          "fünf plus drei"
+        ],
+        "5.plus.4": [
+          "5 + 4",
+          "fünf plus vier"
+        ],
+        "5.plus.5": [
+          "5 + 5",
+          "fünf plus fünf"
+        ],
+        "6.plus.1": [
+          "6 + 1",
+          "sechs plus eins"
+        ],
+        "6.plus.2": [
+          "6 + 2",
+          "sechs plus zwei"
+        ],
+        "6.plus.3": [
+          "6 + 3",
+          "sechs plus drei"
+        ],
+        "6.plus.4": [
+          "6 + 4",
+          "sechs plus vier"
+        ],
+        "7.plus.1": [
+          "7 + 1",
+          "sieben plus eins"
+        ],
+        "7.plus.2": [
+          "7 + 2",
+          "sieben plus zwei"
+        ],
+        "7.plus.3": [
+          "7 + 3",
+          "sieben plus drei"
+        ],
+        "8.plus.1": [
+          "8 + 1",
+          "acht plus eins"
+        ],
+        "8.plus.2": [
+          "8 + 2",
+          "acht plus zwei"
+        ],
+        "9.plus.1": [
+          "9 + 1",
+          "neun plus eins"
+        ],
+        "2.minus.1": [
+          "2 − 1",
+          "zwei minus eins"
+        ],
+        "2.minus.2": [
+          "2 − 2",
+          "zwei minus zwei"
+        ],
+        "3.minus.1": [
+          "3 − 1",
+          "drei minus eins"
+        ],
+        "3.minus.2": [
+          "3 − 2",
+          "drei minus zwei"
+        ],
+        "3.minus.3": [
+          "3 − 3",
+          "drei minus drei"
+        ],
+        "4.minus.1": [
+          "4 − 1",
+          "vier minus eins"
+        ],
+        "4.minus.2": [
+          "4 − 2",
+          "vier minus zwei"
+        ],
+        "4.minus.3": [
+          "4 − 3",
+          "vier minus drei"
+        ],
+        "4.minus.4": [
+          "4 − 4",
+          "vier minus vier"
+        ],
+        "5.minus.1": [
+          "5 − 1",
+          "fünf minus eins"
+        ],
+        "5.minus.2": [
+          "5 − 2",
+          "fünf minus zwei"
+        ],
+        "5.minus.3": [
+          "5 − 3",
+          "fünf minus drei"
+        ],
+        "5.minus.4": [
+          "5 − 4",
+          "fünf minus vier"
+        ],
+        "5.minus.5": [
+          "5 − 5",
+          "fünf minus fünf"
+        ],
+        "6.minus.1": [
+          "6 − 1",
+          "sechs minus eins"
+        ],
+        "6.minus.2": [
+          "6 − 2",
+          "sechs minus zwei"
+        ],
+        "6.minus.3": [
+          "6 − 3",
+          "sechs minus drei"
+        ],
+        "6.minus.4": [
+          "6 − 4",
+          "sechs minus vier"
+        ],
+        "6.minus.5": [
+          "6 − 5",
+          "sechs minus fünf"
+        ],
+        "6.minus.6": [
+          "6 − 6",
+          "sechs minus sechs"
+        ],
+        "7.minus.1": [
+          "7 − 1",
+          "sieben minus eins"
+        ],
+        "7.minus.2": [
+          "7 − 2",
+          "sieben minus zwei"
+        ],
+        "7.minus.3": [
+          "7 − 3",
+          "sieben minus drei"
+        ],
+        "7.minus.4": [
+          "7 − 4",
+          "sieben minus vier"
+        ],
+        "7.minus.5": [
+          "7 − 5",
+          "sieben minus fünf"
+        ],
+        "7.minus.6": [
+          "7 − 6",
+          "sieben minus sechs"
+        ],
+        "7.minus.7": [
+          "7 − 7",
+          "sieben minus sieben"
+        ],
+        "8.minus.1": [
+          "8 − 1",
+          "acht minus eins"
+        ],
+        "8.minus.2": [
+          "8 − 2",
+          "acht minus zwei"
+        ],
+        "8.minus.3": [
+          "8 − 3",
+          "acht minus drei"
+        ],
+        "8.minus.4": [
+          "8 − 4",
+          "acht minus vier"
+        ],
+        "8.minus.5": [
+          "8 − 5",
+          "acht minus fünf"
+        ],
+        "8.minus.6": [
+          "8 − 6",
+          "acht minus sechs"
+        ],
+        "8.minus.7": [
+          "8 − 7",
+          "acht minus sieben"
+        ],
+        "8.minus.8": [
+          "8 − 8",
+          "acht minus acht"
+        ],
+        "9.minus.1": [
+          "9 − 1",
+          "neun minus eins"
+        ],
+        "9.minus.2": [
+          "9 − 2",
+          "neun minus zwei"
+        ],
+        "9.minus.3": [
+          "9 − 3",
+          "neun minus drei"
+        ],
+        "9.minus.4": [
+          "9 − 4",
+          "neun minus vier"
+        ],
+        "9.minus.5": [
+          "9 − 5",
+          "neun minus fünf"
+        ],
+        "9.minus.6": [
+          "9 − 6",
+          "neun minus sechs"
+        ],
+        "9.minus.7": [
+          "9 − 7",
+          "neun minus sieben"
+        ],
+        "9.minus.8": [
+          "9 − 8",
+          "neun minus acht"
+        ],
+        "9.minus.9": [
+          "9 − 9",
+          "neun minus neun"
+        ],
+        "10.minus.1": [
+          "10 − 1",
+          "zehn minus eins"
+        ],
+        "10.minus.2": [
+          "10 − 2",
+          "zehn minus zwei"
+        ],
+        "10.minus.3": [
+          "10 − 3",
+          "zehn minus drei"
+        ],
+        "10.minus.4": [
+          "10 − 4",
+          "zehn minus vier"
+        ],
+        "10.minus.5": [
+          "10 − 5",
+          "zehn minus fünf"
+        ],
+        "10.minus.6": [
+          "10 − 6",
+          "zehn minus sechs"
+        ],
+        "10.minus.7": [
+          "10 − 7",
+          "zehn minus sieben"
+        ],
+        "10.minus.8": [
+          "10 − 8",
+          "zehn minus acht"
+        ],
+        "10.minus.9": [
+          "10 − 9",
+          "zehn minus neun"
+        ],
+        "10.minus.10": [
+          "10 − 10",
+          "zehn minus zehn"
+        ],
+        "2.mal.2": [
+          "2 × 2",
+          "zwei mal zwei"
+        ],
+        "2.mal.3": [
+          "2 × 3",
+          "zwei mal drei"
+        ],
+        "3.mal.2": [
+          "3 × 2",
+          "drei mal zwei"
+        ],
+        "3.mal.3": [
+          "3 × 3",
+          "drei mal drei"
+        ]
+      }
     }
   }
 }
