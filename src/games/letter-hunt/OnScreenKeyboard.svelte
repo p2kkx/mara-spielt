@@ -24,7 +24,7 @@
 <style>
   .keyboard { position: absolute; left: 0; right: 0; bottom: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .row { display: flex; gap: 12px; }
-  .key { width: 96px; height: 84px; border-radius: 20px; background: #fff; box-shadow: 0 6px 0 var(--brand-soft); display: grid; place-items: center; font-size: 44px; font-weight: 600; transition: background 0.15s; }
+  .key { width: 96px; height: 84px; border-radius: 20px; background: var(--card); color: var(--ink); box-shadow: 0 6px 0 var(--brand-soft); display: grid; place-items: center; font-size: 44px; font-weight: 600; transition: background 0.15s; }
   .space { width: 640px; }
   .glow { background: #ffd84a; animation: pulse 0.8s ease-in-out infinite; }
   .correct { background: #7ee08a; }

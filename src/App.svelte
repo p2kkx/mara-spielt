@@ -23,6 +23,20 @@
     document.documentElement.dataset.theme = app.save.settings.theme
   })
 
+  // Dark colours: a parent setting; 'system' follows the device and its later changes.
+  const darkQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null
+  let systemDark = $state(darkQuery?.matches ?? false)
+  $effect(() => {
+    if (!darkQuery) return
+    const onChange = (e: MediaQueryListEvent) => { systemDark = e.matches }
+    darkQuery.addEventListener('change', onChange)
+    return () => darkQuery.removeEventListener('change', onChange)
+  })
+  $effect(() => {
+    const mode = app.save.settings.dark ?? 'off'
+    document.documentElement.dataset.dark = String(mode === 'on' || (mode === 'system' && systemDark))
+  })
+
   // Screens that need a profile send you to the picker when there is none.
   const needsProfile = $derived(['home', 'levels', 'game', 'parent', 'credits'].includes(app.route.name))
   $effect(() => {

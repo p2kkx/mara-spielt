@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '../core/i18n/i18n'
   import { removeProfile } from '../core/storage/storage'
+  import type { DarkMode } from '../core/storage/schema'
   import BackButton from './BackButton.svelte'
   import { MINUTE_CHOICES } from './playTimer'
   import { setPlayMinutes } from './playTimer.svelte'
@@ -40,6 +41,8 @@
   }
 
   const setTheme = (theme: 'pink' | 'blue') => store.update((s) => { s.settings.theme = theme })
+  const setDark = (dark: DarkMode) => store.update((s) => { s.settings.dark = dark })
+  const dark = $derived(app.save.settings.dark ?? 'off')
 </script>
 
 <BackButton to={{ name: 'home' }} />
@@ -50,6 +53,13 @@
     <h2>{t('parent.theme')}</h2>
     <button data-testid="theme-pink" class:active={app.save.settings.theme === 'pink'} onclick={() => setTheme('pink')}>{t('parent.theme.pink')}</button>
     <button data-testid="theme-blue" class:active={app.save.settings.theme === 'blue'} onclick={() => setTheme('blue')}>{t('parent.theme.blue')}</button>
+  </section>
+
+  <section>
+    <h2>{t('parent.dark')}</h2>
+    {#each ['off', 'on', 'system'] as const as mode (mode)}
+      <button data-testid="dark-{mode}" class:active={dark === mode} onclick={() => setDark(mode)}>{t(`parent.dark.${mode}`)}</button>
+    {/each}
   </section>
 
   <section>

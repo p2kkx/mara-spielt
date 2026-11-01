@@ -238,7 +238,7 @@
 
 <style>
   main { position: absolute; inset: 0; touch-action: none; }
-  .grid { position: absolute; background: #fff; border-radius: 20px; box-shadow: 0 8px 0 var(--brand-soft); touch-action: none; overflow: hidden; }
+  .grid { position: absolute; background: var(--card); color: var(--ink); border-radius: 20px; box-shadow: 0 8px 0 var(--brand-soft); touch-action: none; overflow: hidden; }
   .cell { position: absolute; box-sizing: border-box; border: 2px solid #f0e6f2; pointer-events: none; }
   .cell.beat { border-left-color: #d9c6de; }
   .cell.on { background: var(--col); border-radius: 18px; border-color: #fff; transform: scale(0.92); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.15); }
@@ -247,7 +247,7 @@
   .head { position: absolute; top: 0; bottom: 0; background: rgba(255, 216, 74, 0.35); border-left: 4px solid #f5a000; pointer-events: none; }
   .rowlabel { position: absolute; width: 74px; border-radius: 16px; display: grid; place-items: center; font-size: 40px; font-weight: 700; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); pointer-events: none; }
   .bar { position: absolute; left: 200px; top: 850px; width: 1200px; display: flex; gap: 24px; align-items: center; }
-  .bar button { height: 120px; border-radius: 30px; background: #fff; box-shadow: 0 7px 0 var(--brand-soft); display: grid; place-items: center; position: relative; overflow: hidden; }
+  .bar button { height: 120px; border-radius: 30px; background: var(--card); color: var(--ink); box-shadow: 0 7px 0 var(--brand-soft); display: grid; place-items: center; position: relative; overflow: hidden; }
   .play { width: 180px; }
   .tool { width: 120px; }
   .bar button.on { background: #ffe38a; box-shadow: 0 7px 0 #f5a000; }

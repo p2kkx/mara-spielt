@@ -105,7 +105,7 @@
   .grid { position: absolute; left: 250px; top: 290px; width: 1100px; display: grid; grid-template-columns: repeat(7, 150px); grid-auto-rows: 92px; gap: 6px; }
   .head { display: grid; background: transparent; place-items: center; font-size: 48px; font-weight: 600; color: var(--brand); border-radius: 24px; }
   .head.glow { background: #ffe38a; animation: pulse 0.9s ease-in-out infinite; }
-  .day { font-size: 52px; font-weight: 600; background: #fff; color: #444; border-radius: 24px; box-shadow: 0 6px 0 var(--brand-soft); }
+  .day { font-size: 52px; font-weight: 600; background: var(--card); color: #444; border-radius: 24px; box-shadow: 0 6px 0 var(--brand-soft); }
   .day.weekend { color: #d6457b; }
   .day.today { box-shadow: 0 6px 0 var(--brand), inset 0 0 0 5px var(--brand); }
   .day.found { background: var(--brand); color: #fff; box-shadow: none; }

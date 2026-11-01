@@ -116,7 +116,7 @@
 
 <style>
   main { position: absolute; inset: 0; }
-  .maze { position: absolute; background: #fff; border-radius: 20px; box-shadow: 0 0 0 8px var(--brand), 0 12px 0 8px var(--brand-soft); overflow: hidden; }
+  .maze { position: absolute; background: var(--card); color: var(--ink); border-radius: 20px; box-shadow: 0 0 0 8px var(--brand), 0 12px 0 8px var(--brand-soft); overflow: hidden; }
   .cell { position: absolute; box-sizing: border-box; border: 2px solid var(--brand-soft); display: grid; place-items: center; }
   .stone { background: #eee; }
   .cell img { width: 80%; height: 80%; }
@@ -125,7 +125,7 @@
   .vehicle { transition: left 0.18s, top 0.18s; z-index: 2; }
   .vehicle.bump { animation: bump 0.35s; }
   .pad { position: absolute; left: 1240px; top: 380px; width: 330px; height: 300px; }
-  .arrow { position: absolute; width: 120px; height: 120px; border-radius: 30px; background: #fff; box-shadow: 0 8px 0 var(--brand-soft); display: grid; place-items: center; }
+  .arrow { position: absolute; width: 120px; height: 120px; border-radius: 30px; background: var(--card); color: var(--ink); box-shadow: 0 8px 0 var(--brand-soft); display: grid; place-items: center; }
   .arrow img { width: 70px; height: 70px; }
   .up { left: 105px; top: 0; }
   .left { left: 0; top: 135px; }

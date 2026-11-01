@@ -13,7 +13,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 - **Anonymous usage tracking.** Count how often each game (and level) is played and by how many distinct users, without personal data. The site has no backend, so it needs a cookieless, privacy-friendly counter (e.g. GoatCounter or self-hosted Plausible/Umami) sending only events like `game.start`/`game.done` with game id and level. No profile names, no cross-site IDs; mention it in the Datenschutzerklärung, maybe a parent switch to turn it off.
 - **Feedback form** for parents (needs a place to send it to; the site has no backend).
 
-- **Dark mode.** A dark colour scheme next to the pink and Elsa-blue themes (parent setting, maybe follow the system setting). Keep high contrast for the big letters, tiles and captions.
+- **Dark mode:** done. Parent setting Hell / Dunkel / Wie das Gerät (default Hell): the stage and frame go dark, cards, tiles and captions stay light (`--card`), so pictures and letters keep their contrast.
 
 ## Open decisions (waiting for the owner)
 

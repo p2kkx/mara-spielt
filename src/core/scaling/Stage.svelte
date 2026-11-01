@@ -26,7 +26,7 @@
     position: fixed;
     inset: 0;
     overflow: hidden;
-    background: var(--brand-soft, #ffd6e8);
+    background: var(--frame, var(--brand-soft, #ffd6e8));
   }
   .stage {
     position: absolute;
@@ -34,6 +34,7 @@
     left: 0;
     transform-origin: 0 0;
     background: var(--bg, #fff);
+    color: var(--on-bg);
     overflow: hidden;
   }
 </style>

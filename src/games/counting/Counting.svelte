@@ -194,7 +194,7 @@
   .obj img { width: 100%; height: 100%; pointer-events: none; }
   .obj.counted { background: rgba(255, 255, 255, 0.7); box-shadow: inset 0 0 0 6px var(--brand-soft); }
   .badge { position: absolute; right: -6px; top: -6px; min-width: 52px; height: 52px; border-radius: 26px; background: var(--brand); color: #fff; font-size: 34px; font-weight: 700; display: grid; place-items: center; }
-  .panel { position: absolute; background: #fff; border-radius: 48px; box-shadow: 0 10px 0 var(--brand-soft); padding: 0; }
+  .panel { position: absolute; background: var(--card); color: var(--ink); border-radius: 48px; box-shadow: 0 10px 0 var(--brand-soft); padding: 0; }
   .panel img { position: absolute; pointer-events: none; }
   .panel img.extra { animation: hop 0.7s ease-in-out infinite; }
   .panel.glow { background: #ffe38a; animation: pulse 0.9s ease-in-out infinite; }
@@ -202,14 +202,14 @@
   .lines line { stroke: var(--brand); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 4 14; opacity: 0.8; }
   .bar { position: absolute; left: 60px; width: 1480px; top: 380px; height: 12px; border-radius: 6px; background: var(--brand-soft); }
   .line { position: absolute; left: 90px; top: 320px; display: flex; gap: 10px; }
-  .cell { width: 120px; height: 120px; border-radius: 28px; background: #fff; box-shadow: 0 7px 0 var(--brand-soft); display: grid; place-items: center; font-size: 64px; font-weight: 700; color: #444; }
+  .cell { width: 120px; height: 120px; border-radius: 28px; background: var(--card); box-shadow: 0 7px 0 var(--brand-soft); display: grid; place-items: center; font-size: 64px; font-weight: 700; color: #444; }
   .cell.gap { background: #fff7d6; box-shadow: inset 0 0 0 6px #f5a000; color: #f5a000; }
   .cell.now { animation: pulse 1s ease-in-out infinite; }
-  .choice { position: absolute; width: 120px; height: 120px; border-radius: 28px; background: #fff; color: var(--brand); font-size: 72px; font-weight: 700; box-shadow: 0 7px 0 var(--brand-soft); display: grid; place-items: center; }
+  .choice { position: absolute; width: 120px; height: 120px; border-radius: 28px; background: var(--card); color: var(--brand); font-size: 72px; font-weight: 700; box-shadow: 0 7px 0 var(--brand-soft); display: grid; place-items: center; }
   .choice.glow { background: #ffd84a; animation: pulse 0.8s ease-in-out infinite; }
   .slot { position: absolute; top: 320px; width: 170px; height: 190px; border-radius: 32px; background: rgba(255, 255, 255, 0.7); box-shadow: inset 0 0 0 6px var(--brand-soft); }
   .slot.glow { background: #ffe38a; animation: pulse 0.9s ease-in-out infinite; }
-  .card { position: absolute; width: 150px; height: 170px; border-radius: 30px; background: #fff; box-shadow: 0 8px 0 var(--brand); display: grid; place-items: center; font-size: 96px; font-weight: 700; color: var(--brand); cursor: grab; user-select: none; transition: left 0.25s, top 0.25s; }
+  .card { position: absolute; width: 150px; height: 170px; border-radius: 30px; background: var(--card); box-shadow: 0 8px 0 var(--brand); display: grid; place-items: center; font-size: 96px; font-weight: 700; color: var(--brand); cursor: grab; user-select: none; transition: left 0.25s, top 0.25s; }
   .card.placed { cursor: default; pointer-events: none; }
   :global(.card.dragging) { cursor: grabbing; filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.3)); }
   @keyframes pulse { 50% { transform: scale(1.06); } }

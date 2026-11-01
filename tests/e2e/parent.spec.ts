@@ -22,6 +22,26 @@ test('the theme switch applies and survives a reload', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'blue')
 })
 
+test('dark colours: off by default, on, and following the device', async ({ page }) => {
+  await createProfile(page, 'Mia')
+  await expect(page.locator('html')).toHaveAttribute('data-dark', 'false')
+  await openParent(page)
+  await page.getByTestId('dark-on').click()
+  await expect(page.locator('html')).toHaveAttribute('data-dark', 'true')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-dark', 'true')
+  await page.goto('?#/home')
+  await openParent(page)
+  await page.getByTestId('dark-system').click()
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect(page.locator('html')).toHaveAttribute('data-dark', 'true')
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(page.locator('html')).toHaveAttribute('data-dark', 'false')
+  await page.getByTestId('dark-off').click()
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect(page.locator('html')).toHaveAttribute('data-dark', 'false')
+})
+
 test('export then import restores a deleted profile', async ({ page }, info) => {
   await createProfile(page, 'Mia')
   await openParent(page)

@@ -205,7 +205,7 @@
   .centre { position: absolute; left: 520px; top: 405px; width: 560px; text-align: center; pointer-events: none; }
   .big { font-size: 84px; font-weight: 700; color: var(--brand); min-height: 100px; }
   .today { font-size: 44px; color: #666; }
-  .card { position: absolute; background: #fff; border-radius: 22px; display: grid; place-items: center; font-size: 36px; font-weight: 700; color: #444; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15); cursor: grab; user-select: none; transition: left 0.25s, top 0.25s; }
+  .card { position: absolute; background: var(--card); border-radius: 22px; display: grid; place-items: center; font-size: 36px; font-weight: 700; color: #444; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15); cursor: grab; user-select: none; transition: left 0.25s, top 0.25s; }
   .card.placed { cursor: default; pointer-events: none; font-size: 30px; }
   .box { position: absolute; border-radius: 40px; box-shadow: inset 0 0 0 8px rgba(0, 0, 0, 0.08), 0 8px 0 rgba(0, 0, 0, 0.1); }
   .box img { position: absolute; left: 14px; top: 8px; width: 90px; height: 90px; pointer-events: none; }

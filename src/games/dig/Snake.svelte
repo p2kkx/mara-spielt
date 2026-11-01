@@ -196,7 +196,7 @@
   .head { position: absolute; width: 90px; height: 90px; border-radius: 30% 48% 48% 30%; background: #1f8a3a; border: 4px solid #eaf7e4; box-sizing: border-box; z-index: 2; transition: left 0.15s, top 0.15s, transform 0.15s; }
   .head.bump { animation: bump 0.35s; }
   .head.crashed { background: #c9503c; }
-  .eye { position: absolute; right: 16px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: inset -4px 0 0 #222; }
+  .eye { position: absolute; right: 16px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); color: var(--ink); box-shadow: inset -4px 0 0 #222; }
   .eye.top { top: 14px; }
   .eye.bottom { bottom: 14px; }
   .tongue { position: absolute; right: -22px; top: 50%; width: 26px; height: 6px; margin-top: -3px; background: #e0457b; border-radius: 3px; }
@@ -204,7 +204,7 @@
   .over { position: absolute; left: 80px; top: 200px; width: 1080px; height: 720px; display: flex; align-items: center; justify-content: center; font-size: 200px; font-weight: 600; color: var(--brand); background: rgba(255, 255, 255, 0.55); border-radius: 20px; }
   .count { position: absolute; left: 1240px; top: 230px; width: 330px; text-align: center; font-size: 90px; font-weight: 600; color: var(--brand); }
   .pad { position: absolute; left: 1240px; top: 380px; width: 330px; height: 300px; }
-  .arrow { position: absolute; width: 120px; height: 120px; border-radius: 30px; background: #fff; box-shadow: 0 8px 0 var(--brand-soft); display: grid; place-items: center; }
+  .arrow { position: absolute; width: 120px; height: 120px; border-radius: 30px; background: var(--card); color: var(--ink); box-shadow: 0 8px 0 var(--brand-soft); display: grid; place-items: center; }
   .arrow img { width: 70px; height: 70px; }
   .up { left: 105px; top: 0; }
   .left { left: 0; top: 135px; }

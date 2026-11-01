@@ -17,9 +17,11 @@ export interface Profile {
   games: Record<string, GameProgress>
 }
 
+export type DarkMode = 'off' | 'on' | 'system'
+
 export interface SaveV1 {
   version: 1
-  settings: { theme: Theme; muted: boolean; locale: Locale; /** Play timer in minutes, 0 or missing = off. */ playMinutes?: number }
+  settings: { theme: Theme; muted: boolean; locale: Locale; /** Play timer in minutes, 0 or missing = off. */ playMinutes?: number; /** Dark colours: off (default), on, or follow the device. */ dark?: DarkMode }
   profiles: Profile[]
   activeProfileId: string | null
 }
@@ -62,6 +64,7 @@ function isSaveV1(v: unknown): v is SaveV1 {
     typeof s.muted === 'boolean' &&
     s.locale === 'de' &&
     (s.playMinutes === undefined || typeof s.playMinutes === 'number') &&
+    (s.dark === undefined || s.dark === 'off' || s.dark === 'on' || s.dark === 'system') &&
     Array.isArray(v.profiles) &&
     v.profiles.every(isProfile) &&
     (v.activeProfileId === null || typeof v.activeProfileId === 'string')

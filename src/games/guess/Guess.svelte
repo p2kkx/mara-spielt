@@ -86,11 +86,11 @@
 
 <style>
   main { position: absolute; inset: 0; }
-  .picture { position: absolute; left: 600px; top: 150px; width: 400px; height: 400px; border-radius: 60px; background: #fff; box-shadow: 0 10px 0 var(--brand); display: grid; place-items: center; }
+  .picture { position: absolute; left: 600px; top: 150px; width: 400px; height: 400px; border-radius: 60px; background: var(--card); color: var(--ink); box-shadow: 0 10px 0 var(--brand); display: grid; place-items: center; }
   .picture img { width: 320px; height: 320px; }
   .fields { position: absolute; left: 0; right: 0; top: 630px; display: flex; gap: 50px; justify-content: center; }
   .field { width: 280px; height: 260px; border-radius: 48px; background: var(--brand-soft); box-shadow: 0 10px 0 var(--brand); display: grid; place-items: center; }
-  .field:hover { transform: scale(1.05); background: #fff; }
+  .field:hover { transform: scale(1.05); background: var(--card); color: var(--ink); }
   .field img { width: 130px; height: 130px; opacity: 0.8; }
   .shake { animation: shake 0.5s; }
   @keyframes shake { 20% { transform: translateX(-14px); } 50% { transform: translateX(14px); } 80% { transform: translateX(-8px); } }

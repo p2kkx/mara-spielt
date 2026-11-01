@@ -159,7 +159,7 @@
   .thing.placed { cursor: default; pointer-events: none; transition: left 0.3s, top 0.3s; }
   .thing :global(img), .thing :global(svg), .thing :global(span) { pointer-events: none; }
   .ball { display: block; border-radius: 50%; box-shadow: 0 6px 8px rgba(0, 0, 0, 0.2); }
-  .card { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; background: #fff; border-radius: 16px; box-shadow: 0 5px 0 var(--brand-soft); }
+  .card { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; background: var(--card); color: var(--ink); border-radius: 16px; box-shadow: 0 5px 0 var(--brand-soft); }
   .card i { border-radius: 50%; background: var(--brand); }
   .digit { font-weight: 700; color: #6b4a1a; }
   :global(.thing.dragging) { filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.3)); cursor: grabbing; }

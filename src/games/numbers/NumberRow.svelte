@@ -17,7 +17,7 @@
 
 <style>
   .row { position: absolute; left: 0; right: 0; bottom: 70px; display: flex; justify-content: center; gap: 14px; }
-  .key { width: 120px; height: 110px; border-radius: 24px; background: #fff; box-shadow: 0 7px 0 var(--brand-soft); display: grid; place-items: center; font-size: 60px; font-weight: 600; transition: background 0.15s; }
+  .key { width: 120px; height: 110px; border-radius: 24px; background: var(--card); color: var(--ink); box-shadow: 0 7px 0 var(--brand-soft); display: grid; place-items: center; font-size: 60px; font-weight: 600; transition: background 0.15s; }
   .glow { background: #ffd84a; animation: pulse 0.8s ease-in-out infinite; }
   .correct { background: #7ee08a; }
   .wrong { background: var(--brand-soft); transform: translateY(4px); }
