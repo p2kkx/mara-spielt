@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
+  import { fade } from 'svelte/transition'
   import { speakOn } from '../../app/speakOn'
   import { img } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
@@ -118,6 +119,8 @@
 
 <svelte:window onkeydown={keyChoice} />
 <main data-testid="counting" data-level={level} data-kind={round.kind} data-answer={answer}>
+  {#key round}
+  <div class="swap" in:fade={{ delay: 300, duration: 300 }} out:fade={{ duration: 250 }}>
   {#if round.kind === 'count'}
     {#each round.positions as p, i (i)}
       <button class="obj" class:counted={counted.includes(i)} style:left="{p.x - COUNT_SIZE / 2}px" style:top="{p.y - COUNT_SIZE / 2}px" style:width="{COUNT_SIZE}px" style:height="{COUNT_SIZE}px" data-testid="obj-{i}" onclick={() => countObject(i)}>
@@ -173,6 +176,8 @@
       >{card}</div>
     {/each}
   {/if}
+  </div>
+  {/key}
 
   {#if celebrations > 0}
     {#key celebrations}<Celebration />{/key}
@@ -184,6 +189,7 @@
 
 <style>
   main { position: absolute; inset: 0; }
+  .swap { position: absolute; inset: 0; }
   .obj { position: absolute; background: transparent; border-radius: 30px; padding: 0; }
   .obj img { width: 100%; height: 100%; pointer-events: none; }
   .obj.counted { background: rgba(255, 255, 255, 0.7); box-shadow: inset 0 0 0 6px var(--brand-soft); }
