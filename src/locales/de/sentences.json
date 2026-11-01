@@ -8,7 +8,9 @@
     "numask": "Finde die {name}.",
     "numintro": "Das ist die {name}.",
     "numseek": "Such die {name}.",
-    "numwin": "{name}!"
+    "numwin": "{name}!",
+    "anlaut": "Was fängt mit {name} an?",
+    "say": "{word}."
   },
   "praise": [
     "Super!",

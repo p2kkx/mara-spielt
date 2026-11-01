@@ -22,6 +22,8 @@ SENT = {
         "numseek": "Such die {name}.",
         "numwin": "{name}!",
         "pair": "{word}! Das passt!",
+        "anlaut": "Was fängt mit {name} an?",
+        "say": "{word}.",
     },
     "praise": ["Super!", "Toll!"],
     "numbers": {"0": "Null", "2": "Zwei"},
@@ -122,3 +124,12 @@ def test_numbers_get_sentences_with_the_spoken_name_and_show_the_digit_on_screen
     assert spoken["numwin.2"] == "Zwei!"
     assert shown["numask.2"] == "Finde die 2."
     assert shown["numwin.0"] == "0!"
+
+
+def test_initial_sound_game_gets_a_question_per_letter_and_each_word_spoken_alone():
+    spoken = g.collect_phrases({}, WORDS, SENT)
+    shown = g.collect_phrases({}, WORDS, SENT, display=True)
+    assert spoken["anlaut.M"] == "Was fängt mit Emm an?"
+    assert shown["anlaut.M"] == "Was fängt mit M an?"
+    assert spoken["say.Maus"] == "Maus."
+    assert shown["say.Apfel"] == "Apfel."

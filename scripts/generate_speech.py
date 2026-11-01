@@ -40,12 +40,12 @@ def collect_phrases(speech: dict, words: dict, sentences: dict, display: bool = 
         out[f"praise.{i}"] = line
     for letter, entry in words.items():
         name = letter if display else entry["name"]
-        for family in ("ask", "ask_small", "seek"):
+        for family in [f for f in ("ask", "ask_small", "seek", "anlaut") if f in t]:
             out[f"{family}.{letter}"] = t[family].format(name=name)
         for ex in entry["examples"]:
             out[f"intro.{ex['word']}"] = t["intro"].format(name=name, word=ex["word"])
-            if "pair" in t:  # memory: "Maus! Das passt!"
-                out[f"pair.{ex['word']}"] = t["pair"].format(name=name, word=ex["word"])
+            for family in [f for f in ("pair", "say") if f in t]:  # memory "Maus! Das passt!", hover "Maus."
+                out[f"{family}.{ex['word']}"] = t[family].format(name=name, word=ex["word"])
     for digit, spoken in sentences.get("numbers", {}).items():
         name = digit if display else spoken
         for family in ("numask", "numintro", "numseek", "numwin"):
