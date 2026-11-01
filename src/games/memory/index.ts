@@ -11,6 +11,7 @@ export const memory: GameModule = {
     { id: 3, icon: '1F425', labelKey: 'level.memory.3' },
     { id: 4, icon: '1F414', labelKey: 'level.memory.4' },
     { id: 5, icon: '1F520', labelKey: 'level.memory.5' },
+    { id: 6, icon: '1F524', labelKey: 'level.memory.6' },
   ],
   component: Memory,
 }

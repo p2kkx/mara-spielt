@@ -23,7 +23,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 
 ## Planned games (see the design spec, section 6)
 
-- Links/Rechts, Maus (Tasten und Rad), Uhr, Kalender: done (audio rendered with the current Piper voice). Umlauts are missing from the bead and pricking letters.
+- Links/Rechts, Maus (Tasten und Rad), Uhr, Kalender: done (audio rendered with the current Piper voice). Bead and pricking letters include Ä, Ö, Ü.
 - Ausmalen: done (fill with gap closing, brush level, 8 categories). Missing: a Bagger picture (OpenMoji has none), a gallery of finished pictures.
 - Zahlen-Jagd, Ballon-Platzen and Anlaut-Spiel: done (texts only)
 - Schatten-Spiel and Traktor-Weg (arrow keys): done (texts only). A Bagger picture would need artwork beyond OpenMoji. Prickeln: done (6 motifs, 2 levels, texts only). Bügelperlen: done (3 levels, ironing animation, texts only)
@@ -33,7 +33,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 
 - Simple maths and number games: Zählen (counting, more or less, number line, ordering): done. Rechnen (adding and subtracting with pictures, number bonds to 10, groups): done.
 
-- Card games (Karten): done (Schnapp, Pechvogel pairs, colour and number cards). Memory variants with letter cards still open.
+- Card games (Karten): done (Schnapp, Pechvogel pairs, colour and number cards). Memory with letter cards: done (level 5 letter and picture, level 6 big and small letter).
 
 - Sorting game (Sortieren): done.
 - Stacking and lining-up game (Bauen und Reihen): done.
@@ -65,8 +65,8 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 ## Review findings, deferred (minor, from the whole-branch review)
 
 Fixed already (also: pricking level 2 dots are now 64 px, a sweep e2e checks all games and levels for >= 64 px targets, and the stage test can really fail): no Web Audio no longer blocks the start button or hangs speech; mashing the colouring check button; Tab+Enter leaving a game; saves with reactive proxies; backup of an unreadable save; stricter import validation (progress entries, colouring PNG); a warning when importing while saving is off; failed clips are retried; caption texts are bundled into the app instead of fetched.
-Still open from the review: the beads board shape is only checked by row count on load; Safari support for Ogg/Opus (needs a second audio format) was not tested.
+Still open from the review: Safari support for Ogg/Opus (needs a second audio format) was not tested.
 
-- Colouring allocates about 8 MB per fill and runs `toDataURL` on every save: use a bounding box, reuse buffers, `willReadFrequently`.
+- Colouring memory: fixed (fill reuses buffers and reads only the region's box, `willReadFrequently`, saves after 1.5 s and on page leave).
 - Small code issues: fixed (dead `slice` branch in `Balloons.svelte`, a mouse hint-glow timer could switch off a newer glow, the modifier comment in `letter-hunt/logic.ts`, beads free mode now gives a star only for a changed picture).
 - Not judged by the reviewer: two-line captions over game content (needs screenshots), Ogg/Opus decoding in Safari/Firefox, SVG-to-canvas tainting outside Chromium, whether a 3 s hold is a strong enough parent gate.
