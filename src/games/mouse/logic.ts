@@ -1,3 +1,4 @@
+import { praiseKey } from '../shared/praise'
 export type Button = 'left' | 'right'
 export interface Target { id: number; x: number; y: number; button: Button }
 export type Kind = Button | 'both' | 'wheel'
@@ -28,8 +29,10 @@ export function placeTargets(kind: Kind, rng: () => number, count = COUNT): Targ
 }
 
 /* The mouse wheel moves a ball along a track. */
-export const TRACK_STEPS = 6
-const WHEEL_PX = 50
+/** A long track and two wheel notches (2 x 100 px) per step: the child has to scroll a good while. */
+export const TRACK_STEPS = 10
+export const MIN_TRAVEL = 4
+const WHEEL_PX = 200
 
 export interface Wheel { pos: number; acc: number }
 
@@ -44,10 +47,10 @@ export function applyWheel(w: Wheel, deltaY: number, deltaMode = 0): Wheel {
 }
 
 export function wheelTarget(pos: number, rng: () => number): number {
-  const choices = Array.from({ length: TRACK_STEPS }, (_, i) => i).filter((i) => Math.abs(i - pos) >= 2)
+  const choices = Array.from({ length: TRACK_STEPS }, (_, i) => i).filter((i) => Math.abs(i - pos) >= MIN_TRAVEL)
   return choices[Math.floor(rng() * choices.length)]
 }
 
 export const askSpeech = (kind: Kind): string[] => [kind === 'wheel' ? 'mouse.wheel' : `mouse.ask.${kind}`]
 export const hintSpeech = (kind: Kind | Button): string[] => [`mouse.hint.${kind}`]
-export const winSpeech = (rng: () => number): string[] => [`praise.${Math.floor(rng() * 6) + 1}`]
+export const winSpeech = (rng: () => number): string[] => [praiseKey(rng)]

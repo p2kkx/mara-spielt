@@ -1,3 +1,4 @@
+import { praiseKey } from '../shared/praise'
 export type KeyResult = 'correct' | 'wrong' | 'ignored'
 type KeyEventLike = { key: string; repeat: boolean }
 
@@ -42,4 +43,4 @@ export const introSpeech = (d: string): string[] => [`numintro.${d}`]
 export const askSpeech = (d: string): string[] => [`numask.${d}`]
 export const countSpeech = (): string[] => ['count.ask']
 export const hintSpeech = (d: string): string[] => ['hint.not_quite', `numseek.${d}`, 'hint.glow']
-export const winSpeech = (d: string, rng: () => number): string[] => [`praise.${Math.floor(rng() * 6) + 1}`, `numwin.${d}`]
+export const winSpeech = (d: string, rng: () => number): string[] => [praiseKey(rng), `numwin.${d}`]

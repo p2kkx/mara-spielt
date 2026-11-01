@@ -1,3 +1,4 @@
+import { praiseKey } from '../shared/praise'
 import thingsData from '../../content/things.json'
 
 export interface Thing { word: string; image: string; kind: string }
@@ -46,4 +47,4 @@ export function buildRound(level: number, rng: () => number, previousWord?: stri
 export const askSpeech = (): string[] => ['guess.ask']
 export const sayWord = (word: string): string[] => [`say.${word}`]
 export const hintSpeech = (): string[] => ['hint.not_quite', 'guess.ask']
-export const winSpeech = (word: string, rng: () => number): string[] => [`praise.${Math.floor(rng() * 6) + 1}`, `say.${word}`]
+export const winSpeech = (word: string, rng: () => number): string[] => [praiseKey(rng), `say.${word}`]

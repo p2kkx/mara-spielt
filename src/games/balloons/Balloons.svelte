@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { praiseKey } from '../shared/praise'
   import { onDestroy, onMount, untrack } from 'svelte'
   import { img } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
@@ -112,7 +113,7 @@
     const { offerNextLevel } = api.success()
     if (spec.targets) {
       paused = true
-      api.speak([`praise.${Math.floor(api.rng() * 6) + 1}`])
+      api.speak([praiseKey(api.rng)])
       await sleep(1800)
       paused = false
       if (!alive) return

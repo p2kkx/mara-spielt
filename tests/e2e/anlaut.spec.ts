@@ -56,3 +56,19 @@ for (const [w, h] of [[1280, 720], [1920, 1080]]) {
     }
   })
 }
+
+test('hovering the big letter asks the question again', async ({ page }) => {
+  await openAnlaut(page, 1)
+  const letter = (await page.getByTestId('anlaut').getAttribute('data-letter'))!
+  // let the first question finish and clear the caption by hovering a picture first
+  const option = options(page).first()
+  await option.hover()
+  const ob = (await option.boundingBox())!
+  await page.mouse.move(ob.x + ob.width / 2 + 6, ob.y + ob.height / 2 + 6)
+  await expect(page.getByTestId('caption')).not.toContainText('Was fängt')
+  const big = page.getByTestId('big-letter')
+  await big.hover()
+  const b = (await big.boundingBox())!
+  await page.mouse.move(b.x + b.width / 2 + 6, b.y + b.height / 2 + 6)
+  await expect(page.getByTestId('caption')).toContainText(`Was fängt mit ${letter} an`)
+})

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COUNT, FIELD, TARGET_SIZE, TRACK_STEPS, applyWheel, buttonOf, placeTargets, wheelTarget } from './logic'
+import { COUNT, FIELD, MIN_TRAVEL, TARGET_SIZE, TRACK_STEPS, applyWheel, buttonOf, placeTargets, wheelTarget } from './logic'
 import { createRng } from '../../core/random'
 
 describe('mouse game', () => {
@@ -25,15 +25,16 @@ describe('mouse game', () => {
     expect(placeTargets('left', createRng(1)).every((t) => t.button === 'left')).toBe(true)
   })
   it('moves the ball by wheel ticks and stays on the track', () => {
-    expect(applyWheel({ pos: 2, acc: 0 }, 100)).toEqual({ pos: 4, acc: 0 })
-    expect(applyWheel({ pos: 2, acc: 0 }, -60).pos).toBe(1)
+    expect(applyWheel({ pos: 2, acc: 0 }, 200)).toEqual({ pos: 3, acc: 0 })
+    expect(applyWheel({ pos: 2, acc: 0 }, 100).pos).toBe(2) // one notch is not enough
+    expect(applyWheel({ pos: 2, acc: 0 }, -200).pos).toBe(1)
     expect(applyWheel({ pos: 0, acc: 0 }, -500).pos).toBe(0)
     expect(applyWheel({ pos: TRACK_STEPS - 1, acc: 0 }, 500).pos).toBe(TRACK_STEPS - 1)
     expect(applyWheel({ pos: 1, acc: 0 }, 20).pos).toBe(1)
-    expect(applyWheel({ pos: 1, acc: 20 }, 40).pos).toBe(2)
-    expect(applyWheel({ pos: 1, acc: 0 }, 2, 1).pos).toBe(2)
+    expect(applyWheel({ pos: 1, acc: 170 }, 40).pos).toBe(2)
+    expect(applyWheel({ pos: 1, acc: 0 }, 5, 1).pos).toBe(2)
   })
-  it('picks a wheel target at least two steps away', () => {
-    for (let p = 0; p < TRACK_STEPS; p++) expect(Math.abs(wheelTarget(p, () => 0.5) - p)).toBeGreaterThanOrEqual(2)
+  it('picks a wheel target several notches away', () => {
+    for (let p = 0; p < TRACK_STEPS; p++) expect(Math.abs(wheelTarget(p, () => 0.5) - p)).toBeGreaterThanOrEqual(MIN_TRAVEL)
   })
 })

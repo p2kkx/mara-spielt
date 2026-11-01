@@ -41,7 +41,7 @@
     done = true
     celebrations++
     const { offerNextLevel } = api.success()
-    api.speak(winSpeech(api.rng))
+    api.speak(winSpeech(api.rng, motif))
     await sleep(3600)
     if (!alive) return
     if (offerNextLevel) offer = true

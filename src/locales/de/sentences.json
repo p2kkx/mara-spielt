@@ -11,7 +11,15 @@
     "numwin": "{name}!",
     "anlaut": "Was fängt mit {name} an?",
     "say": "{word}.",
-    "calask": "Tippe auf die {name}."
+    "calask": "Tippe auf den {name} Tag des Monats.",
+    "calafter": "Tippe auf den Tag nach dem {name} des Monats.",
+    "calbefore": "Tippe auf den Tag vor dem {name} des Monats.",
+    "calwd": "Welcher Wochentag ist am {name} des Monats?",
+    "thingletter": "{name}!",
+    "calweek": "Tippe auf den Tag eine Woche nach dem {name} des Monats.",
+    "calweekbefore": "Tippe auf den Tag eine Woche vor dem {name} des Monats.",
+    "calbetween": "Tippe auf den Tag zwischen dem {name} und dem {name2}.",
+    "calrange": "Tippe auf alle Tage vom {name} bis zum {name2}."
   },
   "praise": [
     "Super!",
@@ -19,7 +27,19 @@
     "Richtig!",
     "Klasse!",
     "Prima!",
-    "Wow, genau!"
+    "Wow, genau!",
+    "Fantastisch!",
+    "Spitze!",
+    "Bravo!",
+    "Ganz genau!",
+    "Hurra!",
+    "Perfekt!",
+    "Echt stark!",
+    "Das hast du super gemacht!",
+    "Einfach großartig!",
+    "Juhu, richtig!",
+    "Du bist ein Profi!",
+    "Das kannst du aber gut!"
   ],
   "numbers": {
     "0": "Null",
@@ -34,36 +54,230 @@
     "9": "Neun"
   },
   "calnumbers": {
-    "1": "Eins",
-    "2": "Zwei",
-    "3": "Drei",
-    "4": "Vier",
-    "5": "Fünf",
-    "6": "Sechs",
-    "7": "Sieben",
-    "8": "Acht",
-    "9": "Neun",
-    "10": "Zehn",
-    "11": "Elf",
-    "12": "Zwölf",
-    "13": "Dreizehn",
-    "14": "Vierzehn",
-    "15": "Fünfzehn",
-    "16": "Sechzehn",
-    "17": "Siebzehn",
-    "18": "Achtzehn",
-    "19": "Neunzehn",
-    "20": "Zwanzig",
-    "21": "Einundzwanzig",
-    "22": "Zweiundzwanzig",
-    "23": "Dreiundzwanzig",
-    "24": "Vierundzwanzig",
-    "25": "Fünfundzwanzig",
-    "26": "Sechsundzwanzig",
-    "27": "Siebenundzwanzig",
-    "28": "Achtundzwanzig",
-    "29": "Neunundzwanzig",
-    "30": "Dreißig",
-    "31": "Einunddreißig"
+    "1": "ersten",
+    "2": "zweiten",
+    "3": "dritten",
+    "4": "vierten",
+    "5": "fünften",
+    "6": "sechsten",
+    "7": "siebten",
+    "8": "achten",
+    "9": "neunten",
+    "10": "zehnten",
+    "11": "elften",
+    "12": "zwölften",
+    "13": "dreizehnten",
+    "14": "vierzehnten",
+    "15": "fünfzehnten",
+    "16": "sechzehnten",
+    "17": "siebzehnten",
+    "18": "achtzehnten",
+    "19": "neunzehnten",
+    "20": "zwanzigsten",
+    "21": "einundzwanzigsten",
+    "22": "zweiundzwanzigsten",
+    "23": "dreiundzwanzigsten",
+    "24": "vierundzwanzigsten",
+    "25": "fünfundzwanzigsten",
+    "26": "sechsundzwanzigsten",
+    "27": "siebenundzwanzigsten",
+    "28": "achtundzwanzigsten",
+    "29": "neunundzwanzigsten",
+    "30": "dreißigsten",
+    "31": "einunddreißigsten"
+  },
+  "times": {
+    "1.0": [
+      "1 Uhr!",
+      "Ein Uhr!"
+    ],
+    "1.15": [
+      "1 Uhr 15!",
+      "Ein Uhr fünfzehn!"
+    ],
+    "1.30": [
+      "1 Uhr 30!",
+      "Ein Uhr dreißig!"
+    ],
+    "1.45": [
+      "1 Uhr 45!",
+      "Ein Uhr fünfundvierzig!"
+    ],
+    "2.0": [
+      "2 Uhr!",
+      "Zwei Uhr!"
+    ],
+    "2.15": [
+      "2 Uhr 15!",
+      "Zwei Uhr fünfzehn!"
+    ],
+    "2.30": [
+      "2 Uhr 30!",
+      "Zwei Uhr dreißig!"
+    ],
+    "2.45": [
+      "2 Uhr 45!",
+      "Zwei Uhr fünfundvierzig!"
+    ],
+    "3.0": [
+      "3 Uhr!",
+      "Drei Uhr!"
+    ],
+    "3.15": [
+      "3 Uhr 15!",
+      "Drei Uhr fünfzehn!"
+    ],
+    "3.30": [
+      "3 Uhr 30!",
+      "Drei Uhr dreißig!"
+    ],
+    "3.45": [
+      "3 Uhr 45!",
+      "Drei Uhr fünfundvierzig!"
+    ],
+    "4.0": [
+      "4 Uhr!",
+      "Vier Uhr!"
+    ],
+    "4.15": [
+      "4 Uhr 15!",
+      "Vier Uhr fünfzehn!"
+    ],
+    "4.30": [
+      "4 Uhr 30!",
+      "Vier Uhr dreißig!"
+    ],
+    "4.45": [
+      "4 Uhr 45!",
+      "Vier Uhr fünfundvierzig!"
+    ],
+    "5.0": [
+      "5 Uhr!",
+      "Fünf Uhr!"
+    ],
+    "5.15": [
+      "5 Uhr 15!",
+      "Fünf Uhr fünfzehn!"
+    ],
+    "5.30": [
+      "5 Uhr 30!",
+      "Fünf Uhr dreißig!"
+    ],
+    "5.45": [
+      "5 Uhr 45!",
+      "Fünf Uhr fünfundvierzig!"
+    ],
+    "6.0": [
+      "6 Uhr!",
+      "Sechs Uhr!"
+    ],
+    "6.15": [
+      "6 Uhr 15!",
+      "Sechs Uhr fünfzehn!"
+    ],
+    "6.30": [
+      "6 Uhr 30!",
+      "Sechs Uhr dreißig!"
+    ],
+    "6.45": [
+      "6 Uhr 45!",
+      "Sechs Uhr fünfundvierzig!"
+    ],
+    "7.0": [
+      "7 Uhr!",
+      "Sieben Uhr!"
+    ],
+    "7.15": [
+      "7 Uhr 15!",
+      "Sieben Uhr fünfzehn!"
+    ],
+    "7.30": [
+      "7 Uhr 30!",
+      "Sieben Uhr dreißig!"
+    ],
+    "7.45": [
+      "7 Uhr 45!",
+      "Sieben Uhr fünfundvierzig!"
+    ],
+    "8.0": [
+      "8 Uhr!",
+      "Acht Uhr!"
+    ],
+    "8.15": [
+      "8 Uhr 15!",
+      "Acht Uhr fünfzehn!"
+    ],
+    "8.30": [
+      "8 Uhr 30!",
+      "Acht Uhr dreißig!"
+    ],
+    "8.45": [
+      "8 Uhr 45!",
+      "Acht Uhr fünfundvierzig!"
+    ],
+    "9.0": [
+      "9 Uhr!",
+      "Neun Uhr!"
+    ],
+    "9.15": [
+      "9 Uhr 15!",
+      "Neun Uhr fünfzehn!"
+    ],
+    "9.30": [
+      "9 Uhr 30!",
+      "Neun Uhr dreißig!"
+    ],
+    "9.45": [
+      "9 Uhr 45!",
+      "Neun Uhr fünfundvierzig!"
+    ],
+    "10.0": [
+      "10 Uhr!",
+      "Zehn Uhr!"
+    ],
+    "10.15": [
+      "10 Uhr 15!",
+      "Zehn Uhr fünfzehn!"
+    ],
+    "10.30": [
+      "10 Uhr 30!",
+      "Zehn Uhr dreißig!"
+    ],
+    "10.45": [
+      "10 Uhr 45!",
+      "Zehn Uhr fünfundvierzig!"
+    ],
+    "11.0": [
+      "11 Uhr!",
+      "Elf Uhr!"
+    ],
+    "11.15": [
+      "11 Uhr 15!",
+      "Elf Uhr fünfzehn!"
+    ],
+    "11.30": [
+      "11 Uhr 30!",
+      "Elf Uhr dreißig!"
+    ],
+    "11.45": [
+      "11 Uhr 45!",
+      "Elf Uhr fünfundvierzig!"
+    ],
+    "12.0": [
+      "12 Uhr!",
+      "Zwölf Uhr!"
+    ],
+    "12.15": [
+      "12 Uhr 15!",
+      "Zwölf Uhr fünfzehn!"
+    ],
+    "12.30": [
+      "12 Uhr 30!",
+      "Zwölf Uhr dreißig!"
+    ],
+    "12.45": [
+      "12 Uhr 45!",
+      "Zwölf Uhr fünfundvierzig!"
+    ]
   }
 }

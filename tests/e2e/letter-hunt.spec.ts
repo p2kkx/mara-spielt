@@ -71,7 +71,9 @@ test('level 5: a wrong key shows the capital letter as a tip', async ({ page }) 
   const t = (await target(page))!
   await expect(page.getByTestId('capital-hint')).toHaveCount(0)
   await page.keyboard.press(t === 'Q' ? 'W' : 'Q')
-  await expect(page.getByTestId('capital-hint')).toContainText(t)
+  await expect(page.getByTestId('capital-hint')).toHaveText(t)
+  // the capital sits right behind the small letter in the big letter at the top
+  await expect(page.getByTestId('big-letter')).toContainText(t.toLowerCase() + t)
   expect(await stars(page)).toBe(0)
 })
 

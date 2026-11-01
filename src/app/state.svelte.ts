@@ -17,6 +17,9 @@ export const app = $state({
   consent: (consented ? 'granted' : 'undecided') as ConsentState,
 })
 
+/** Which page of game tiles the home screen shows (kept while a game is open). */
+export const homeNav = $state({ page: 0 })
+
 /** Parent agrees to saving data in the browser. Remembered, so they are not asked again. */
 export function acceptConsent(): void {
   grantConsent()

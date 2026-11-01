@@ -35,6 +35,11 @@
     return attachHoverSpeech(node, sayWord(word), { speak: (k) => void api.speak(k), stop: () => api.stopSpeech() })
   }
 
+  /** Hovering the big letter asks the question again: "Was fängt mit U an?" */
+  function hoverAsk(node: HTMLElement, keys: string[]) {
+    return attachHoverSpeech(node, keys, { speak: (k) => void api.speak(k), stop: () => api.stopSpeech() })
+  }
+
   async function pick(word: string, correct: boolean) {
     if (busy || offer || !round) return
     if (!correct) {
@@ -56,7 +61,9 @@
 
 <main data-testid="anlaut" data-level={level} data-letter={round?.letter ?? ''}>
   {#if round}
-    <div class="letter" data-testid="big-letter">{round.letter}</div>
+    {#key round.letter}
+      <div class="letter" data-testid="big-letter" role="presentation" use:hoverAsk={askSpeech(round.letter)}>{round.letter}</div>
+    {/key}
     <div class="options">
       {#each round.options as o (o.image)}
         <button

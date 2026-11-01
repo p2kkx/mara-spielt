@@ -29,6 +29,20 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 
 ## Planned features
 
+- Simple maths and number games: counting objects, more and less, number line, adding and subtracting in small ranges with pictures, number bonds (to 10), simple multiplication as groups, ordering numbers.
+
+- Simple card games (to be decided which): for example Schwarzer Peter, Mau-Mau light, Snap (matching cards), Memory variants with number or letter cards. Own card artwork only.
+
+- Sorting game: sort things by colour, size, kind or number (drag into boxes), later by several rules.
+- Stacking and lining-up game: stack blocks into a tower, line things up in a row or in order (small to big, patterns).
+- Classic games, child-friendly remakes: for example Hexagon (the falling-and-fitting hexagon puzzle) and Kyodai-style Mahjong (match free tiles). Own implementations and own artwork only, no copied assets or names.
+
+- Sound game (melody maker): draw a melody on a grid or as a line, it plays back and loops; pick an instrument, change the speed. Synthesised in Web Audio, no clips needed.
+- Note reading game: the notes on the stave (treble clef first), name or find the note, then play a short tune by tapping the notes in order.
+
+- Months game (the 12 months of the year): learn the names and the order, e.g. put the months in order, find the month before/after, which month has my birthday, seasons as a bonus link to the seasons game.
+- Solar system game ("unser Sonnensystem"): the sun and the planets in order, name the planet, sort by size or distance, simple facts spoken per planet. Needs artwork beyond OpenMoji for the planets (OpenMoji has only the Earth globes, ringed planet and sun).
+
 - Sticker album and gallery of finished pictures.
 - On-screen keyboard layout as a parent setting, defaulting to the most common layout per language (data is already in `content/keyboard-layouts/`).
 - More languages (texts, words and clips per locale).

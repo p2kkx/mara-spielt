@@ -6,7 +6,8 @@
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
-  import { BOARD, LEVELS, PREVIEW, hintFor, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect } from './logic'
+  import { t } from '../../core/i18n/i18n'
+  import { BOARD, LEVELS, PREVIEW, hintFor, jigsawPath, tabMargin, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect } from './logic'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
@@ -14,6 +15,11 @@
   const spec = untrack(() => LEVELS[level - 1])
   const { w: pw, h: ph } = pieceSize(spec)
   const count = spec.cols * spec.rows
+  /** Room around a jigsaw piece for its tabs (0 for plain rectangles). */
+  const M = spec.jigsaw ? tabMargin(spec) : 0
+  const shapes = spec.jigsaw ? Array.from({ length: count }, (_, i) => `path('${jigsawPath(spec, i, untrack(() => level))}')`) : []
+  /** The reference picture stays hidden behind a "?" until the child taps it. */
+  let showPreview = $state(false)
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
   /** `slot` is the board slot the piece sits in (not always its own: identical pieces are interchangeable). */
@@ -102,8 +108,8 @@
   function move(e: PointerEvent, i: number) {
     if (dragging !== i) return
     const p = toStage(e)
-    pieces[i].x = Math.min(1600 - pw, Math.max(0, p.x - grab.dx))
-    pieces[i].y = Math.min(1000 - ph, Math.max(0, p.y - grab.dy))
+    pieces[i].x = Math.min(1600 - pw - M, Math.max(M, p.x - grab.dx))
+    pieces[i].y = Math.min(1000 - ph - M, Math.max(M, p.y - grab.dy))
   }
 
   function up(i: number) {
@@ -138,12 +144,13 @@
     picture = r.picture
     pieces = r.pieces
     order = Array.from({ length: count }, (_, i) => i)
+    showPreview = false
     api.speak(['puzzle.start'])
     void findIdenticalPieces().catch((e) => { console.warn('[puzzle] could not compare pieces', e); ready = true })
     armTip()
   }
 
-  const slice = (i: number) => `-${(i % spec.cols) * pw}px -${Math.floor(i / spec.cols) * ph}px`
+  const slice = (i: number) => `${M - (i % spec.cols) * pw}px ${M - Math.floor(i / spec.cols) * ph}px`
 </script>
 
 <main bind:this={root} data-testid="puzzle" data-level={level} data-ready={ready}>
@@ -152,7 +159,24 @@
       <img class="ghost" data-testid="ghost" src={img(picture.image)} alt="" />
     {/if}
   </div>
-  <img class="preview" data-testid="preview" src={img(picture.image)} alt="" style:left="{PREVIEW.x}px" style:top="{PREVIEW.y}px" style:width="{PREVIEW.w}px" style:height="{PREVIEW.h}px" />
+  <button
+    class="preview"
+    class:open={showPreview}
+    data-testid="preview-toggle"
+    aria-label={t('puzzle.preview')}
+    aria-pressed={showPreview}
+    style:left="{PREVIEW.x}px"
+    style:top="{PREVIEW.y}px"
+    style:width="{PREVIEW.w}px"
+    style:height="{PREVIEW.h}px"
+    onclick={() => (showPreview = !showPreview)}
+  >
+    {#if showPreview}
+      <img data-testid="preview" src={img(picture.image)} alt="" />
+    {:else}
+      <span>?</span>
+    {/if}
+  </button>
   {#each pieces as p (p.i)}
     {@const r = slotRect(spec, p.i)}
     <div class="slot" class:tip={tip?.slot === p.i} data-testid="slot-{p.i}" style:left="{r.x}px" style:top="{r.y}px" style:width="{r.w}px" style:height="{r.h}px"></div>
@@ -164,24 +188,30 @@
       class:placed={p.slot !== null}
       class:dragging={dragging === p.i}
       class:tip={tip?.piece === p.i}
+      class:jigsaw={spec.jigsaw}
       data-testid="piece-{p.i}"
       data-placed={p.slot !== null}
       data-slot={p.slot ?? ''}
       data-class={classes[p.i]}
-      role="presentation"
-      style:left="{p.x}px"
-      style:top="{p.y}px"
-      style:width="{pw}px"
-      style:height="{ph}px"
+      style:left="{p.x - M}px"
+      style:top="{p.y - M}px"
+      style:width="{pw + 2 * M}px"
+      style:height="{ph + 2 * M}px"
       style:z-index={p.slot !== null ? 1 : 2 + order.indexOf(p.i)}
-      style:background-image="url({img(picture.image)})"
-      style:background-size="{BOARD.w}px {BOARD.h}px"
-      style:background-position={slice(p.i)}
-      onpointerdown={(e) => down(e, p.i)}
-      onpointermove={(e) => move(e, p.i)}
-      onpointerup={() => up(p.i)}
-      onpointercancel={() => up(p.i)}
-    ></div>
+    >
+      <div
+        class="face"
+        role="presentation"
+        style:clip-path={spec.jigsaw ? shapes[p.i] : undefined}
+        style:background-image="url({img(picture.image)})"
+        style:background-size="{BOARD.w}px {BOARD.h}px"
+        style:background-position={slice(p.i)}
+        onpointerdown={(e) => down(e, p.i)}
+        onpointermove={(e) => move(e, p.i)}
+        onpointerup={() => up(p.i)}
+        onpointercancel={() => up(p.i)}
+      ></div>
+    </div>
   {/each}
 
   {#if celebrations > 0}
@@ -194,14 +224,22 @@
 
 <style>
   main { position: absolute; inset: 0; touch-action: none; }
-  .board { position: absolute; border-radius: 24px; background: #fff; box-shadow: 0 0 0 8px var(--brand), 0 12px 0 8px var(--brand-soft); }
-  .preview { position: absolute; background: #fff; border-radius: 20px; box-shadow: 0 0 0 6px var(--brand-soft); object-fit: contain; }
+  .board { position: absolute; background: #fff; box-shadow: 0 0 0 8px var(--brand), 0 12px 0 8px var(--brand-soft); }
+  .preview { position: absolute; box-sizing: border-box; padding: 8px; display: grid; place-items: center; background: #fff3c4; border: 8px solid #f5a000; border-radius: 36px; box-shadow: 0 8px 0 #c47f00; transform: rotate(3deg); }
+  .preview span { font-size: 110px; font-weight: 700; color: #c47f00; line-height: 1; }
+  .preview.open { background: #fff; }
+  .preview img { width: 100%; height: 100%; object-fit: contain; }
   .slot.tip { opacity: 1; border-color: #f5a000; animation: pulse 0.9s ease-in-out infinite; }
-  .piece.tip { box-shadow: 0 0 0 6px #f5a000, 0 6px 14px rgba(0, 0, 0, 0.25); animation: pulse 0.9s ease-in-out infinite; }
+  .piece.tip { filter: drop-shadow(0 0 8px #f5a000) drop-shadow(0 0 4px #f5a000); animation: pulse 0.9s ease-in-out infinite; }
   @keyframes pulse { 50% { transform: scale(1.06); } }
   .ghost { width: 100%; height: 100%; opacity: 0.2; }
   .slot { position: absolute; box-sizing: border-box; border: 3px dashed var(--brand); opacity: 0.5; }
-  .piece { position: absolute; background-repeat: no-repeat; background-color: #fff; border-radius: 6px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25); cursor: grab; touch-action: none; }
-  .piece.dragging { cursor: grabbing; box-shadow: 0 14px 24px rgba(0, 0, 0, 0.3); }
-  .piece.placed { box-shadow: none; border-radius: 0; cursor: default; pointer-events: none; }
+  .piece { position: absolute; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3)); }
+  .piece.dragging { filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.35)); }
+  .piece.jigsaw { filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.7)) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.25)); }
+  .piece.placed { filter: none; }
+  .face { position: absolute; inset: 0; pointer-events: auto; background-repeat: no-repeat; background-color: #fff; border-radius: 6px; cursor: grab; touch-action: none; }
+  .piece.jigsaw .face { border-radius: 0; }
+  .piece.dragging .face { cursor: grabbing; }
+  .piece.placed .face { border-radius: 0; cursor: default; pointer-events: none; }
 </style>

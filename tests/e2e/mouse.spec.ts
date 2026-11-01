@@ -41,7 +41,7 @@ test('level 4: the wheel moves the ball to the star', async ({ page }) => {
   await open(page, 4)
   const main = page.getByTestId('mouse')
   await page.mouse.move(400, 500)
-  for (let i = 0; i < 12 && (await main.getAttribute('data-ball')) !== (await main.getAttribute('data-goal')); i++) {
+  for (let i = 0; i < 45 && (await main.getAttribute('data-ball')) !== (await main.getAttribute('data-goal')); i++) {
     const dir = Number(await main.getAttribute('data-goal')) > Number(await main.getAttribute('data-ball')) ? 100 : -100
     await page.mouse.wheel(0, dir)
     await page.waitForTimeout(80)

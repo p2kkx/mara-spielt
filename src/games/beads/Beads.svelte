@@ -20,6 +20,8 @@
   let board = $state<Board>(emptyBoard(size))
   let color = $state('P')
   let ironed = $state(false)
+  /** The peg under the mouse, shown in the preview too. */
+  let hover = $state<{ x: number; y: number } | null>(null)
   let celebrations = $state(0)
   let offer = $state(false)
   let busy = false
@@ -63,7 +65,7 @@
     ironed = true
     celebrations++
     const { offerNextLevel } = api.success()
-    api.speak(winSpeech(api.rng))
+    api.speak(winSpeech(api.rng, template?.name))
     await sleep(3200)
     if (!alive) return
     ironed = false
@@ -104,8 +106,13 @@
           data-want={spec.hint === 'marks' ? (want ?? '') : ''}
           aria-label="Steckplatz {x + 1},{y + 1}"
           onclick={() => putBead(x, y)}
+          onpointerenter={() => (hover = { x, y })}
+          onpointerleave={() => (hover = null)}
+          onfocus={() => (hover = { x, y })}
+          onblur={() => (hover = null)}
         >
-          {#if spec.hint === 'marks' && want && !bead}<span class="mark" style:border-color={COLORS[want]}></span>{/if}
+          {#if spec.tint && want && !bead}<span class="tint" class:white={want === 'W'} data-testid="tint-{x}-{y}" style:background={COLORS[want]}></span>{/if}
+          {#if spec.hint === 'marks' && want && !bead}<span class="mark" style:border-color={want === 'W' ? '#bbb' : COLORS[want]}></span>{/if}
           {#if bead}<span class="bead" style:background={COLORS[bead]}></span>{/if}
         </button>
       {/each}
@@ -120,8 +127,8 @@
 
   {#if spec.hint === 'preview' && template}
     <div class="preview" data-testid="preview" style:grid-template-columns="repeat({size}, {Math.floor(240 / size)}px)">
-      {#each template.rows as row}
-        {#each [...row] as c}<span style:width="{Math.floor(240 / size)}px" style:height="{Math.floor(240 / size)}px" style:background={c === '.' ? 'transparent' : COLORS[c]}></span>{/each}
+      {#each template.rows as row, y}
+        {#each [...row] as c, x}<span class:here={hover?.x === x && hover?.y === y} data-testid={hover?.x === x && hover?.y === y ? 'preview-here' : undefined} style:width="{Math.floor(240 / size)}px" style:height="{Math.floor(240 / size)}px" style:background={c === '.' ? 'transparent' : COLORS[c]}></span>{/each}
       {/each}
     </div>
   {/if}
@@ -148,14 +155,20 @@
   .peg::before { content: ''; position: absolute; width: 22%; height: 22%; border-radius: 50%; background: var(--brand-soft); }
   .bead { position: relative; width: 84%; height: 84%; border-radius: 50%; border: 3px solid rgba(0, 0, 0, 0.15); box-sizing: border-box; box-shadow: inset 0 0 0 20px rgba(255, 255, 255, 0.0), 0 3px 0 rgba(0, 0, 0, 0.12); transition: border-radius 0.8s, width 0.8s, height 0.8s; }
   .bead::after { content: ''; position: absolute; inset: 38%; border-radius: 50%; background: rgba(255, 255, 255, 0.85); transition: opacity 0.8s; }
+  .tint { position: absolute; width: 84%; height: 84%; border-radius: 50%; opacity: 0.4; }
+  .tint.white { opacity: 1; background: #f1f1f1 !important; border: 3px dashed #bbb; box-sizing: border-box; }
   .mark { position: absolute; width: 56%; height: 56%; border-radius: 50%; border: 6px dotted; box-sizing: border-box; opacity: 0.75; }
-  .ironed .bead { width: 100%; height: 100%; border-radius: 0; border-color: transparent; box-shadow: none; }
-  .ironed .bead::after { opacity: 0; }
+  /* Ironed: the beads grow until they touch, but stay round with their little hole, like the preview. */
+  .ironed .bead { width: 100%; height: 100%; border-radius: 50%; border-color: rgba(0, 0, 0, 0.2); box-shadow: none; }
   .palette { position: absolute; left: 1060px; top: 180px; display: grid; grid-template-columns: repeat(2, 96px); gap: 14px; }
   .swatch { width: 96px; height: 96px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15); }
   .swatch.selected { box-shadow: 0 0 0 7px var(--ink); }
   .preview { position: absolute; left: 1320px; top: 180px; display: grid; gap: 0; background: #fff; border-radius: 12px; padding: 8px; box-shadow: 0 6px 0 var(--brand-soft); }
-  .preview span { width: 20px; height: 20px; display: block; }
+  /* Round beads that touch each other, like a real bead picture after ironing. */
+  .preview span { position: relative; width: 20px; height: 20px; display: block; border-radius: 50%; box-sizing: border-box; }
+  .preview span:not([style*='transparent'])::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2); }
+  .preview span:not([style*='transparent'])::after { content: ''; position: absolute; inset: 36%; border-radius: 50%; background: rgba(255, 255, 255, 0.8); }
+  .preview span.here { z-index: 1; transform: scale(1.8); outline: 3px solid var(--ink); box-shadow: 0 0 0 5px #fff; }
   .controls { position: absolute; left: 1320px; top: 180px; display: flex; flex-direction: column; gap: 24px; }
   .ctl { width: 130px; height: 130px; border-radius: 50%; background: var(--brand-soft); display: grid; place-items: center; }
   .ctl img { width: 80px; height: 80px; }

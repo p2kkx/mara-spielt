@@ -1,3 +1,4 @@
+import { PRAISE_COUNT } from '../shared/praise'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { loadLocale } from '../../core/i18n/i18n'
 import { LETTERS, getLetter } from '../../content/letters'
@@ -58,7 +59,7 @@ describe('speech is always one whole-sentence clip', () => {
   it('success is a separate praise clip followed by one "M wie Maus" sentence clip', () => {
     const ex = first()
     expect(successSpeech(ex, () => 0)).toEqual(['praise.1', `intro.${ex.word}`])
-    expect(successSpeech(ex, () => 0.999)).toEqual(['praise.6', `intro.${ex.word}`])
+    expect(successSpeech(ex, () => 0.999)).toEqual([`praise.${PRAISE_COUNT}`, `intro.${ex.word}`])
   })
 
   it('discover is a single clip per example word', () => {

@@ -1,11 +1,38 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
-import { BOARD, LEVELS, SNAP, TRAY, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect, snapsTo } from './logic'
+import { BOARD, LEVELS, jigsawPath, tabMargin, SNAP, TRAY, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect, snapsTo } from './logic'
 
 describe('geometry', () => {
-  it('has levels with 4, 6, 9 and 12 pieces and a ghost image only on level 1', () => {
-    expect(LEVELS.map((l) => l.cols * l.rows)).toEqual([4, 6, 9, 12])
-    expect(LEVELS.map((l) => l.ghost)).toEqual([true, false, false, false])
+  it('has levels with 4, 6, 9, 12, 24, 48 and 96 pieces and a ghost image only on level 1', () => {
+    expect(LEVELS.map((l) => l.cols * l.rows)).toEqual([4, 6, 9, 12, 24, 48, 96])
+    expect(LEVELS.map((l) => l.ghost)).toEqual([true, false, false, false, false, false, false])
+  })
+
+  it('only the levels from 24 pieces on have puzzle-piece shapes', () => {
+    expect(LEVELS.map((l) => Boolean(l.jigsaw))).toEqual([false, false, false, false, true, true, true])
+  })
+
+  it('jigsaw pieces stay inside their box and have flat outer edges', () => {
+    const spec = LEVELS[4]
+    const m = tabMargin(spec)
+    const { w, h } = pieceSize(spec)
+    const path = jigsawPath(spec, 0, 5)
+    const nums = path.replace(/[A-Z]/g, ' ').trim().split(/\s+/).map(Number)
+    for (let i = 0; i < nums.length; i += 2) {
+      expect(nums[i]).toBeGreaterThanOrEqual(-0.01)
+      expect(nums[i]).toBeLessThanOrEqual(w + 2 * m + 0.01)
+      expect(nums[i + 1]).toBeLessThanOrEqual(h + 2 * m + 0.01)
+      // the top-left piece has no tab upwards or to the left: nothing lies before the margin
+      expect(nums[i]).toBeGreaterThanOrEqual(m - 0.01)
+      expect(nums[i + 1]).toBeGreaterThanOrEqual(m - 0.01)
+    }
+  })
+
+  it('jigsaw shapes are stable per level and not all alike', () => {
+    const spec = LEVELS[5]
+    const paths = Array.from({ length: spec.cols * spec.rows }, (_, i) => jigsawPath(spec, i, 6))
+    expect(paths).toEqual(Array.from({ length: spec.cols * spec.rows }, (_, i) => jigsawPath(spec, i, 6)))
+    expect(new Set(paths).size).toBeGreaterThan(8)
   })
 
   it('slots tile the board exactly, row by row', () => {

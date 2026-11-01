@@ -117,10 +117,7 @@
       <Balloon letter={target} ms={balloonMs} ongone={balloonGone} />
     {/key}
   {:else if shown}
-    <div class="letter" data-testid="big-letter">{level === 5 && !example ? shown.toLowerCase() : shown}</div>
-    {#if level === 5 && showCapital && !example}
-      <div class="capital" data-testid="capital-hint">{shown} {shown.toLowerCase()}</div>
-    {/if}
+    <div class="letter" data-testid="big-letter">{level === 5 && !example ? shown.toLowerCase() : shown}{#if level === 5 && showCapital && !example}<span class="cap" data-testid="capital-hint">{shown}</span>{/if}</div>
   {:else}
     <img class="idle" src={img('2328')} alt="" />
   {/if}
@@ -145,8 +142,8 @@
 
 <style>
   main { position: absolute; inset: 0; }
-  .letter { position: absolute; left: 330px; top: 120px; width: 500px; text-align: center; font-size: 400px; line-height: 1.05; font-weight: 600; color: var(--brand); }
-  .capital { position: absolute; left: 330px; top: 600px; width: 500px; text-align: center; font-size: 110px; font-weight: 600; color: var(--brand); opacity: 0.85; }
+  .letter { position: absolute; left: 230px; top: 120px; width: 700px; text-align: center; font-size: 400px; line-height: 1.05; font-weight: 600; color: var(--brand); }
+  .cap { font-size: 0.6em; margin-left: 24px; opacity: 0.85; color: #e0457b; }
   .idle { position: absolute; left: 600px; top: 170px; width: 400px; height: 400px; opacity: 0.8; }
   .example { position: absolute; left: 880px; top: 150px; width: 420px; display: flex; flex-direction: column; align-items: center; font-size: 64px; }
   .example img { width: 340px; height: 340px; }

@@ -103,11 +103,39 @@ test('identical pieces fit everywhere an identical piece belongs', async ({ page
   await expect(page.getByTestId(`piece-${b}`)).toHaveAttribute('data-slot', String(a))
 })
 
-test('the whole picture is always visible as a reference, and a tip appears when nothing happens', async ({ page }) => {
+test('the reference picture hides behind a ? and can be shown and hidden again', async ({ page }) => {
+  await openPuzzle(page, 2)
+  await expect(page.getByTestId('preview')).toHaveCount(0)
+  await page.getByTestId('preview-toggle').click()
+  await expect(page.getByTestId('preview')).toBeVisible()
+  await page.getByTestId('preview-toggle').click()
+  await expect(page.getByTestId('preview')).toHaveCount(0)
+})
+
+test('levels 5 to 7 have 24, 48 and 96 pieces with puzzle shapes; level 4 and below are rectangles', async ({ page }) => {
+  await createProfile(page, 'Mia')
+  for (const [level, n] of [[5, 24], [6, 48], [7, 96]]) {
+    await page.goto(`?seed=1#/game/puzzle/${level}`)
+    await expect(page.getByTestId('piece-0')).toBeVisible()
+    await expect(page.locator('[data-testid^="piece-"]')).toHaveCount(n)
+    await expect(page.locator('.piece .face').first()).toHaveCSS('clip-path', /path/)
+  }
+  await page.goto('?seed=1#/game/puzzle/4')
+  await expect(page.getByTestId('piece-0')).toBeVisible()
+  await expect(page.locator('.piece .face').first()).toHaveCSS('clip-path', 'none')
+})
+
+test('a jigsaw piece snaps in too, and its transparent corner does not grab clicks', async ({ page }) => {
+  await openPuzzle(page, 5)
+  await drag(page, 0, 0)
+  await expect(page.getByTestId('piece-0')).toHaveAttribute('data-placed', 'true')
+})
+
+test('the whole picture is available as a reference, and a tip appears when nothing happens', async ({ page }) => {
   await createProfile(page, 'Mia')
   await page.goto('?seed=1&hintMs=1500#/game/puzzle/2')
   await expect(page.getByTestId('puzzle')).toBeVisible()
-  await expect(page.getByTestId('preview')).toBeVisible()
+  await expect(page.getByTestId('preview-toggle')).toBeVisible()
   await expect(page.locator('.piece.tip')).toHaveCount(0)
   await expect(page.locator('.piece.tip')).toHaveCount(1, { timeout: 5000 })
   await expect(page.locator('.slot.tip')).toHaveCount(1)

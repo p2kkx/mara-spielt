@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
-import { LEVELS, dirFromKey, hintSpeech, newState, parseMaze, pickMaze, solve, startSpeech, stepFor, winSpeech, type Dir } from './logic'
+import { LEVELS, LEVEL_KINDS, dirFromKey, hintSpeech, newState, parseMaze, pickMaze, solve, startSpeech, stepFor, winSpeech, type Dir } from './logic'
 
 describe('levels', () => {
-  it('allow one direction, then two, then all four arrows', () => {
-    expect(LEVELS.map((l) => l.allowed.length)).toEqual([1, 2, 4])
-    expect(LEVELS[0].allowed).toEqual(['right'])
+  it('the maze levels use all four arrows and the game ends with two snake levels', () => {
+    expect(LEVELS.map((l) => l.allowed.length)).toEqual([4, 4])
+    expect(LEVEL_KINDS).toEqual(['maze', 'maze', 'snake-manual', 'snake-auto'])
   })
 
   it('every maze has a start, a goal and can be solved with the allowed arrows', () => {
@@ -20,9 +20,9 @@ describe('levels', () => {
     }
   })
 
-  it('level 3 needs the up and the left arrow somewhere', () => {
+  it('level 1 needs the up and the left arrow somewhere', () => {
     const used = new Set<Dir>()
-    for (const rows of LEVELS[2].mazes) for (const d of solve(parseMaze(rows), LEVELS[2].allowed)!) used.add(d)
+    for (const rows of LEVELS[0].mazes) for (const d of solve(parseMaze(rows), LEVELS[0].allowed)!) used.add(d)
     expect(used.has('up')).toBe(true)
     expect(used.has('left')).toBe(true)
   })
@@ -69,7 +69,7 @@ describe('stepFor', () => {
 
 describe('pickMaze', () => {
   it('never repeats the previous maze when there is a choice', () => {
-    for (let level = 1; level <= 3; level++)
+    for (let level = 1; level <= LEVELS.length; level++)
       for (let seed = 1; seed <= 40; seed++) {
         const first = pickMaze(level, createRng(seed))
         expect(pickMaze(level, createRng(seed + 99), first)).not.toBe(first)

@@ -1,10 +1,12 @@
+import { thingKey } from '../shared/thingSpeech'
+import { praiseKey } from '../shared/praise'
 import bigTemplates from './templates.generated.json'
 import { DIGITAL_TIMES, clockTemplates, digitalTemplate, glyphTemplates } from './glyphs'
 export type Cell = string | null
 export type Board = Cell[][]
 /** `kind`: 'picture' (default), 'glyph' (letters and digits) or 'time' (clocks); the game picks the kind first, so pictures are not drowned by 36 glyphs. */
 export interface Template { name: string; rows: string[]; kind?: 'picture' | 'glyph' | 'time' }
-export interface LevelSpec { size: number; template: boolean; hint: 'marks' | 'preview' | 'none' }
+export interface LevelSpec { size: number; template: boolean; hint: 'marks' | 'preview' | 'none'; tint?: boolean }
 
 /** Bead colour codes (used in the template drawings) and their colours. */
 export const COLORS: Record<string, string> = {
@@ -14,8 +16,8 @@ export const COLORS: Record<string, string> = {
 
 /** 1: copy a small template (the pegs are marked). 2: copy a bigger one from a preview. 3: free design. */
 export const LEVELS: LevelSpec[] = [
-  { size: 8, template: true, hint: 'marks' },
-  { size: 12, template: true, hint: 'preview' },
+  { size: 8, template: true, hint: 'marks', tint: true },
+  { size: 12, template: true, hint: 'preview', tint: true },
   { size: 12, template: false, hint: 'none' },
   { size: 16, template: true, hint: 'preview' },
   { size: 20, template: true, hint: 'preview' },
@@ -88,4 +90,5 @@ export function nextTemplate(level: number, rng: () => number, previous?: number
 
 /* Texts only until the audio is approved. */
 export const startSpeech = (level: number): string[] => [LEVELS[level - 1].template ? 'beads.start' : 'beads.free']
-export const winSpeech = (rng: () => number): string[] => [`praise.${Math.floor(rng() * 6) + 1}`]
+/** A praise clip, then (for a template) the name of the finished picture. */
+export const winSpeech = (rng: () => number, name?: string): string[] => [praiseKey(rng), ...(name ? [thingKey(name)!] : [])]

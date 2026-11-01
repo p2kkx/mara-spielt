@@ -40,8 +40,10 @@ def collect_phrases(speech: dict, words: dict, sentences: dict, display: bool = 
         out[f"praise.{i}"] = line
     for letter, entry in words.items():
         name = letter if display else entry["name"]
-        for family in [f for f in ("ask", "ask_small", "seek", "anlaut") if f in t]:
+        for family in [f for f in ("ask", "ask_small", "seek", "anlaut", "thingletter") if f in t]:
             out[f"{family}.{letter}"] = t[family].format(name=name)
+            if family == "thingletter":  # "A!" after finishing a letter picture
+                out[f"thing.letter.{letter}"] = out.pop(f"thingletter.{letter}")
         for ex in entry["examples"]:
             out[f"intro.{ex['word']}"] = t["intro"].format(name=name, word=ex["word"])
             for family in [f for f in ("pair", "say") if f in t]:  # memory "Maus! Das passt!", hover "Maus."
@@ -54,9 +56,24 @@ def collect_phrases(speech: dict, words: dict, sentences: dict, display: bool = 
         for family in ("numask", "numintro", "numseek", "numwin"):
             if family in t:
                 out[f"{family}.{digit}"] = t[family].format(name=name)
-    for day, spoken in sentences.get("calnumbers", {}).items():  # calendar: "Tippe auf die 7." shows the digits
-        if "calask" in t:
-            out[f"calask.{day}"] = t["calask"].format(name=day if display else spoken)
+    # named results of pricking and beads: "3 Uhr 30!" on screen, "Drei Uhr dreißig!" for the voice
+    for key, (shown, spoken) in sentences.get("times", {}).items():
+        out[f"thing.time.{key}"] = shown if display else spoken
+    # calendar: the caption shows "10.", the voice says the ordinal ("zehnten")
+    for day, spoken in sentences.get("calnumbers", {}).items():
+        for family in ("calask", "calafter", "calbefore", "calwd", "calweek", "calweekbefore"):
+            if family in t:
+                out[f"{family}.{day}"] = t[family].format(name=f"{day}." if display else spoken)
+    # two days in one sentence: "zwischen dem 9. und dem 11.", "vom 5. bis zum 7."
+    cal = sentences.get("calnumbers", {})
+    for day in cal:
+        other = str(int(day) + 2)
+        if other not in cal:
+            continue
+        for family in ("calbetween", "calrange"):
+            if family in t:
+                out[f"{family}.{day}"] = t[family].format(
+                    name=f"{day}." if display else cal[day], name2=f"{other}." if display else cal[other])
     return out
 
 

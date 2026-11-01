@@ -13,15 +13,17 @@ Simple games and learning activities for children around 4 years old. German UI 
 | Ballons (3 levels) | mouse, letters and digits |
 | Ausmalen (2 levels) | mouse; fill and brush, 8 categories |
 | Memory (5 levels) | memory, letters |
-| Puzzle (4 levels) | dragging; identical pieces are interchangeable |
+| Puzzle (7 levels: 4 to 12 rectangular pieces, 24/48/96 with puzzle shapes; the picture hides behind a ?) | dragging; identical pieces are interchangeable |
 | Schatten (3 levels) | shapes, dragging |
-| Traktor-Weg (3 levels) | arrow keys |
+| Traktor-Weg (4 levels: two maze levels, then a snake that moves one step per key press, and a very slowly creeping snake) | arrow keys |
 | Prickeln (4 levels; shapes, letters, digits and clock times) | precise clicking |
 | Bügelperlen (6 levels, boards 8x8 to 20x20; pictures, letters, digits, clocks) | precise clicking, copying a pattern |
 | Links und Rechts (3 levels) | left and right, arrow keys |
-| Maus-Spiel (4 levels) | left and right mouse button, mouse wheel |
-| Uhr (3 levels) | reading the clock; drag the hands or turn them with the arrow keys |
-| Kalender (3 levels) | numbers, today, weekdays |
+| Maus-Spiel (4 levels) | left and right mouse button, mouse wheel (long track, two notches per step) |
+| Uhr (4 levels, last one 1..24 h with a "Das ist 7 Uhr abends" tip; dial shows 13..24 inside) | reading the clock; drag the hands or turn them with the arrow keys |
+| Kalender (3 levels, one merged game: day numbers, today/yesterday/tomorrow, "2. Dienstag im Monat", before/after, weekday of a date; hover reads the weekday) | numbers, today, weekdays |
+
+Home screen: at most 5×3 game tiles per page, arrows turn the page. Win screens use six different animations and 18 praise lines.
 
 ## Requirements
 
