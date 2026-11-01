@@ -95,6 +95,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F47D.svg` – colouring picture
 - `1F4A1.svg` – light bulb
 - `1F4A7.svg` – droplet
+- `1F4CC.svg` – pushpin
 - `1F4D6.svg` – Buch
 - `1F4F1.svg` – Telefon
 - `1F501.svg` – repeat button
@@ -106,6 +107,8 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F522.svg` – input numbers
 - `1F524.svg` – input latin letters
 - `1F525.svg` – fire
+- `1F534.svg` – red circle
+- `1F535.svg` – blue circle
 - `1F56F.svg` – Kerze
 - `1F58C.svg` – paintbrush
 - `1F680.svg` – rocket
@@ -165,6 +168,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `2705.svg` – check mark
 - `2708.svg` – Flugzeug
 - `2753.svg` – red question mark
+- `2764.svg` – red heart
 - `27A1.svg` – right arrow
 - `2B05.svg` – left arrow
 - `2B06.svg` – up arrow

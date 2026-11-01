@@ -74,5 +74,9 @@
   "dig.hint": "Drück die leuchtende Pfeiltaste.",
   "level.dig.1": "Nur nach rechts",
   "level.dig.2": "Rechts und runter",
-  "level.dig.3": "Alle Pfeile"
+  "level.dig.3": "Alle Pfeile",
+  "game.pricking.title": "Prickeln",
+  "pricking.start": "Piekse alle Punkte an!",
+  "level.pricking.1": "Große Punkte",
+  "level.pricking.2": "Kleine Punkte"
 }
