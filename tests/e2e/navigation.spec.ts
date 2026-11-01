@@ -44,3 +44,20 @@ for (const [w, h] of [[1280, 720], [1920, 1080]]) {
     expect(overflow.doc).toBe(true)
   })
 }
+
+for (const [w, h] of [[1280, 720], [1920, 1080]]) {
+  test(`all game tiles on the home screen lie inside the stage at ${w}x${h}`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await createProfile(page, 'Mia')
+    const stage = (await page.locator('.stage').boundingBox())!
+    const tiles = page.locator('[data-testid^="game-"]')
+    expect(await tiles.count()).toBeGreaterThanOrEqual(11)
+    for (const t of await tiles.all()) {
+      const b = (await t.boundingBox())!
+      expect(b.x).toBeGreaterThanOrEqual(stage.x - 1)
+      expect(b.y).toBeGreaterThanOrEqual(stage.y - 1)
+      expect(b.x + b.width).toBeLessThanOrEqual(stage.x + stage.width + 1)
+      expect(b.y + b.height).toBeLessThanOrEqual(stage.y + stage.height + 1)
+    }
+  })
+}
