@@ -116,3 +116,37 @@ describe('gap-closing fill', () => {
     expect(count(dilate(m, 11, 11, 2))).toBe(25)
   })
 })
+
+describe('fillRegion (buffer-reusing fill)', () => {
+  it('gives the same pixels as regionWithGapClosing, all inside its box, for random pictures', async () => {
+    const { fillRegion } = await import('./fill')
+    const { createRng } = await import('../../core/random')
+    const rng = createRng(3)
+    const w = 60, h = 45, r = 2
+    for (let t = 0; t < 40; t++) {
+      const barrier = new Uint8Array(w * h)
+      for (let k = 0; k < 6; k++) {
+        // random lines with small gaps
+        const vertical = rng() < 0.5
+        const at = Math.floor(rng() * (vertical ? w : h))
+        for (let s = 0; s < (vertical ? h : w); s++) if (rng() > 0.05) barrier[vertical ? s * w + at : at * w + s] = 1
+      }
+      const closed = dilate(barrier, w, h, r)
+      for (let q = 0; q < 5; q++) {
+        const x = Math.floor(rng() * w), y = Math.floor(rng() * h)
+        const want = regionWithGapClosing(barrier, closed, w, h, x, y, r)
+        const got = fillRegion(barrier, closed, w, h, x, y, r)
+        if (!want) { expect(got).toBeNull(); continue }
+        expect(got).not.toBeNull()
+        const { mask, box } = got!
+        for (let i = 0; i < w * h; i++) {
+          expect(mask[i], `pixel ${i}`).toBe(want[i])
+          if (mask[i]) {
+            const px = i % w, py = Math.floor(i / w)
+            expect(px >= box.x0 && px <= box.x1 && py >= box.y0 && py <= box.y1).toBe(true)
+          }
+        }
+      }
+    }
+  })
+})
