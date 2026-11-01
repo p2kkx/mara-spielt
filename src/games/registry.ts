@@ -1,4 +1,5 @@
 import type { GameModule } from './types'
+import { anlaut } from './anlaut'
 import { balloons } from './balloons'
 import { coloring } from './coloring'
 import { letterHunt } from './letter-hunt'
@@ -7,6 +8,6 @@ import { numbers } from './numbers'
 import { puzzle } from './puzzle'
 
 /** Adding a game = one import plus one entry here. */
-export const games: GameModule[] = [letterHunt, numbers, balloons, coloring, memory, puzzle]
+export const games: GameModule[] = [letterHunt, numbers, anlaut, balloons, coloring, memory, puzzle]
 
 export const gameById = (id: string): GameModule | undefined => games.find((g) => g.id === id)

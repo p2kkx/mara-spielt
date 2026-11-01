@@ -14,7 +14,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 ## Planned games (see the design spec, section 6)
 
 - Ausmalen: done (fill with gap closing, brush level, 8 categories). Missing: a Bagger picture (OpenMoji has none), a gallery of finished pictures.
-- Zahlen-Jagd and Ballon-Platzen: done (texts only). Anlaut-Spiel: open
+- Zahlen-Jagd, Ballon-Platzen and Anlaut-Spiel: done (texts only)
 - Bügelperlen, Prickeln, Bagger-Weg, Schatten-Spiel
 - **Dinge raten.** A picture is shown, e.g. a proboscis monkey (Nasenaffe). Below it are three fields. Hovering over a field reads its word aloud ("Auto", "Nasenaffe", "Gorilla"); the child clicks the field they think is right. Needs many pictures with names, including rarer animals and objects, and distractors of similar and different kinds across the difficulty levels.
 
