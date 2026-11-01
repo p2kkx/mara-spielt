@@ -2,6 +2,8 @@
   import { t } from '../core/i18n/i18n'
   import { removeProfile } from '../core/storage/storage'
   import type { DarkMode } from '../core/storage/schema'
+  import { MAX_FEEDBACK, feedbackWay, mailtoLink, postFeedback } from '../core/feedback'
+  import { statsAvailable } from '../core/stats'
   import BackButton from './BackButton.svelte'
   import { MINUTE_CHOICES } from './playTimer'
   import { setPlayMinutes } from './playTimer.svelte'
@@ -43,6 +45,23 @@
   const setTheme = (theme: 'pink' | 'blue') => store.update((s) => { s.settings.theme = theme })
   const setDark = (dark: DarkMode) => store.update((s) => { s.settings.dark = dark })
   const dark = $derived(app.save.settings.dark ?? 'off')
+
+  // Usage numbers and feedback exist only when the site was built with an address for them.
+  const statsOn = statsAvailable(import.meta.env.VITE_STATS_URL)
+  const fbWay = feedbackWay({ url: import.meta.env.VITE_FEEDBACK_URL, email: import.meta.env.VITE_FEEDBACK_EMAIL })
+  let fbText = $state('')
+  let fbState = $state<'idle' | 'sending' | 'sent' | 'failed'>('idle')
+  async function sendFeedback() {
+    if (!fbText.trim() || fbState === 'sending') return
+    if (fbWay === 'mail') {
+      location.href = mailtoLink(import.meta.env.VITE_FEEDBACK_EMAIL!, fbText, __APP_VERSION__)
+      return
+    }
+    fbState = 'sending'
+    const ok = await postFeedback(import.meta.env.VITE_FEEDBACK_URL!, fbText, { locale: app.save.settings.locale, version: __APP_VERSION__ })
+    fbState = ok ? 'sent' : 'failed'
+    if (ok) fbText = ''
+  }
 </script>
 
 <BackButton to={{ name: 'home' }} />
@@ -107,6 +126,29 @@
     {#if message}<p role="status" data-testid="import-message">{message}</p>{/if}
   </section>
 
+  {#if statsOn}
+    <section data-testid="stats-section">
+      <h2>{t('parent.stats')}</h2>
+      <button data-testid="stats-toggle" class:active={app.save.settings.stats !== false} onclick={() => store.update((s) => { s.settings.stats = s.settings.stats === false })}>
+        {app.save.settings.stats === false ? t('parent.stats.off') : t('parent.stats.on')}
+      </button>
+      <p class="note">{t('parent.stats.note')}</p>
+    </section>
+  {/if}
+
+  {#if fbWay !== 'none'}
+    <section data-testid="feedback-section">
+      <h2>{t('parent.feedback')}</h2>
+      <p class="note">{t('parent.feedback.note')}</p>
+      <textarea data-testid="feedback-text" maxlength={MAX_FEEDBACK} rows="4" bind:value={fbText} oninput={() => { if (fbState !== 'sending') fbState = 'idle' }}></textarea>
+      <div>
+        <button data-testid="feedback-send" disabled={!fbText.trim() || fbState === 'sending'} onclick={sendFeedback}>{t(fbWay === 'mail' ? 'parent.feedback.mail' : 'parent.feedback.send')}</button>
+        {#if fbState === 'sent'}<span role="status">{t('parent.feedback.sent')}</span>{/if}
+        {#if fbState === 'failed'}<span role="status">{t('parent.feedback.failed')}</span>{/if}
+      </div>
+    </section>
+  {/if}
+
   <section>
     <button onclick={() => go({ name: 'credits' })}>{t('parent.credits')}</button>
     <button onclick={() => go({ name: 'check-sounds' })}>{t('parent.developer')}</button>
@@ -126,4 +168,6 @@
   .file input { display: none; }
   p { margin: 4px 0; }
   .note { font-size: 24px; opacity: 0.75; }
+  textarea { font: inherit; font-size: 26px; width: 100%; max-width: 1100px; box-sizing: border-box; padding: 12px 16px; border-radius: 16px; border: 3px solid var(--brand-soft); background: var(--card); color: var(--ink); }
+  button:disabled { opacity: 0.5; cursor: default; }
 </style>

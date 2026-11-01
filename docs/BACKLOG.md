@@ -10,8 +10,8 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 - **Compass directions game** (Himmelsrichtungen): north, east, south, west.
 - **Score scale and badges.** Visualise the star count as a scale and award badges for milestones.
 - **Mobile friendly.** Touch-first layout, small screens, no keyboard (letter hunt needs the on-screen keyboard to be the main input).
-- **Anonymous usage tracking.** Count how often each game (and level) is played and by how many distinct users, without personal data. The site has no backend, so it needs a cookieless, privacy-friendly counter (e.g. GoatCounter or self-hosted Plausible/Umami) sending only events like `game.start`/`game.done` with game id and level. No profile names, no cross-site IDs; mention it in the Datenschutzerklärung, maybe a parent switch to turn it off.
-- **Feedback form** for parents (needs a place to send it to; the site has no backend).
+- **Anonymous usage tracking:** built, off until the site is built with `VITE_STATS_URL` (see README). Open: create the counter account (e.g. GoatCounter), set the address in the Pages build, and mention it in the Datenschutzerklärung.
+- **Feedback form:** built (parent area), off until the site is built with `VITE_FEEDBACK_URL` (form service) or `VITE_FEEDBACK_EMAIL`. Open: pick the service or address and mention it in the Datenschutzerklärung.
 
 - **Dark mode:** done. Parent setting Hell / Dunkel / Wie das Gerät (default Hell): the stage and frame go dark, cards, tiles and captions stay light (`--card`), so pictures and letters keep their contrast.
 
