@@ -498,5 +498,16 @@
   "cards.pechvogel.child": "Hihi, du hast den Pechvogel behalten!",
   "cards.pechvogel.fox": "Hihi, der Fuchs hat den Pechvogel behalten!",
   "cards.bell": "Klingel",
-  "cards.end.snap": "Alle Karten sind umgedreht."
+  "cards.end.snap": "Alle Karten sind umgedreht.",
+  "game.tiles.title": "Steine-Paare",
+  "level.tiles.1": "Kleine Mauer",
+  "level.tiles.2": "Zwei Lagen",
+  "level.tiles.3": "Pyramide",
+  "tiles.ask": "Tippe auf zwei gleiche Steine, die frei liegen!",
+  "tiles.hint.blocked": "Dieser Stein liegt noch unter oder zwischen anderen Steinen.",
+  "tiles.hint.different": "Die beiden Steine sehen nicht gleich aus.",
+  "tiles.hint.show": "Schau, diese beiden Steine passen zusammen.",
+  "tiles.shuffle": "Hoppla, die Steine mischen sich neu!",
+  "tiles.pair": "Ein Paar!",
+  "tiles.hint": "Tipp"
 }
