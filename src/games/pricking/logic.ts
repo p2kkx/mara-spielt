@@ -6,10 +6,10 @@ export interface LevelSpec { dots: number; radius: number }
 export const AREA = { x: 450, y: 200, w: 700, h: 700 }
 export const SCALE = 7
 
-/** Level 1: ten large dots. Level 2: sixteen smaller ones (more precise mouse work). */
+/** Level 1: ten large dots. Level 2: twelve smaller ones, still 64 px wide (more precise mouse work). */
 export const LEVELS: LevelSpec[] = [
   { dots: 10, radius: 44 },
-  { dots: 16, radius: 24 },
+  { dots: 12, radius: 32 },
 ]
 
 const subdivide = (pts: Point[]): Point[] =>

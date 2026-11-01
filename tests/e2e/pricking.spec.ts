@@ -40,9 +40,9 @@ test('pricking all dots brings the picture to life: a star and a new motif', asy
   expect(await stars(page)).toBe(1)
 })
 
-test('level 2 has sixteen smaller dots', async ({ page }) => {
+test('level 2 has twelve smaller dots', async ({ page }) => {
   await openPricking(page, 2)
-  await expect(dots(page)).toHaveCount(16)
+  await expect(dots(page)).toHaveCount(12)
   const w2 = (await dots(page).first().boundingBox())!.width
   await page.goto('?seed=1#/game/pricking/1')
   await expect(dots(page)).toHaveCount(10)

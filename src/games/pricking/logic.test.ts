@@ -41,9 +41,10 @@ describe('sampleDots', () => {
 })
 
 describe('levels and dots on the board', () => {
-  it('level 1 has 10 large dots, level 2 has 16 smaller ones', () => {
-    expect(LEVELS.map((l) => l.dots)).toEqual([10, 16])
+  it('level 1 has 10 large dots, level 2 has 12 smaller ones, still at least 64 px wide', () => {
+    expect(LEVELS.map((l) => l.dots)).toEqual([10, 12])
     expect(LEVELS[1].radius).toBeLessThan(LEVELS[0].radius)
+    for (const l of LEVELS) expect(l.radius * 2).toBeGreaterThanOrEqual(64) // click targets are at least 64 px
   })
 
   it('dots of every motif and level stay inside the board and never touch each other', () => {

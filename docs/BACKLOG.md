@@ -32,11 +32,9 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 
 ## Review findings, deferred (minor, from the whole-branch review)
 
-Fixed already: no Web Audio no longer blocks the start button or hangs speech; mashing the colouring check button; Tab+Enter leaving a game; saves with reactive proxies; backup of an unreadable save; stricter import validation (progress entries, colouring PNG); a warning when importing while saving is off; failed clips are retried.
+Fixed already (also: pricking level 2 dots are now 64 px, a sweep e2e checks all games and levels for >= 64 px targets, and the stage test can really fail): no Web Audio no longer blocks the start button or hangs speech; mashing the colouring check button; Tab+Enter leaving a game; saves with reactive proxies; backup of an unreadable save; stricter import validation (progress entries, colouring PNG); a warning when importing while saving is off; failed clips are retried.
 Still open from the review: the beads board shape is only checked by row count on load; Safari support for Ogg/Opus (needs a second audio format) was not tested.
 
-- Pricking level 2: dots are 48 logical px (spec asks for >= 64 px click targets). Either the owner confirms the exception, or add a transparent 64 px hit area.
-- Tests: the "no scrollbars" e2e cannot fail (the stage viewport is fixed and hidden). Add one e2e that walks every game and level and checks target sizes (>= 64 logical px) and that everything lies inside the stage.
 - Captions load `texts.json` at runtime; if that fetch fails once, the session has no captions (matters for games without audio). Bundle the texts at build time.
 - Colouring allocates about 8 MB per fill and runs `toDataURL` on every save: use a bounding box, reuse buffers, `willReadFrequently`.
 - Drag games (puzzle, shadow): a second pointer takes over the drag. Ignore `pointerdown` while a drag is running.
