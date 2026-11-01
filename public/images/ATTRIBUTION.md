@@ -96,6 +96,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F4D6.svg` – Buch
 - `1F4F1.svg` – Telefon
 - `1F501.svg` – repeat button
+- `1F50A.svg` – speaker high volume
 - `1F50D.svg` – magnifying glass
 - `1F511.svg` – Schlüssel
 - `1F512.svg` – lock
@@ -160,6 +161,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `2702.svg` – Schere
 - `2705.svg` – check mark
 - `2708.svg` – Flugzeug
+- `2753.svg` – red question mark
 - `27A1.svg` – right arrow
 - `2B05.svg` – left arrow
 - `2B50.svg` – star
