@@ -24,8 +24,6 @@
   --on-bg: #f6f1fb;
   color-scheme: dark;
 }
-:root[data-dark='true'][data-theme='pink'] { --brand-soft: #8a4569; }
-:root[data-dark='true'][data-theme='blue'] { --brand-soft: #2f6683; }
 html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); }
 button { font: inherit; color: var(--ink); border: 0; cursor: pointer; }
 button:focus-visible { outline: 8px solid var(--ink); outline-offset: 4px; }

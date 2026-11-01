@@ -125,5 +125,5 @@
   .profile input { font: inherit; font-size: 28px; padding: 8px 16px; border-radius: 16px; border: 3px solid var(--brand-soft); }
   .file input { display: none; }
   p { margin: 4px 0; }
-  .note { font-size: 24px; color: #666; }
+  .note { font-size: 24px; opacity: 0.75; }
 </style>
