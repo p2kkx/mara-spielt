@@ -44,6 +44,21 @@ test('importing garbage shows an error and keeps the profile', async ({ page }, 
   await expect(page.getByTestId('delete-Mia')).toBeVisible()
 })
 
+test('importing while saving is declined warns that nothing will be kept', async ({ page }) => {
+  await page.goto('')
+  await page.getByRole('button', { name: 'Ablehnen' }).click()
+  await page.getByRole('button', { name: 'Spielen' }).click()
+  await page.getByTestId('new-profile').click()
+  await page.getByLabel('Name').fill('Mia')
+  await page.getByLabel('1F984').click()
+  await page.getByRole('button', { name: 'OK' }).click()
+  await openParent(page)
+  const save = { version: 1, settings: { theme: 'pink', muted: false, locale: 'de' }, profiles: [{ id: 'a', name: 'Lea', avatar: '1F431', stars: 2, games: {} }], activeProfileId: 'a' }
+  await page.getByTestId('import').setInputFiles({ name: 'save.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(save)) })
+  await expect(page.getByTestId('import-message')).toContainText('Daten importiert')
+  await expect(page.getByTestId('import-message')).toContainText('nicht gespeichert')
+})
+
 test.describe('consent', () => {
   test('is asked first, and not again after agreeing', async ({ page }) => {
     await page.goto('')

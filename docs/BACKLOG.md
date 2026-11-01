@@ -32,15 +32,12 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 
 ## Review findings, deferred (minor, from the whole-branch review)
 
-Fixed already: no Web Audio no longer blocks the start button or hangs speech; mashing the colouring check button; Tab+Enter leaving a game.
+Fixed already: no Web Audio no longer blocks the start button or hangs speech; mashing the colouring check button; Tab+Enter leaving a game; saves with reactive proxies; backup of an unreadable save; stricter import validation (progress entries, colouring PNG); a warning when importing while saving is off; failed clips are retried.
+Still open from the review: the beads board shape is only checked by row count on load; Safari support for Ogg/Opus (needs a second audio format) was not tested.
 
 - Pricking level 2: dots are 48 logical px (spec asks for >= 64 px click targets). Either the owner confirms the exception, or add a transparent 64 px hit area.
 - Tests: the "no scrollbars" e2e cannot fail (the stage viewport is fixed and hidden). Add one e2e that walks every game and level and checks target sizes (>= 64 logical px) and that everything lies inside the stage.
-- Saves that fail validation are replaced by an empty save on the next update. Keep the raw string under a backup key first.
-- Import validation is shallow (`games` entries, `state`); the colouring `png` should only accept `data:image/png`; the beads board is only checked by row count.
-- Importing while saving is declined says "Daten importiert." although nothing will be kept: add a hint.
 - Captions load `texts.json` at runtime; if that fetch fails once, the session has no captions (matters for games without audio). Bundle the texts at build time.
-- A failed clip load is cached as missing for the whole session: cache only successes.
 - Colouring allocates about 8 MB per fill and runs `toDataURL` on every save: use a bounding box, reuse buffers, `willReadFrequently`.
 - Drag games (puzzle, shadow): a second pointer takes over the drag. Ignore `pointerdown` while a drag is running.
 - Small code issues: dead `slice` branch in `Balloons.svelte` (inside a `< MAX` check), a hint-glow timer can cancel a newer glow, a wrong comment in `letter-hunt/logic.ts` (Ctrl+letter counts), beads free mode gives a star every 3.2 s for the same board.

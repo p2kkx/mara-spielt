@@ -46,5 +46,6 @@
   "game.shadow.title": "Schatten",
   "game.dig.title": "Traktor-Weg",
   "game.pricking.title": "Prickeln",
-  "game.beads.title": "Bügelperlen"
+  "game.beads.title": "Bügelperlen",
+  "parent.import.not_saved": "Achtung: Speichern ist aus, die Daten werden nicht gespeichert und sind nach dem Schließen weg."
 }
