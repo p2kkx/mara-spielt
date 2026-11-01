@@ -1,0 +1,163 @@
+<script lang="ts">
+  import { onDestroy, onMount, untrack } from 'svelte'
+  import { img } from '../../core/img'
+  import Celebration from '../shared/Celebration.svelte'
+  import NextLevelOffer from '../shared/NextLevelOffer.svelte'
+  import type { GameApi } from '../types'
+  import { COLORS, LEVELS, TEMPLATES, beadCount, cellsToFill, emptyBoard, isComplete, nextTemplate, place, progress, startSpeech, winSpeech, type Board } from './logic'
+
+  let { level, api }: { level: number; api: GameApi } = $props()
+
+  const spec = untrack(() => LEVELS[level - 1])
+  const size = spec.size
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+  /** Pegs are at least 64 px (a comfortable click target) on a 780 px board. */
+  const PEG = Math.floor(780 / size)
+
+  let templateIndex = $state(untrack(() => (spec.template ? nextTemplate(level, api.rng) : 0)))
+  const template = $derived(spec.template ? TEMPLATES[level][templateIndex] : null)
+  const wants = $derived(new Map((template ? cellsToFill(template) : []).map((c) => [`${c.x},${c.y}`, c.color])))
+  let board = $state<Board>(emptyBoard(size))
+  let color = $state('P')
+  let ironed = $state(false)
+  let celebrations = $state(0)
+  let offer = $state(false)
+  let busy = false
+  let alive = true
+  let saveTimer: ReturnType<typeof setTimeout> | undefined
+
+  const prog = $derived(template ? progress(board, template) : { right: 0, total: 0 })
+
+  onMount(() => {
+    if (!spec.template) {
+      const saved = api.loadState<{ board: Board }>()
+      if (saved?.board?.length === size) board = saved.board
+    }
+    api.speak(startSpeech(level))
+  })
+  onDestroy(() => {
+    alive = false
+    if (saveTimer) { clearTimeout(saveTimer); save() }
+  })
+
+  function save() {
+    saveTimer = undefined
+    if (!spec.template) api.saveState({ board })
+  }
+
+  async function putBead(x: number, y: number) {
+    if (busy || offer) return
+    board = place(board, x, y, color)
+    api.jingle('pop')
+    if (!spec.template) {
+      clearTimeout(saveTimer)
+      saveTimer = setTimeout(save, 500)
+    } else if (template && isComplete(board, template)) {
+      await reward()
+    }
+  }
+
+  /** Ironing: the beads melt into a flat picture, then a star and the next template. */
+  async function reward() {
+    busy = true
+    ironed = true
+    celebrations++
+    const { offerNextLevel } = api.success()
+    api.speak(winSpeech(api.rng))
+    await sleep(3200)
+    if (!alive) return
+    ironed = false
+    busy = false
+    if (offerNextLevel) offer = true
+    else if (spec.template) nextRound()
+  }
+
+  function nextRound() {
+    templateIndex = nextTemplate(level, api.rng, templateIndex)
+    board = emptyBoard(size)
+    api.speak(startSpeech(level))
+  }
+
+  async function finishFree() {
+    if (busy || offer) return
+    if (beadCount(board) < 10) { api.jingle('gentle'); return }
+    await reward()
+  }
+
+  function clear() {
+    if (busy) return
+    board = emptyBoard(size)
+    save()
+  }
+</script>
+
+<main data-testid="beads" data-level={level} data-template={template?.name ?? ''} data-progress="{prog.right}/{prog.total}">
+  <div class="board" class:ironed data-testid="board" style:left="200px" style:top="180px" style:width="{PEG * size}px" style:height="{PEG * size}px"
+    style:grid-template-columns="repeat({size}, {PEG}px)" style:grid-auto-rows="{PEG}px">
+    {#each board as row, y}
+      {#each row as bead, x}
+        {@const want = wants.get(`${x},${y}`)}
+        <button
+          class="peg"
+          data-testid="peg-{x}-{y}"
+          data-bead={bead ?? ''}
+          data-want={level === 1 ? (want ?? '') : ''}
+          aria-label="Steckplatz {x + 1},{y + 1}"
+          onclick={() => putBead(x, y)}
+        >
+          {#if level === 1 && want && !bead}<span class="mark" style:border-color={COLORS[want]}></span>{/if}
+          {#if bead}<span class="bead" style:background={COLORS[bead]}></span>{/if}
+        </button>
+      {/each}
+    {/each}
+  </div>
+
+  <div class="palette">
+    {#each Object.entries(COLORS) as [code, hex] (code)}
+      <button class="swatch" class:selected={color === code} data-testid="swatch-{code}" aria-label={code} style:background={hex} onclick={() => (color = code)}></button>
+    {/each}
+  </div>
+
+  {#if level === 2 && template}
+    <div class="preview" data-testid="preview" style:grid-template-columns="repeat({size}, 20px)">
+      {#each template.rows as row}
+        {#each [...row] as c}<span style:background={c === '.' ? 'transparent' : COLORS[c]}></span>{/each}
+      {/each}
+    </div>
+  {/if}
+
+  {#if level === 3}
+    <div class="controls">
+      <button class="ctl done" data-testid="done" aria-label="Fertig" onclick={finishFree}><img src={img('2705')} alt="" /></button>
+      <button class="ctl" data-testid="clear" aria-label="Alles wegnehmen" onclick={clear}><img src={img('1F5D1')} alt="" /></button>
+    </div>
+  {/if}
+
+  {#if celebrations > 0}
+    {#key celebrations}<Celebration />{/key}
+  {/if}
+  {#if offer}
+    <NextLevelOffer onstay={() => { offer = false; if (spec.template) nextRound() }} onharder={() => api.goLevel(level + 1)} />
+  {/if}
+</main>
+
+<style>
+  main { position: absolute; inset: 0; }
+  .board { position: absolute; display: grid; background: #fff; border-radius: 24px; padding: 0; box-shadow: 0 0 0 8px var(--brand), 0 12px 0 8px var(--brand-soft); overflow: hidden; transition: gap 0.8s; }
+  .peg { position: relative; padding: 0; background: none; display: grid; place-items: center; }
+  .peg::before { content: ''; position: absolute; width: 22%; height: 22%; border-radius: 50%; background: var(--brand-soft); }
+  .bead { position: relative; width: 84%; height: 84%; border-radius: 50%; border: 3px solid rgba(0, 0, 0, 0.15); box-sizing: border-box; box-shadow: inset 0 0 0 20px rgba(255, 255, 255, 0.0), 0 3px 0 rgba(0, 0, 0, 0.12); transition: border-radius 0.8s, width 0.8s, height 0.8s; }
+  .bead::after { content: ''; position: absolute; inset: 38%; border-radius: 50%; background: rgba(255, 255, 255, 0.85); transition: opacity 0.8s; }
+  .mark { position: absolute; width: 56%; height: 56%; border-radius: 50%; border: 6px dotted; box-sizing: border-box; opacity: 0.75; }
+  .ironed .bead { width: 100%; height: 100%; border-radius: 0; border-color: transparent; box-shadow: none; }
+  .ironed .bead::after { opacity: 0; }
+  .palette { position: absolute; left: 1060px; top: 180px; display: grid; grid-template-columns: repeat(2, 96px); gap: 14px; }
+  .swatch { width: 96px; height: 96px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15); }
+  .swatch.selected { box-shadow: 0 0 0 7px var(--ink); }
+  .preview { position: absolute; left: 1320px; top: 180px; display: grid; gap: 0; background: #fff; border-radius: 12px; padding: 8px; box-shadow: 0 6px 0 var(--brand-soft); }
+  .preview span { width: 20px; height: 20px; display: block; }
+  .controls { position: absolute; left: 1320px; top: 180px; display: flex; flex-direction: column; gap: 24px; }
+  .ctl { width: 130px; height: 130px; border-radius: 50%; background: var(--brand-soft); display: grid; place-items: center; }
+  .ctl img { width: 80px; height: 80px; }
+  .done { background: #7ee08a; }
+</style>
