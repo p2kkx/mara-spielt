@@ -98,6 +98,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F4CC.svg` – pushpin
 - `1F4D6.svg` – Buch
 - `1F4F1.svg` – Telefon
+- `1F4FF.svg` – prayer beads
 - `1F501.svg` – repeat button
 - `1F50A.svg` – speaker high volume
 - `1F50D.svg` – magnifying glass
@@ -111,6 +112,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F535.svg` – blue circle
 - `1F56F.svg` – Kerze
 - `1F58C.svg` – paintbrush
+- `1F5D1.svg` – wastebasket
 - `1F680.svg` – rocket
 - `1F681.svg` – Hubschrauber
 - `1F686.svg` – train

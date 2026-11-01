@@ -1,0 +1,97 @@
+import { expect, test, type Page } from '@playwright/test'
+import { createProfile } from './helpers'
+
+const stars = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('mara-spielt.save')!).profiles[0].stars as number)
+
+async function openBeads(page: Page, level: number) {
+  await createProfile(page, 'Mia')
+  await page.goto(`?seed=1#/game/beads/${level}`)
+  await expect(page.getByTestId('beads')).toBeVisible()
+}
+
+const pegs = (page: Page) => page.locator('[data-testid^="peg-"]')
+const progress = (page: Page) => page.getByTestId('beads').getAttribute('data-progress')
+
+/** The pegs of the template with the colour code they want. */
+async function targets(page: Page) {
+  const out: { id: string; color: string }[] = []
+  for (const p of await pegs(page).all()) {
+    const color = await p.getAttribute('data-want')
+    if (color) out.push({ id: (await p.getAttribute('data-testid'))!, color })
+  }
+  return out
+}
+
+test('level 1: an 8x8 board whose pegs show where which colour goes', async ({ page }) => {
+  await openBeads(page, 1)
+  await expect(pegs(page)).toHaveCount(64)
+  expect((await targets(page)).length).toBeGreaterThan(10)
+  await expect(page.getByTestId('caption')).toContainText('Perlen')
+})
+
+test('a bead of the wrong colour does not count, the right one does, the same colour again removes it', async ({ page }) => {
+  await openBeads(page, 1)
+  const [first] = await targets(page)
+  const wrong = first.color === 'P' ? 'B' : 'P'
+  await page.getByTestId(`swatch-${wrong}`).click()
+  await page.getByTestId(first.id).click()
+  await expect(page.getByTestId(first.id)).toHaveAttribute('data-bead', wrong)
+  expect((await progress(page))!.startsWith('0/')).toBe(true)
+  await page.getByTestId(`swatch-${first.color}`).click()
+  await page.getByTestId(first.id).click()
+  expect((await progress(page))!.startsWith('1/')).toBe(true)
+  await page.getByTestId(first.id).click() // same colour again: off
+  await expect(page.getByTestId(first.id)).toHaveAttribute('data-bead', '')
+})
+
+test('finishing the template gives one star, ironing and a new template', async ({ page }) => {
+  await openBeads(page, 1)
+  const name = await page.getByTestId('beads').getAttribute('data-template')
+  for (const t of await targets(page)) {
+    await page.getByTestId(`swatch-${t.color}`).click()
+    await page.getByTestId(t.id).click()
+  }
+  await expect(page.getByTestId('board')).toHaveClass(/ironed/)
+  await expect.poll(() => stars(page)).toBe(1)
+  await expect(page.getByTestId('beads')).not.toHaveAttribute('data-template', name!, { timeout: 9000 })
+  expect(await stars(page)).toBe(1)
+})
+
+test('level 3: free design, ten beads and the check button give a star, fewer do not', async ({ page }) => {
+  await openBeads(page, 3)
+  await page.getByTestId('swatch-P').click()
+  for (let x = 0; x < 4; x++) await page.getByTestId(`peg-${x}-0`).click()
+  await page.getByTestId('done').click()
+  await page.waitForTimeout(400)
+  expect(await stars(page)).toBe(0)
+  for (let x = 4; x < 10; x++) await page.getByTestId(`peg-${x}-0`).click()
+  await page.getByTestId('done').click()
+  await expect.poll(() => stars(page)).toBe(1)
+})
+
+test('level 3: the design is kept after a reload and can be cleared', async ({ page }) => {
+  await openBeads(page, 3)
+  await page.getByTestId('swatch-B').click()
+  await page.getByTestId('peg-2-3').click()
+  await page.waitForTimeout(900)
+  await page.reload()
+  await expect(page.getByTestId('peg-2-3')).toHaveAttribute('data-bead', 'B')
+  await page.getByTestId('clear').click()
+  await expect(page.getByTestId('peg-2-3')).toHaveAttribute('data-bead', '')
+})
+
+for (const [w, h] of [[1280, 720], [1920, 1080]]) {
+  test(`the corner pegs lie inside the stage at ${w}x${h}`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await openBeads(page, 3)
+    const stage = (await page.locator('.stage').boundingBox())!
+    for (const id of ['peg-0-0', 'peg-11-0', 'peg-0-11', 'peg-11-11', 'swatch-P', 'done']) {
+      const b = (await page.getByTestId(id).boundingBox())!
+      expect(b.x, id).toBeGreaterThanOrEqual(stage.x - 1)
+      expect(b.y, id).toBeGreaterThanOrEqual(stage.y - 1)
+      expect(b.x + b.width, id).toBeLessThanOrEqual(stage.x + stage.width + 1)
+      expect(b.y + b.height, id).toBeLessThanOrEqual(stage.y + stage.height + 1)
+    }
+  })
+}
