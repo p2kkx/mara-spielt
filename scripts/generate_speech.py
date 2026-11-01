@@ -46,6 +46,11 @@ def collect_phrases(speech: dict, words: dict, sentences: dict, display: bool = 
             out[f"intro.{ex['word']}"] = t["intro"].format(name=name, word=ex["word"])
             if "pair" in t:  # memory: "Maus! Das passt!"
                 out[f"pair.{ex['word']}"] = t["pair"].format(name=name, word=ex["word"])
+    for digit, spoken in sentences.get("numbers", {}).items():
+        name = digit if display else spoken
+        for family in ("numask", "numintro", "numseek", "numwin"):
+            if family in t:
+                out[f"{family}.{digit}"] = t[family].format(name=name)
     return out
 
 

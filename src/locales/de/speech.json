@@ -43,5 +43,11 @@
   "category.food": "Essen",
   "coloring.next": "Nächstes Bild",
   "coloring.previous": "Voriges Bild",
-  "coloring.done": "Fertig"
+  "coloring.done": "Fertig",
+  "game.numbers.title": "Zahlen",
+  "count.ask": "Wie viele siehst du?",
+  "level.numbers.1": "Zahlen entdecken",
+  "level.numbers.2": "Zahl finden",
+  "level.numbers.3": "Zählen bis fünf",
+  "level.numbers.4": "Zählen bis neun"
 }
