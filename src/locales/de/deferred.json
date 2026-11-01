@@ -5,5 +5,9 @@
   "level.memory.",
   "puzzle.",
   "game.puzzle.",
-  "level.puzzle."
+  "level.puzzle.",
+  "coloring.",
+  "game.coloring.",
+  "level.coloring.",
+  "category."
 ]

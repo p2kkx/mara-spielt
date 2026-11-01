@@ -10,6 +10,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F30B.svg` – volcano
 - `1F319.svg` – crescent moon
 - `1F31E.svg` – sun with face
+- `1F31F.svg` – colouring picture
 - `1F331.svg` – seedling
 - `1F333.svg` – deciduous tree
 - `1F337.svg` – tulip
@@ -28,33 +29,43 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F353.svg` – strawberry
 - `1F355.svg` – pizza
 - `1F35D.svg` – spaghetti
+- `1F366.svg` – colouring picture
 - `1F370.svg` – cake
 - `1F375.svg` – teacup
 - `1F381.svg` – gift
 - `1F382.svg` – birthday cake
 - `1F388.svg` – balloon
+- `1F3A8.svg` – artist palette
 - `1F3AF.svg` – bullseye
 - `1F3B5.svg` – musical note
 - `1F3B8.svg` – guitar
 - `1F3BB.svg` – violin
 - `1F3DD.svg` – desert island
 - `1F3E0.svg` – house
+- `1F3F0.svg` – colouring picture
+- `1F404.svg` – colouring category
 - `1F405.svg` – tiger
 - `1F409.svg` – dragon
+- `1F411.svg` – colouring picture
 - `1F412.svg` – monkey
 - `1F414.svg` – chicken
 - `1F418.svg` – elephant
+- `1F419.svg` – colouring picture
 - `1F41F.svg` – fish
+- `1F422.svg` – colouring picture
 - `1F423.svg` – hatching chick
 - `1F425.svg` – front-facing baby chick
 - `1F426.svg` – bird
 - `1F427.svg` – penguin
+- `1F42C.svg` – colouring picture
 - `1F42D.svg` – mouse face
 - `1F42E.svg` – cow face
 - `1F430.svg` – rabbit face
 - `1F431.svg` – cat face
 - `1F433.svg` – spouting whale
+- `1F434.svg` – colouring picture
 - `1F436.svg` – dog face
+- `1F437.svg` – colouring picture
 - `1F438.svg` – frog
 - `1F43A.svg` – wolf
 - `1F43B.svg` – bear
@@ -67,16 +78,21 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F475.svg` – old woman
 - `1F478.svg` – princess
 - `1F47C.svg` – baby angel
+- `1F47D.svg` – colouring picture
 - `1F4A1.svg` – light bulb
+- `1F4A7.svg` – droplet
 - `1F501.svg` – repeat button
 - `1F50D.svg` – magnifying glass
 - `1F512.svg` – lock
 - `1F520.svg` – input latin uppercase
 - `1F524.svg` – input latin letters
 - `1F525.svg` – fire
+- `1F58C.svg` – paintbrush
 - `1F680.svg` – rocket
 - `1F686.svg` – train
 - `1F68C.svg` – bus
+- `1F692.svg` – colouring picture
+- `1F693.svg` – colouring picture
 - `1F697.svg` – car
 - `1F69A.svg` – delivery truck
 - `1F69C.svg` – tractor
@@ -88,8 +104,10 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F952.svg` – cucumber
 - `1F957.svg` – green salad
 - `1F95A.svg` – egg
+- `1F980.svg` – colouring picture
 - `1F981.svg` – lion
 - `1F984.svg` – unicorn
+- `1F988.svg` – colouring picture
 - `1F989.svg` – owl
 - `1F98A.svg` – fox
 - `1F98F.svg` – rhinoceros
@@ -97,7 +115,9 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F993.svg` – zebra
 - `1F994.svg` – hedgehog
 - `1F995.svg` – sauropod
+- `1F996.svg` – colouring picture
 - `1F9B7.svg` – tooth
+- `1F9DA.svg` – colouring picture
 - `1F9E5.svg` – coat
 - `1F9E9.svg` – puzzle piece
 - `1FA80.svg` – yo-yo
@@ -108,5 +128,6 @@ Files in `openmoji/` (named by Unicode hex code):
 - `26BD.svg` – soccer ball
 - `26F5.svg` – sailboat
 - `2705.svg` – check mark
+- `27A1.svg` – right arrow
 - `2B05.svg` – left arrow
 - `2B50.svg` – star

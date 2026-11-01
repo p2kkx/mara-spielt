@@ -20,7 +20,7 @@ SHARED = {
     "1F981": "lion", "1F989": "owl", "1F69C": "tractor", "1F478": "princess",
     "2B05": "left arrow", "2B50": "star", "1F512": "lock", "2699": "gear",
     "1F524": "input latin letters", "1F50D": "magnifying glass", "1F4A1": "light bulb",
-    "1F3AF": "bullseye", "1F501": "repeat button", "1F0CF": "joker", "1F9E9": "puzzle piece", "1F331": "seedling", "1F337": "tulip", "1F33B": "sunflower", "1F333": "deciduous tree", "1F423": "hatching chick", "1F425": "front-facing baby chick", "1F414": "chicken", "2328": "keyboard", "1F388": "balloon", "1F520": "input latin uppercase", "2705": "check mark",
+    "1F3AF": "bullseye", "1F501": "repeat button", "1F0CF": "joker", "1F3A8": "artist palette", "1F4A7": "droplet", "1F58C": "paintbrush", "27A1": "right arrow", "1F9E9": "puzzle piece", "1F331": "seedling", "1F337": "tulip", "1F33B": "sunflower", "1F333": "deciduous tree", "1F423": "hatching chick", "1F425": "front-facing baby chick", "1F414": "chicken", "2328": "keyboard", "1F388": "balloon", "1F520": "input latin uppercase", "2705": "check mark",
 }
 
 
@@ -42,7 +42,11 @@ def main() -> int:
     args = ap.parse_args()
 
     locale_images = json.loads((ROOT / "src" / "locales" / args.locale / "images.json").read_text("utf-8"))
-    codes = {**SHARED, **locale_images}
+    # Colouring pictures use the outline layer of these OpenMoji files (not locale specific).
+    coloring = json.loads((ROOT / "src" / "content" / "coloring.json").read_text("utf-8"))
+    coloring_codes = {code: "colouring picture" for cat in coloring for code in cat["pictures"]}
+    coloring_codes.update({cat["icon"]: "colouring category" for cat in coloring})
+    codes = {**coloring_codes, **SHARED, **locale_images}
     OUT.mkdir(parents=True, exist_ok=True)
 
     missing = []
