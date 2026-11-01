@@ -117,7 +117,9 @@ def main() -> int:
     sentences_data = json.loads((locale_dir / "sentences.json").read_text("utf-8"))
     speech_data = json.loads((locale_dir / "speech.json").read_text("utf-8"))
     shown = collect_phrases(speech_data, words_data, sentences_data, display=True, things=things)
-    (out_dir / "texts.json").write_text(json.dumps(shown, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
+    shown_json = json.dumps(shown, ensure_ascii=False, indent=1, sort_keys=True)
+    (out_dir / "texts.json").write_text(shown_json, "utf-8")
+    (locale_dir / "texts.json").write_text(shown_json, "utf-8")  # bundled into the app: captions never depend on a fetch
     (out_dir / "spoken.json").write_text(json.dumps(phrases, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
     if args.texts_only:
         print(f"texts only: {len(shown)} texts written, no audio generated")
