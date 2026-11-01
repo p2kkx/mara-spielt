@@ -50,4 +50,10 @@ describe('speech coverage (de)', () => {
     expect(Object.keys(texts).some((k) => k.startsWith('win.'))).toBe(false)
     expect(Object.keys(texts).some((k) => k.startsWith('letter.') || k.startsWith('word.'))).toBe(false)
   })
+
+  it('bundles the caption texts into the app: the file the app imports equals the generated one', () => {
+    const generated = JSON.parse(readFileSync(`${dir}/texts.json`, 'utf8'))
+    const bundled = JSON.parse(readFileSync('src/locales/de/texts.json', 'utf8'))
+    expect(bundled).toEqual(generated)
+  })
 })

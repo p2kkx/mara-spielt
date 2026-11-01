@@ -1,6 +1,7 @@
 import { browserAudioDeps, createAudio } from '../core/audio/audio'
 import { grantConsent, hasConsent, revokeConsent } from '../core/storage/consent'
 import { activeProfile, createStore } from '../core/storage/storage'
+import bundledTexts from '../locales/de/texts.json'
 import { createCaptionController } from './captions'
 import { href, parseRoute, type Route } from './router'
 
@@ -46,19 +47,15 @@ window.addEventListener('hashchange', () => {
 
 /** The text being read aloud, shown on screen by <Captions />. */
 export const captionState = $state({ text: '' })
-let captionTexts: Record<string, string> = {}
-const captionTextsReady: Promise<void> = fetch(`${import.meta.env.BASE_URL}audio/de/texts.json`)
-  .then((r) => (r.ok ? r.json() : {}))
-  .then((t) => { captionTexts = t })
-  .catch(() => {})
+// The texts are bundled into the app (generated next to the clips), so captions never depend on a fetch.
+const captionTexts: Record<string, string> = bundledTexts
 const captions = createCaptionController((t) => { captionState.text = t }, () => captionTexts)
 
 /** All speech goes through here so the spoken text is always shown on screen too. */
 export const speech = {
   speak(keys: string[]): Promise<void> {
     const done = audio.speak(keys)
-    // The first speech after a fresh page load can start before the texts have arrived.
-    void captionTextsReady.then(() => captions.show(keys, done))
+    captions.show(keys, done)
     return done
   },
   stop(): void {
