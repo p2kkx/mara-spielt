@@ -22,7 +22,8 @@
   let alive = true
 
   onMount(() => { api.speak(askSpeech(kind)) })
-  onDestroy(() => { alive = false })
+  let glowTimer: ReturnType<typeof setTimeout> | undefined
+  onDestroy(() => { alive = false; clearTimeout(glowTimer) })
   // Wheel listeners must not be passive, or the browser would scroll the page instead.
   onMount(() => {
     window.addEventListener('wheel', onWheel, { passive: false })
@@ -33,7 +34,9 @@
     api.jingle('gentle')
     glow = want
     api.speak(hintSpeech(want))
-    setTimeout(() => { if (alive) glow = null }, 2500)
+    // a newer glow restarts the timer, so an older one cannot switch it off early
+    clearTimeout(glowTimer)
+    glowTimer = setTimeout(() => { if (alive) glow = null }, 2500)
   }
 
   function press(e: MouseEvent, t: Target) {

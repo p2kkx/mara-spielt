@@ -4,7 +4,7 @@ import { LETTERS, type Example } from '../../content/letters'
 export type KeyResult = 'correct' | 'wrong' | 'ignored'
 type KeyEventLike = { key: string; repeat: boolean }
 
-/** Uppercase letter for A–Z/Ä/Ö/Ü, else null (auto-repeat, modifiers, dead keys, digits, ß…). */
+/** Uppercase letter for A–Z/Ä/Ö/Ü, else null (auto-repeat, named keys like Shift, dead keys, digits, ß…). Ctrl/Alt+letter still counts as that letter. */
 export function normalizeKey(e: KeyEventLike): string | null {
   if (e.repeat || e.key.length !== 1) return null
   const up = e.key.toUpperCase()

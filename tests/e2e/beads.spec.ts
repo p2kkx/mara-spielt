@@ -67,6 +67,14 @@ test('level 3: free design, the iron works from the first bead, an empty board g
   await page.getByTestId('peg-0-0').click()
   await page.getByTestId('done').click()
   await expect.poll(() => stars(page)).toBe(1)
+  // ironing the same picture again gives no second star; a changed picture does
+  await page.waitForTimeout(3500)
+  await page.getByTestId('done').click()
+  await page.waitForTimeout(600)
+  expect(await stars(page)).toBe(1)
+  await page.getByTestId('peg-1-0').click()
+  await page.getByTestId('done').click()
+  await expect.poll(() => stars(page)).toBe(2)
 })
 
 test('level 3: the design is kept after a reload and can be cleared', async ({ page }) => {

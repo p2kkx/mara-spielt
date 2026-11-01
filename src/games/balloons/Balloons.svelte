@@ -70,7 +70,6 @@
       spawnClock += dt * 1000
       if (spawnClock >= spec.interval && balloons.length < MAX) {
         spawnClock = 0
-        if (frozen && balloons.length >= MAX) balloons = balloons.slice(1)
         addBalloon()
       }
     }
