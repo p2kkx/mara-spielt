@@ -98,3 +98,21 @@ for (const [w, h] of [[1280, 720], [1920, 1080]]) {
     }
   })
 }
+
+test('level 6 pairs a big and a small letter, and clearing the board gives a star', async ({ page }) => {
+  await openMemory(page, 6)
+  await expect(page.locator('[data-testid^="card-"]')).toHaveCount(12)
+  const all = await pairs(page)
+  const [a, b] = all[0]
+  await card(page, a).click()
+  await card(page, b).click()
+  const shown = [(await card(page, a).textContent())!.trim(), (await card(page, b).textContent())!.trim()].sort()
+  expect(shown[0]).toBe(shown[1].toUpperCase())
+  expect(shown[1]).toBe(shown[0].toLowerCase())
+  for (const [x, y] of all.slice(1)) {
+    await card(page, x).click()
+    await card(page, y).click()
+    await expect(card(page, y)).toHaveAttribute('data-state', 'matched')
+  }
+  await expect.poll(() => stars(page)).toBe(1)
+})

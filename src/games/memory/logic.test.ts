@@ -28,6 +28,20 @@ describe('buildDeck', () => {
     }
   })
 
+  it('level 6 pairs a big and a small letter (A and a), with distinct letters', () => {
+    const deck = buildDeck(6, createRng(4))
+    expect(deck).toHaveLength(12)
+    const letters: string[] = []
+    for (let p = 0; p < 6; p++) {
+      const cards = deck.filter((c) => c.pairId === p)
+      expect(cards.map((c) => c.kind)).toEqual(['letter', 'letter'])
+      const [a, b] = cards.map((c) => c.letter!).sort() // big letters sort before small ones
+      expect(a).toBe(a.toUpperCase())
+      expect(b).toBe(a.toLowerCase())
+      letters.push(a.toUpperCase())
+    }
+    expect(new Set(letters).size).toBe(6)
+  })
   it('letter level pairs one letter card with one picture card, with distinct letters', () => {
     const deck = buildDeck(5, createRng(3))
     const byPair = new Map<number, typeof deck>()

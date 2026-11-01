@@ -46,7 +46,7 @@
   async function matched(pairId: number) {
     const word = game.deck.find((c) => c.pairId === pairId)!.word
     api.jingle('pop')
-    const said = api.speak(spec.mode === 'letter' ? [`intro.${word}`] : [`pair.${word}`])
+    const said = api.speak(spec.mode !== 'picture' ? [`intro.${word}`] : [`pair.${word}`])
     if (isComplete(game)) await finish(said)
   }
 
