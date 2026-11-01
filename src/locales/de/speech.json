@@ -469,5 +469,13 @@
   "melody.fast": "Schnell",
   "melody.play": "Abspielen",
   "melody.stop": "Stopp",
-  "melody.clear": "Löschen: halte den Knopf gedrückt."
+  "melody.clear": "Löschen: halte den Knopf gedrückt.",
+  "game.notes.title": "Noten",
+  "level.notes.1": "Entdecken",
+  "level.notes.2": "Finden mit Farben",
+  "level.notes.3": "Finden",
+  "level.notes.4": "Lied spielen",
+  "notes.ask.1": "Tippe auf Noten oder Tasten und hör gut zu!",
+  "notes.ask.4": "Spiel das Lied: drück immer die leuchtende Taste!",
+  "notes.hint.next": "Drück die leuchtende Taste."
 }

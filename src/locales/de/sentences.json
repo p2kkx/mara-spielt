@@ -819,6 +819,72 @@
         "10": "November.",
         "11": "Dezember."
       }
+    },
+    "notes.ask": {
+      "template": "Spiel das {name}.",
+      "items": {
+        "C": [
+          "C",
+          "Zeh"
+        ],
+        "D": [
+          "D",
+          "De"
+        ],
+        "E": [
+          "E",
+          "E"
+        ],
+        "F": [
+          "F",
+          "Eff"
+        ],
+        "G": [
+          "G",
+          "Ge"
+        ],
+        "A": [
+          "A",
+          "A"
+        ],
+        "H": [
+          "H",
+          "Ha"
+        ]
+      }
+    },
+    "notes.say": {
+      "template": "{name}.",
+      "items": {
+        "C": [
+          "C",
+          "Zeh"
+        ],
+        "D": [
+          "D",
+          "De"
+        ],
+        "E": [
+          "E",
+          "E"
+        ],
+        "F": [
+          "F",
+          "Eff"
+        ],
+        "G": [
+          "G",
+          "Ge"
+        ],
+        "A": [
+          "A",
+          "A"
+        ],
+        "H": [
+          "H",
+          "Ha"
+        ]
+      }
     }
   }
 }
