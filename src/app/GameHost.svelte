@@ -6,7 +6,7 @@
   import type { GameApi } from '../games/types'
   import { noteRoundDone } from './playTimer.svelte'
   import BackButton from './BackButton.svelte'
-  import { audio, currentProfile, go, speech, store } from './state.svelte'
+  import { audio, currentProfile, go, speech, stats, store } from './state.svelte'
 
   let { gameId, level }: { gameId: string; level: number } = $props()
   const game = $derived(gameById(gameId))
@@ -23,6 +23,7 @@
       if (!p || !g) return { offerNextLevel: false }
       audio.jingle('success')
       noteRoundDone()
+      stats.track({ kind: 'done', game: gameId, level })
       return { offerNextLevel: recordSuccess(store, p.id, gameId, level, g.levels.length).offerNextLevel }
     },
     loadState: <T,>() => currentProfile()?.games[gameId]?.state as T | undefined,
@@ -43,6 +44,10 @@
 
   $effect(() => {
     if (!game || level > game.levels.length) go({ name: 'levels', gameId })
+  })
+  // one count per game and level opened (the component is created again for another level)
+  $effect(() => {
+    if (game && level <= game.levels.length) stats.track({ kind: 'start', game: gameId, level })
   })
   onDestroy(() => speech.stop())
 </script>

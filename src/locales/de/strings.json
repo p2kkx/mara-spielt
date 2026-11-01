@@ -74,5 +74,15 @@
   "game.notes.title": "Noten",
   "game.cards.title": "Karten",
   "game.tiles.title": "Steine-Paare",
-  "game.hexfall.title": "Waben-Regen"
+  "game.hexfall.title": "Waben-Regen",
+  "parent.stats": "Nutzungszahlen",
+  "parent.stats.on": "Anonyme Zahlen werden gesendet",
+  "parent.stats.off": "Es werden keine Zahlen gesendet",
+  "parent.stats.note": "Gezählt wird nur, welches Spiel und Level gestartet und geschafft wird: ohne Namen, ohne Cookies, ohne gespeicherte Kennung. So sehen wir, welche Spiele gern gespielt werden.",
+  "parent.feedback": "Rückmeldung",
+  "parent.feedback.note": "Was gefällt, was fehlt, was klappt nicht? Bitte keine Namen oder Daten des Kindes eintragen.",
+  "parent.feedback.send": "Senden",
+  "parent.feedback.mail": "Als E-Mail öffnen",
+  "parent.feedback.sent": "Danke, ist angekommen!",
+  "parent.feedback.failed": "Das hat nicht geklappt. Bitte später nochmal versuchen."
 }

@@ -21,7 +21,7 @@ export type DarkMode = 'off' | 'on' | 'system'
 
 export interface SaveV1 {
   version: 1
-  settings: { theme: Theme; muted: boolean; locale: Locale; /** Play timer in minutes, 0 or missing = off. */ playMinutes?: number; /** Dark colours: off (default), on, or follow the device. */ dark?: DarkMode }
+  settings: { theme: Theme; muted: boolean; locale: Locale; /** Play timer in minutes, 0 or missing = off. */ playMinutes?: number; /** Dark colours: off (default), on, or follow the device. */ dark?: DarkMode; /** Anonymous usage numbers (only when the site is built with a counter); missing = on. */ stats?: boolean }
   profiles: Profile[]
   activeProfileId: string | null
 }
@@ -65,6 +65,7 @@ function isSaveV1(v: unknown): v is SaveV1 {
     s.locale === 'de' &&
     (s.playMinutes === undefined || typeof s.playMinutes === 'number') &&
     (s.dark === undefined || s.dark === 'off' || s.dark === 'on' || s.dark === 'system') &&
+    (s.stats === undefined || typeof s.stats === 'boolean') &&
     Array.isArray(v.profiles) &&
     v.profiles.every(isProfile) &&
     (v.activeProfileId === null || typeof v.activeProfileId === 'string')

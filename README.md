@@ -59,6 +59,20 @@ Handy URLs while developing (add after `#`): `#/check-sounds` reviews all speech
 
 The parent area sets the colour (pink or blue) and dark colours: Hell, Dunkel, or Wie das Gerät (follows the device's dark setting). In the dark look only the background turns dark; cards, tiles and captions stay light. Use `var(--card)` (not `#fff`) for new card surfaces and `var(--on-bg)` for text drawn straight on the stage.
 
+## Usage numbers and feedback
+
+Both are off unless the site is built with an address for them (nothing is sent and the parent area shows nothing):
+
+```sh
+VITE_STATS_URL=https://<code>.goatcounter.com/count \
+VITE_FEEDBACK_URL=https://formspree.io/f/<id> \
+./dev npm run build
+```
+
+- `VITE_STATS_URL`: a cookieless counter (GoatCounter's `count` API). Each opened game level is counted as a page view `/game/<id>/<level>`, each finished round as an event `done/<id>/<level>`. Nothing else is sent (no profile name, no stars, no cookie, no stored id); the counter estimates distinct visitors per day on its side. Parents can switch it off, and a browser's Do Not Track switches it off. Mention it in the Datenschutzerklärung.
+- `VITE_FEEDBACK_URL`: a form service that takes a JSON POST (`{ message, locale, version }`). With only `VITE_FEEDBACK_EMAIL` set, the feedback opens as an e-mail instead.
+- `tests/e2e/extras.spec.ts` checks both; run it once with the two variables set (see the file).
+
 ## Play timer
 
 Parents set a play time in the parent area (off by default). The child is warned 3 minutes before the end (hourglass and a spoken hint). Then the running game may be finished: it ends after the next completed round, at most 3 minutes later; free play without rounds (`isFree` in the `GameModule`, e.g. free bead designs) ends after 1 minute. Then a pause screen appears that only a parent can end by holding the lock for 3 seconds; that starts the whole time again.

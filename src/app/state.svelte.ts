@@ -3,6 +3,7 @@ import { grantConsent, hasConsent, revokeConsent } from '../core/storage/consent
 import { activeProfile, createStore } from '../core/storage/storage'
 import bundledTexts from '../locales/de/texts.json'
 import { musicState } from '../games/shared/music'
+import { browserDoNotTrack, browserSend, createStats } from '../core/stats'
 import { createCaptionController } from './captions'
 import { href, parseRoute, type Route } from './router'
 
@@ -16,6 +17,14 @@ export const app = $state({
   save: store.get(),
   route: parseRoute(location.hash),
   consent: (consented ? 'granted' : 'undecided') as ConsentState,
+})
+
+/** Anonymous usage numbers (off unless built with VITE_STATS_URL; parents can switch it off). */
+export const stats = createStats({
+  endpoint: import.meta.env.VITE_STATS_URL,
+  allowed: () => app.save.settings.stats,
+  doNotTrack: browserDoNotTrack,
+  send: browserSend,
 })
 
 /** Which page of game tiles the home screen shows (kept while a game is open). */
