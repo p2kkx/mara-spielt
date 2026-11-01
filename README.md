@@ -16,8 +16,8 @@ Simple games and learning activities for children around 4 years old. German UI 
 | Puzzle (4 levels) | dragging; identical pieces are interchangeable |
 | Schatten (3 levels) | shapes, dragging |
 | Traktor-Weg (3 levels) | arrow keys |
-| Prickeln (2 levels) | precise clicking |
-| Bügelperlen (3 levels) | precise clicking, copying a pattern |
+| Prickeln (4 levels, 13 motifs, up to ~30 dots) | precise clicking |
+| Bügelperlen (6 levels, boards 8x8 to 20x20, ~60 templates) | precise clicking, copying a pattern |
 
 ## Requirements
 
@@ -47,7 +47,7 @@ Handy URLs while developing (add after `#`): `#/check-sounds` reviews all speech
 ## Speech and audio
 
 - Every spoken output is one pre-rendered clip per **sentence** (never joined fragments), generated offline with Piper TTS: `./dev python3 scripts/generate_speech.py --locale de`.
-- Sentence templates live in `src/locales/de/sentences.json`; `deferred.json` lists key prefixes that have texts (shown as captions) but no audio yet. `--texts-only` refreshes the texts without rendering anything.
+- Sentence templates live in `src/locales/de/sentences.json`; `deferred.json` lists key prefixes that have texts (shown as captions) but no audio yet (currently empty: every text has a clip). `--texts-only` refreshes the texts without rendering anything.
 - Only one voice sounds at a time (one speaker for the whole page). There is no browser speech fallback.
 - Pictures: `./dev python3 -I scripts/fetch_images.py --locale de` downloads the OpenMoji files that the content needs.
 
@@ -62,3 +62,5 @@ Handy URLs while developing (add after `#`): `#/check-sounds` reviews all speech
 - Pictures: OpenMoji (CC BY-SA 4.0), see `public/images/ATTRIBUTION.md`. Colouring pages are derived from the OpenMoji outline layer and stay under the same licence.
 - Speech: generated with Piper TTS and the `de_DE-thorsten-medium` voice (Thorsten Müller; check the voice's licence on the [piper-voices](https://huggingface.co/rhasspy/piper-voices) page before redistributing).
 - Font: Fredoka (SIL OFL).
+
+- Bead templates for the 12, 16 and 20 boards are pixelated OpenMoji pictures (`scripts/bead_templates.mjs`, output `src/games/beads/templates.generated.json`), same licence (CC BY-SA 4.0).
