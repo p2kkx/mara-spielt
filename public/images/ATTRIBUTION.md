@@ -85,6 +85,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F50D.svg` – magnifying glass
 - `1F512.svg` – lock
 - `1F520.svg` – input latin uppercase
+- `1F522.svg` – input numbers
 - `1F524.svg` – input latin letters
 - `1F525.svg` – fire
 - `1F58C.svg` – paintbrush
