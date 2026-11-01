@@ -434,5 +434,21 @@
   "season.winter": "Winter",
   "season.spring": "Frühling",
   "season.summer": "Sommer",
-  "season.autumn": "Herbst"
+  "season.autumn": "Herbst",
+  "game.planets.title": "Sonnensystem",
+  "level.planets.1": "Entdecken",
+  "level.planets.2": "Finden",
+  "level.planets.3": "Reihenfolge",
+  "level.planets.4": "Groß und klein",
+  "planets.say.sun": "Die Sonne.",
+  "planets.name.sun": "Das ist die Sonne.",
+  "planets.fact.sun": "Die Sonne ist ein heißer Stern.",
+  "planets.ask.orbit": "Setz die Planeten auf ihre Bahnen, von der Sonne nach außen.",
+  "planets.biggest": "Tippe auf den größten Planeten!",
+  "planets.smallest": "Tippe auf den kleinsten Planeten!",
+  "planets.ask.order": "Ordne die Planeten nach der Größe: erst der kleinste!",
+  "planets.hint.orbit": "Der Merkur ist der Sonne am nächsten, dann kommen die anderen der Reihe nach.",
+  "planets.hint.biggest": "Der größte Planet ist hier.",
+  "planets.hint.smallest": "Der kleinste Planet ist hier.",
+  "planets.hint.order": "Der kleinste Planet kommt zuerst."
 }

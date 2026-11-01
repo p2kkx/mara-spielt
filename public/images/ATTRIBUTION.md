@@ -212,6 +212,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F9EE.svg` – abacus
 - `1F9F1.svg` – brick
 - `1FA80.svg` – yo-yo
+- `1FA90.svg` – ringed planet
 - `1FAA8.svg` – rock
 - `1FABC.svg` – jellyfish
 - `2194.svg` – left-right arrow

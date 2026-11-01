@@ -24,7 +24,7 @@ _LEAD = "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.03"
 TRIM = f"{_LEAD},areverse,{_LEAD},areverse"
 
 
-def collect_phrases(speech: dict, words: dict, sentences: dict, display: bool = False, things: list | None = None) -> dict:
+def collect_phrases(speech: dict, words: dict, sentences: dict, display: bool = False, things: list | None = None, planets: list | None = None) -> dict:
     """Hand-written UI phrases plus whole sentences per letter and example word.
 
     Every spoken output is one complete sentence rendered in a single piece. The praise lines
@@ -51,6 +51,13 @@ def collect_phrases(speech: dict, words: dict, sentences: dict, display: bool = 
     for thing in things or []:  # guessing game: every thing is spoken alone
         if "say" in t:
             out[f"say.{thing['word']}"] = t["say"].format(name="", word=thing["word"])
+    for pl in planets or []:  # solar system: name, find task, hover and two facts per planet
+        art, name = pl["article"], pl["name"]
+        out[f"planets.name.{pl['id']}"] = f"Das ist {art} {name}."
+        out[f"planets.find.{pl['id']}"] = f"Wo ist {art} {name}?"
+        out[f"planets.say.{pl['id']}"] = f"{art.capitalize()} {name}."
+        for i, fact in enumerate(pl["facts"]):
+            out[f"planets.fact.{pl['id']}.{i}"] = fact
     for digit, spoken in sentences.get("numbers", {}).items():
         name = digit if display else spoken
         for family in ("numask", "numintro", "numseek", "numwin"):
@@ -135,17 +142,19 @@ def main() -> int:
 
     things_path = ROOT / "src" / "content" / "things.json"
     things = json.loads(things_path.read_text("utf-8")) if things_path.exists() else []
+    planets_path = ROOT / "src" / "content" / "planets.json"
+    planets = json.loads(planets_path.read_text("utf-8")) if planets_path.exists() else []
     phrases = collect_phrases(
         json.loads((locale_dir / "speech.json").read_text("utf-8")),
         json.loads((locale_dir / "words.json").read_text("utf-8")),
         json.loads((locale_dir / "sentences.json").read_text("utf-8")),
-        things=things,
+        things=things, planets=planets,
     )
     # texts.json: what to SHOW on screen (proper spelling). spoken.json: what the voice was given.
     words_data = json.loads((locale_dir / "words.json").read_text("utf-8"))
     sentences_data = json.loads((locale_dir / "sentences.json").read_text("utf-8"))
     speech_data = json.loads((locale_dir / "speech.json").read_text("utf-8"))
-    shown = collect_phrases(speech_data, words_data, sentences_data, display=True, things=things)
+    shown = collect_phrases(speech_data, words_data, sentences_data, display=True, things=things, planets=planets)
     shown_json = json.dumps(shown, ensure_ascii=False, indent=1, sort_keys=True)
     (out_dir / "texts.json").write_text(shown_json, "utf-8")
     (locale_dir / "texts.json").write_text(shown_json, "utf-8")  # bundled into the app: captions never depend on a fetch

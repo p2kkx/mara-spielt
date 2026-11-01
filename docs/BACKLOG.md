@@ -42,7 +42,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 
 - Months game: done. Still open: "which month has my birthday" (needs a birthday field in the profile, set by a parent).
 - Geography games (Länder-Spiele): German federal states (Bundesländer), cities in Germany, Europe (countries, capitals), the world (continents, countries), a turnable globe, seas and oceans, big cities of the world. Ideas: find it on the map, drag it into place, puzzle a map from its pieces, simple facts spoken per place. Needs open-licensed map outlines (e.g. Natural Earth, public domain) drawn as own SVG.
-- Solar system game ("unser Sonnensystem"): the sun and the planets in order, name the planet, sort by size or distance, simple facts spoken per planet. Needs artwork beyond OpenMoji for the planets (OpenMoji has only the Earth globes, ringed planet and sun).
+- Solar system game: done (own SVG planets). The owner should double-check the facts in `src/content/planets.json`.
 
 - Sticker album and gallery of finished pictures.
 - On-screen keyboard layout as a parent setting, defaulting to the most common layout per language (data is already in `content/keyboard-layouts/`).
@@ -52,7 +52,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 
 ## Backlog games progress
 
-- Phase 1 done: shared drag helper and number pad, Zählen, Rechnen, Sortieren; puzzle and shadow use the drag helper (second pointer ignored).  Bauen und Reihen done too.
+- Phase 1 done: shared drag helper and number pad, Zählen, Rechnen, Sortieren; puzzle and shadow use the drag helper (second pointer ignored).  Bauen und Reihen done too. Phase 2 done: Monate and Sonnensystem.
 
 ## Before publishing
 
