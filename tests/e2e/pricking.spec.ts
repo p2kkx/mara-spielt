@@ -6,7 +6,7 @@ const stars = (page: Page) =>
 
 async function openPricking(page: Page, level: number) {
   await createProfile(page, 'Mia')
-  await page.goto(`?seed=1#/game/pricking/${level}`)
+  await page.goto(`?seed=1&motif=star#/game/pricking/${level}`)
   await expect(page.getByTestId('pricking')).toBeVisible()
 }
 
@@ -44,7 +44,7 @@ test('level 2 has twelve smaller dots', async ({ page }) => {
   await openPricking(page, 2)
   await expect(dots(page)).toHaveCount(12)
   const w2 = (await dots(page).first().boundingBox())!.width
-  await page.goto('?seed=1#/game/pricking/1')
+  await page.goto('?seed=1&motif=star#/game/pricking/1')
   await expect(dots(page)).toHaveCount(10)
   const w1 = (await dots(page).first().boundingBox())!.width
   expect(w2).toBeLessThan(w1)
@@ -68,8 +68,27 @@ for (const [w, h] of [[1280, 720], [1920, 1080]]) {
 test('levels 3 and 4 have many dots', async ({ page }) => {
   await createProfile(page, 'Mia')
   for (const [level, min] of [[3, 12], [4, 16]]) {
-    await page.goto(`?seed=1#/game/pricking/${level}`)
+    await page.goto(`?seed=1&motif=star#/game/pricking/${level}`)
     await expect(page.getByTestId('pricking')).toBeVisible()
     expect(await page.locator('[data-testid^="dot-"]').count()).toBeGreaterThanOrEqual(min)
   }
+})
+
+test('a letter can be pricked dot by dot and then shows its picture', async ({ page }) => {
+  await createProfile(page, 'Mia')
+  await page.goto('?seed=1&motif=letter-T#/game/pricking/1')
+  await expect(page.getByTestId('pricking')).toHaveAttribute('data-motif', 'letter-T')
+  const n = await dots(page).count()
+  expect(n).toBeGreaterThanOrEqual(5)
+  for (let i = 0; i < n; i++) await page.getByTestId(`dot-${i}`).click({ force: true })
+  await expect(page.getByTestId('alive')).toBeVisible()
+  await expect.poll(() => stars(page)).toBe(1)
+})
+
+test('a clock time can be pricked', async ({ page }) => {
+  await createProfile(page, 'Mia')
+  await page.goto('?seed=1&motif=clock-3-0#/game/pricking/2')
+  const n = await dots(page).count()
+  for (let i = 0; i < n; i++) await page.getByTestId(`dot-${i}`).click({ force: true })
+  await expect(page.getByTestId('alive')).toBeVisible()
 })

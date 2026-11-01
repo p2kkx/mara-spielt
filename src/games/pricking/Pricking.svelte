@@ -4,22 +4,23 @@
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
-  import { AREA, LEVELS, MOTIFS, SCALE, levelDots, nextMotif, startSpeech, winSpeech } from './logic'
+  import { ALL_MOTIFS, AREA, LEVELS, SCALE, emojiOf, levelDots, nextMotif, startSpeech, strokesOf, winSpeech } from './logic'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
   const spec = untrack(() => LEVELS[level - 1])
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-  let motif = $state(untrack(() => nextMotif(api.rng)))
+  // `?motif=letter-S` fixes the first motif (tests and debugging).
+  let motif = $state(untrack(() => (api.param('motif') && api.param('motif')! in ALL_MOTIFS ? api.param('motif')! : nextMotif(api.rng))))
   let punched = $state<boolean[]>([])
   let done = $state(false)
   let celebrations = $state(0)
   let offer = $state(false)
   let alive = true
 
-  const dots = $derived(levelDots(MOTIFS[motif], spec))
-  const outline = $derived(MOTIFS[motif].outline.map((p) => `${AREA.x + p.x * SCALE},${AREA.y + p.y * SCALE}`).join(' '))
+  const dots = $derived(levelDots(ALL_MOTIFS[motif], spec))
+  const paths = $derived(strokesOf(ALL_MOTIFS[motif]).map((s) => ({ closed: s.closed, points: s.pts.map((p) => `${AREA.x + p.x * SCALE},${AREA.y + p.y * SCALE}`).join(' ') })))
   /** The dot to prick next, along the outline (a gentle guide; any dot can be pricked). */
   const nextDot = $derived(punched.findIndex((p) => !p))
 
@@ -56,7 +57,13 @@
 
 <main data-testid="pricking" data-level={level} data-motif={motif}>
   <svg class="lines" viewBox="0 0 1600 1000" data-testid="outline">
-    <polygon points={outline} class:filled={done} />
+    {#each paths as path}
+      {#if path.closed}
+        <polygon points={path.points} class:filled={done} />
+      {:else}
+        <polyline points={path.points} class:filled={done} />
+      {/if}
+    {/each}
   </svg>
 
   {#each dots as d, i (motif + i)}
@@ -75,7 +82,7 @@
   {/each}
 
   {#if done}
-    <img class="alive" data-testid="alive" src={img(MOTIFS[motif].emoji)} alt="" style:left="{AREA.x + 100}px" style:top="{AREA.y + 100}px" style:width="{AREA.w - 200}px" style:height="{AREA.h - 200}px" />
+    <img class="alive" data-testid="alive" src={img(emojiOf(ALL_MOTIFS[motif]))} alt="" style:left="{AREA.x + 100}px" style:top="{AREA.y + 100}px" style:width="{AREA.w - 200}px" style:height="{AREA.h - 200}px" />
   {/if}
 
   {#if celebrations > 0}
@@ -90,6 +97,8 @@
   main { position: absolute; inset: 0; }
   .lines { position: absolute; inset: 0; width: 1600px; height: 1000px; pointer-events: none; }
   .lines polygon { fill: none; stroke: var(--brand); stroke-width: 6; stroke-dasharray: 4 14; stroke-linecap: round; opacity: 0.6; }
+  .lines polyline { fill: none; stroke: var(--brand); stroke-width: 6; stroke-dasharray: 4 14; stroke-linecap: round; stroke-linejoin: round; opacity: 0.6; }
+  .lines polyline.filled { stroke-dasharray: none; opacity: 1; }
   .lines polygon.filled { fill: var(--brand-soft); stroke-dasharray: none; opacity: 1; transition: fill 0.4s; }
   .dot { position: absolute; border-radius: 50%; background: var(--brand); border: 6px solid #fff; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18); padding: 0; z-index: 2; transition: transform 0.12s; }
   .dot:hover { transform: scale(1.12); }

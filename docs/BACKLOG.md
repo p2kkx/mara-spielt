@@ -21,6 +21,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 
 ## Planned games (see the design spec, section 6)
 
+- Links/Rechts, Maus (Tasten und Rad), Uhr, Kalender: done (audio rendered with the current Piper voice). Umlauts are missing from the bead and pricking letters.
 - Ausmalen: done (fill with gap closing, brush level, 8 categories). Missing: a Bagger picture (OpenMoji has none), a gallery of finished pictures.
 - Zahlen-Jagd, Ballon-Platzen and Anlaut-Spiel: done (texts only)
 - Schatten-Spiel and Traktor-Weg (arrow keys): done (texts only). A Bagger picture would need artwork beyond OpenMoji. Prickeln: done (6 motifs, 2 levels, texts only). Bügelperlen: done (3 levels, ironing animation, texts only)

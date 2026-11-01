@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
+import { clockTemplate, glyphTemplate } from './glyphs'
 import { COLORS, LEVELS, TEMPLATES, beadCount, cellsToFill, emptyBoard, isComplete, nextTemplate, place, progress, startSpeech, winSpeech } from './logic'
 
 describe('levels and templates', () => {
@@ -13,8 +14,8 @@ describe('levels and templates', () => {
     expect(TEMPLATES[2].length).toBeGreaterThanOrEqual(12)
     expect(TEMPLATES[4].length).toBeGreaterThanOrEqual(15)
     expect(TEMPLATES[5].length).toBeGreaterThanOrEqual(15)
-    for (const t of TEMPLATES[5]) expect(cellsToFill(t).length, t.name).toBeGreaterThan(90)
-    for (const t of TEMPLATES[4]) expect(cellsToFill(t).length, t.name).toBeGreaterThan(60)
+    for (const t of TEMPLATES[5].filter((t) => !t.kind)) expect(cellsToFill(t).length, t.name).toBeGreaterThan(90)
+    for (const t of TEMPLATES[4].filter((t) => !t.kind)) expect(cellsToFill(t).length, t.name).toBeGreaterThan(60)
   })
 
   it('every template fits its board, uses only known colour codes and has beads to place', () => {
@@ -104,5 +105,34 @@ describe('next template and speech', () => {
     expect(startSpeech(1)).toEqual(['beads.start'])
     expect(startSpeech(3)).toEqual(['beads.free'])
     expect(winSpeech(() => 0)).toEqual(['praise.1'])
+  })
+})
+
+describe('letters, digits and times as templates', () => {
+  it('every board with templates offers letters, digits and (from level 2) clocks', () => {
+    for (const level of [1, 2, 4, 5]) {
+      const names = TEMPLATES[level].map((t) => t.name)
+      for (const ch of 'AJSZ0589') expect(names).toContain(`glyph-${ch}`)
+    }
+    for (const level of [2, 4, 5]) expect(TEMPLATES[level].some((t) => t.kind === 'time')).toBe(true)
+    expect(TEMPLATES[5].some((t) => t.name === 'digital-3:00')).toBe(true)
+    expect(TEMPLATES[1].some((t) => t.kind === 'time')).toBe(false)
+  })
+  it('draws every glyph recognisably: the same glyph has the same shape at every scale', () => {
+    const a8 = glyphTemplate('T', 8).rows.join('\n')
+    expect(a8).toContain('TTTTT'.replace(/T/g, glyphTemplate('T', 8).rows[0].replace(/\./g, '')[0]))
+    expect(glyphTemplate('I', 20).rows.filter((r) => /[^.]/.test(r))).toHaveLength(14) // 7 rows scaled by 2
+    expect(glyphTemplate('I', 8).rows.filter((r) => /[^.]/.test(r))).toHaveLength(7)
+  })
+  it('clock hands point the right way', () => {
+    const rows = clockTemplate(16, 3, 0).rows
+    const mid = rows[8] // the hour hand points right at 3:00
+    expect(mid.slice(9, 12)).toMatch(/R/)
+    expect(rows[3].includes('V')).toBe(true) // the minute hand points up
+  })
+  it('picks a kind first so that pictures are not drowned by glyphs', () => {
+    const kinds = new Set<string>()
+    for (let seed = 1; seed < 80; seed++) kinds.add(TEMPLATES[2][nextTemplate(2, createRng(seed))].kind ?? 'picture')
+    expect(kinds).toEqual(new Set(['picture', 'glyph', 'time']))
   })
 })

@@ -1,7 +1,9 @@
 import bigTemplates from './templates.generated.json'
+import { DIGITAL_TIMES, clockTemplates, digitalTemplate, glyphTemplates } from './glyphs'
 export type Cell = string | null
 export type Board = Cell[][]
-export interface Template { name: string; rows: string[] }
+/** `kind`: 'picture' (default), 'glyph' (letters and digits) or 'time' (clocks); the game picks the kind first, so pictures are not drowned by 36 glyphs. */
+export interface Template { name: string; rows: string[]; kind?: 'picture' | 'glyph' | 'time' }
 export interface LevelSpec { size: number; template: boolean; hint: 'marks' | 'preview' | 'none' }
 
 /** Bead colour codes (used in the template drawings) and their colours. */
@@ -46,6 +48,10 @@ export const TEMPLATES: Record<number, Template[]> = {
 TEMPLATES[2].push(...generated['12'])
 TEMPLATES[4] = generated['16']
 TEMPLATES[5] = generated['20']
+// Letters, digits and times, for every board with a template.
+for (const [level, size] of [[1, 8], [2, 12], [4, 16], [5, 20]] as const) TEMPLATES[level].push(...glyphTemplates(size))
+for (const [level, size] of [[2, 12], [4, 16], [5, 20]] as const) TEMPLATES[level].push(...clockTemplates(size, level > 2))
+TEMPLATES[5].push(...DIGITAL_TIMES.map((t) => digitalTemplate(t, 20)))
 
 export const emptyBoard = (size: number): Board => Array.from({ length: size }, () => Array<Cell>(size).fill(null))
 
@@ -73,7 +79,10 @@ export function isComplete(board: Board, t: Template): boolean {
 }
 
 export function nextTemplate(level: number, rng: () => number, previous?: number): number {
-  const choices = TEMPLATES[level].map((_, i) => i).filter((i) => i !== previous)
+  const all = TEMPLATES[level]
+  const kinds = [...new Set(all.map((t) => t.kind ?? 'picture'))]
+  const kind = kinds[Math.floor(rng() * kinds.length)]
+  const choices = all.map((_, i) => i).filter((i) => i !== previous && (all[i].kind ?? 'picture') === kind)
   return choices[Math.floor(rng() * choices.length)]
 }
 

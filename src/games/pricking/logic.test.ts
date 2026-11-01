@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
-import { LEVELS, MOTIFS, SCALE, levelDots, nextMotif, polygonLength, sampleDots, startSpeech, winSpeech } from './logic'
+import { beforeAll } from 'vitest'
+import { loadLocale } from '../../core/i18n/i18n'
+import { clockStrokes } from './glyphs'
+import { ALL_MOTIFS, LEVELS, MOTIFS, SCALE, emojiOf, levelDots, motifKind, nextMotif, polygonLength, sampleDots, sampleOpen, startSpeech, strokesOf, winSpeech } from './logic'
 
 describe('motifs', () => {
   it('all have a closed outline with enough corners, inside the 0 to 100 drawing space', () => {
@@ -91,5 +94,52 @@ describe('next motif and speech', () => {
   it('builds speech keys (texts only until the audio is approved)', () => {
     expect(startSpeech()).toEqual(['pricking.start'])
     expect(winSpeech(() => 0)).toEqual(['praise.1'])
+  })
+})
+
+describe('letters, digits and clocks', () => {
+  beforeAll(async () => { await loadLocale('de') })
+
+  it('has 26 letters, 10 digits and 24 clock times next to the shapes', () => {
+    const names = Object.keys(ALL_MOTIFS)
+    expect(names.filter((n) => n.startsWith('letter-'))).toHaveLength(26)
+    expect(names.filter((n) => n.startsWith('digit-'))).toHaveLength(10)
+    expect(names.filter((n) => n.startsWith('clock-'))).toHaveLength(24)
+    expect(motifKind('clock-3-30')).toBe('clock')
+    expect(motifKind('star')).toBe('shape')
+  })
+
+  it('keeps every stroke inside the drawing space and gives every motif a picture', () => {
+    for (const [name, m] of Object.entries(ALL_MOTIFS)) {
+      for (const s of strokesOf(m)) for (const q of s.pts) {
+        expect(q.x, name).toBeGreaterThanOrEqual(0); expect(q.x, name).toBeLessThanOrEqual(100)
+        expect(q.y, name).toBeGreaterThanOrEqual(0); expect(q.y, name).toBeLessThanOrEqual(100)
+      }
+      expect(emojiOf(m), name).toMatch(/^[0-9A-F-]+$/)
+    }
+  })
+
+  it('every motif has enough dots on every level and the dots never touch', () => {
+    for (const [name, m] of Object.entries(ALL_MOTIFS)) {
+      for (const [i, level] of LEVELS.entries()) {
+        const dots = levelDots(m, level)
+        expect(dots.length, `${name} level ${i + 1}`).toBeGreaterThanOrEqual(5)
+        for (let a = 0; a < dots.length; a++) for (let b = a + 1; b < dots.length; b++)
+          expect(Math.hypot(dots[a].x - dots[b].x, dots[a].y - dots[b].y), `${name} level ${i + 1} dots ${a},${b}`).toBeGreaterThanOrEqual(level.radius * 2)
+      }
+    }
+  })
+
+  it('samples open lines including both ends', () => {
+    const d = sampleOpen([{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }], 5)
+    expect(d[0]).toEqual({ x: 0, y: 0 })
+    expect(d[4]).toEqual({ x: 10, y: 10 })
+    expect(d[2]).toEqual({ x: 10, y: 0 })
+  })
+
+  it('the clock hands show the time', () => {
+    const [, minute, hour] = clockStrokes(3, 0)
+    expect(hour.pts[1].x).toBeGreaterThan(60) // 3 o'clock: the short hand points right
+    expect(Math.abs(minute.pts[1].x - 50)).toBeLessThan(0.001) // the long hand points up
   })
 })
