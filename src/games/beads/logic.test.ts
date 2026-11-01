@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
 import { clockTemplate, glyphTemplate } from './glyphs'
-import { COLORS, LEVELS, TEMPLATES, beadCount, cellsToFill, emptyBoard, isComplete, nextTemplate, place, progress, startSpeech, winSpeech } from './logic'
+import { COLORS, LEVELS, TEMPLATES, beadCount, isValidBoard, cellsToFill, emptyBoard, isComplete, nextTemplate, place, progress, startSpeech, winSpeech } from './logic'
 
 describe('levels and templates', () => {
   it('boards grow from 8x8 to 20x20; levels 3 and 6 are free, the others use templates', () => {
@@ -134,5 +134,17 @@ describe('letters, digits and times as templates', () => {
     const kinds = new Set<string>()
     for (let seed = 1; seed < 80; seed++) kinds.add(TEMPLATES[2][nextTemplate(2, createRng(seed))].kind ?? 'picture')
     expect(kinds).toEqual(new Set(['picture', 'glyph', 'time']))
+  })
+})
+
+describe('saved boards', () => {
+  it('are only accepted with the right shape and known colours', () => {
+    const ok = place(emptyBoard(8), 1, 2, Object.keys(COLORS)[0])
+    expect(isValidBoard(ok, 8)).toBe(true)
+    expect(isValidBoard(emptyBoard(8), 10)).toBe(false)
+    expect(isValidBoard([...ok.slice(0, 7), ok[7].slice(0, 5)], 8)).toBe(false) // a short row
+    expect(isValidBoard(ok.map((r, y) => (y === 0 ? r.map(() => 'nope') : r)), 8)).toBe(false)
+    expect(isValidBoard(null, 8)).toBe(false)
+    expect(isValidBoard('x', 8)).toBe(false)
   })
 })
