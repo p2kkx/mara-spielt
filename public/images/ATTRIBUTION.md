@@ -56,6 +56,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F3A8.svg` – artist palette
 - `1F3A9.svg` – Hut
 - `1F3AF.svg` – bullseye
+- `1F3B4.svg` – flower playing cards
 - `1F3B5.svg` – musical note
 - `1F3B6.svg` – musical notes
 - `1F3B8.svg` – guitar
