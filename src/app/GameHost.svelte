@@ -30,7 +30,7 @@
       store.update((save) => {
         const prof = save.profiles.find((x) => x.id === p.id)!
         const g = (prof.games[gameId] ??= { highestLevel: 1, successes: {} })
-        g.state = s
+        g.state = $state.snapshot(s) // plain data, never a reactive proxy
       })
     },
     rng: createRng(seed === null ? undefined : Number(seed)),

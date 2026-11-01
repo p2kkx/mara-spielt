@@ -126,3 +126,16 @@ describe('persistence switch (consent)', () => {
     expect(store.get().profiles).toHaveLength(1)
   })
 })
+
+
+describe('saved game state', () => {
+  it('survives later updates even when a game stored a Proxy (like a Svelte $state array)', () => {
+    const store = createStore(fakeBackend())
+    const p = addProfile(store, 'Mia', '1F984')
+    const board = new Proxy([[1, 2], [3, 4]], {})
+    store.update((s) => { s.profiles[0].games.beads = { highestLevel: 1, successes: {}, state: { board } } })
+    expect(() => store.update((s) => { s.profiles[0].stars += 1 })).not.toThrow()
+    expect(store.get().profiles.find((x) => x.id === p.id)!.stars).toBe(1)
+    expect(JSON.parse(store.exportJson()).profiles[0].games.beads.state.board).toEqual([[1, 2], [3, 4]])
+  })
+})
