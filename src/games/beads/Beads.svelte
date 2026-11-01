@@ -25,6 +25,8 @@
   let celebrations = $state(0)
   let offer = $state(false)
   let busy = false
+  /** Free mode: the board last ironed, so ironing the same board again gives no new star. */
+  let lastIroned = ''
   let alive = true
   let saveTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -83,6 +85,9 @@
   async function finishFree() {
     if (busy || offer) return
     if (beadCount(board) === 0) { api.jingle('gentle'); return } // nothing to iron yet
+    const key = JSON.stringify(board)
+    if (key === lastIroned) { api.jingle('gentle'); return } // same picture as before: no new star
+    lastIroned = key
     await reward()
   }
 
