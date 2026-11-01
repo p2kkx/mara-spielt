@@ -1,3 +1,4 @@
+import { praiseKey } from '../shared/praise'
 import thingsData from '../../content/things.json'
 
 export interface Rect { x: number; y: number; w: number; h: number }
@@ -67,4 +68,4 @@ export function hitSlot(point: { x: number; y: number }, slots: Rect[], reach = 
 /* One clip per sentence. shadow.* and say.* are texts only until the audio is approved. */
 export const askSpeech = (): string[] => ['shadow.ask']
 export const matchSpeech = (word: string): string[] => [`say.${word}`]
-export const winSpeech = (rng: () => number): string[] => [`praise.${Math.floor(rng() * 6) + 1}`]
+export const winSpeech = (rng: () => number): string[] => [praiseKey(rng)]

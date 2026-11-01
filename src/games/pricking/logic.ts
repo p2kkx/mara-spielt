@@ -1,3 +1,5 @@
+import { thingKey } from '../shared/thingSpeech'
+import { praiseKey } from '../shared/praise'
 import { glyphMotifs } from './glyphs'
 
 export interface Point { x: number; y: number }
@@ -214,4 +216,5 @@ export function nextMotif(rng: () => number, previous?: string): string {
 
 /* Texts only until the audio is approved. */
 export const startSpeech = (): string[] => ['pricking.start']
-export const winSpeech = (rng: () => number): string[] => [`praise.${Math.floor(rng() * 6) + 1}`]
+/** A praise clip, then the name of the finished motif. */
+export const winSpeech = (rng: () => number, motif?: string): string[] => [praiseKey(rng), ...(motif ? [thingKey(motif)!] : [])]

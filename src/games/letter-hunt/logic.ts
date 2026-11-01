@@ -1,3 +1,4 @@
+import { praiseKey } from '../shared/praise'
 import { LETTERS, type Example } from '../../content/letters'
 
 export type KeyResult = 'correct' | 'wrong' | 'ignored'
@@ -28,11 +29,10 @@ export function nextTarget(rng: () => number, previous?: string, pool: readonly 
  * Keys are produced by scripts/generate_speech.py.
  */
 
-const PRAISE_COUNT = 6
 
 /** After a correct key: a separate praise clip, then the sentence clip "M wie Maus." */
 export function successSpeech(example: Example, rng: () => number): string[] {
-  return [`praise.${Math.floor(rng() * PRAISE_COUNT) + 1}`, `intro.${example.word}`]
+  return [praiseKey(rng), `intro.${example.word}`]
 }
 
 /** Level 1: any letter pressed is simply introduced, without praise. */

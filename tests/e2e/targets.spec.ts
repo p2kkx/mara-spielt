@@ -4,7 +4,7 @@ import { createProfile } from './helpers'
 /** Every game and level: all things to click or drag are at least 64 logical px and inside the stage. */
 const GAMES: [string, number][] = [
   ['letter-hunt', 5], ['numbers', 4], ['anlaut', 3], ['guess', 3], ['balloons', 3], ['coloring', 2],
-  ['memory', 5], ['puzzle', 4], ['shadow', 3], ['dig', 3], ['pricking', 4], ['beads', 6],
+  ['memory', 5], ['puzzle', 7], ['shadow', 3], ['dig', 4], ['pricking', 4], ['beads', 6],
   ['leftright', 3], ['mouse', 4], ['clock', 3], ['calendar', 3],
 ]
 const MIN = 64
@@ -30,7 +30,7 @@ test('every interactive element of every game and level is big enough and on the
         )
       for (const f of found) {
         if (f.w === 0 || f.h === 0) continue
-        const smallOnPurpose = id === 'beads' && level >= 4 // big bead boards have more, smaller pegs
+        const smallOnPurpose = (id === 'beads' && level >= 4) || (id === 'puzzle' && level >= 6) // big bead boards and 48/96-piece puzzles have more, smaller parts
         if (!smallOnPurpose && Math.min(f.w, f.h) < MIN - 1) problems.push(`${id} level ${level}: ${f.name} is ${Math.round(f.w)}x${Math.round(f.h)}`)
         if (f.x < stage.x - 1 || f.y < stage.y - 1 || f.x + f.w > stage.x + stage.width + 1 || f.y + f.h > stage.y + stage.height + 1) {
           if (!(id === 'balloons')) problems.push(`${id} level ${level}: ${f.name} is outside the stage`)

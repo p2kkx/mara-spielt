@@ -64,6 +64,8 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F405.svg` – tiger
 - `1F409.svg` – dragon
 - `1F40A.svg` – Krokodil
+- `1F40C.svg` – snail
+- `1F40D.svg` – snake
 - `1F411.svg` – colouring picture
 - `1F412.svg` – monkey
 - `1F413.svg` – Hahn

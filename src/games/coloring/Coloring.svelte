@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { praiseKey } from '../shared/praise'
   import { onDestroy, onMount, untrack } from 'svelte'
   import categories from '../../content/coloring.json'
   import { spokenText } from '../../core/i18n/i18n'
@@ -172,7 +173,7 @@
     finishing = true
     celebrations++
     const { offerNextLevel } = api.success()
-    api.speak([`praise.${Math.floor(api.rng() * 6) + 1}`])
+    api.speak([praiseKey(api.rng)])
     await sleep(2500)
     finishing = false
     if (!alive) return

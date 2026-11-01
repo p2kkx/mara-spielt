@@ -1,3 +1,4 @@
+import { praiseKey } from '../shared/praise'
 export type Side = 'left' | 'right'
 /** `help`: the right side pulses. `keys`: the task asks for the arrow keys (clicking works too). */
 export interface LevelSpec { help: boolean; keys: boolean }
@@ -21,4 +22,4 @@ export function nextSide(rng: () => number, history: Side[]): Side {
 
 export const askSpeech = (level: number, side: Side): string[] => [`leftright.${LEVELS[level - 1].keys ? 'key' : 'ask'}.${side}`]
 export const hintSpeech = (side: Side): string[] => ['hint.not_quite', `leftright.hint.${side}`]
-export const winSpeech = (rng: () => number): string[] => [`praise.${Math.floor(rng() * 6) + 1}`]
+export const winSpeech = (rng: () => number): string[] => [praiseKey(rng)]

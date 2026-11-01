@@ -11,3 +11,8 @@ export function tileLayout(n: number): { cols: number; size: number } {
   }
   return best
 }
+
+/** At most 5 columns × 3 rows of tiles per page; more games get arrows to turn the page. */
+export const PAGE = { cols: 5, rows: 3, size: 15 }
+export const pageCount = (n: number): number => Math.max(1, Math.ceil(n / PAGE.size))
+export const pageOf = <T>(items: T[], page: number): T[] => items.slice(page * PAGE.size, (page + 1) * PAGE.size)

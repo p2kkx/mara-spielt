@@ -82,7 +82,8 @@
     api.speak(askSpeech(kind))
   }
 
-  const stepY = (i: number) => 400 + i * 100
+  const STEP = 56
+  const stepY = (i: number) => 400 + i * STEP
 </script>
 
 <svelte:window oncontextmenu={(e) => e.preventDefault()} />
@@ -116,7 +117,7 @@
   {/each}
 
   {#if kind === 'wheel'}
-    <div class="track" style:top="{stepY(0) - 40}px" style:height="{(TRACK_STEPS - 1) * 100 + 80}px"></div>
+    <div class="track" style:top="{stepY(0) - 40}px" style:height="{(TRACK_STEPS - 1) * STEP + 80}px"></div>
     <img class="goal" data-testid="goal" src={img('2B50')} alt="" style:top="{stepY(wheelGoal) - 55}px" />
     <div class="ball" data-testid="ball" style:top="{stepY(wheel.pos) - 40}px"></div>
   {/if}

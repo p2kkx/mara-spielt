@@ -124,3 +124,37 @@ test('letters, digits and clock times are templates too', async ({ page }) => {
   expect(seen.has('glyph')).toBe(true)
   expect(seen.has('clock')).toBe(true)
 })
+
+test('hovering a peg marks the same cell in the preview', async ({ page }) => {
+  await openBeads(page, 2)
+  await page.mouse.move(2, 2) // not above a peg
+  await expect(page.getByTestId('preview-here')).toHaveCount(0)
+  const peg = page.getByTestId('peg-3-2')
+  const b = (await peg.boundingBox())!
+  await page.mouse.move(b.x + 5, b.y + 5)
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+  await expect(page.getByTestId('preview-here')).toHaveCount(1)
+  await page.mouse.move(5, 5)
+  await expect(page.getByTestId('preview-here')).toHaveCount(0)
+})
+
+test('on the small and the big template level the pegs of the picture are already tinted', async ({ page }) => {
+  await createProfile(page, 'Mia')
+  const open = async (level: number) => {
+    await page.goto(`?seed=1#/game/beads/${level}`)
+    await expect(page.getByTestId('beads')).toBeVisible()
+  }
+  for (const level of [1, 2]) {
+    await open(level)
+    expect(await page.locator('[data-testid^="tint-"]').count(), `level ${level}`).toBeGreaterThan(5)
+  }
+  await open(4)
+  await expect(page.locator('[data-testid^="tint-"]')).toHaveCount(0)
+  // a placed bead covers its tint
+  await open(1)
+  const first = page.locator('[data-testid^="tint-"]').first()
+  const id = (await first.getAttribute('data-testid'))!.replace('tint-', '')
+  const before = await page.locator('[data-testid^="tint-"]').count()
+  await page.getByTestId(`peg-${id}`).click()
+  await expect(page.locator('[data-testid^="tint-"]')).toHaveCount(before - 1)
+})

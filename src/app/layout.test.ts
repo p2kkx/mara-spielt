@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { REGION, tileLayout } from './layout'
+import { PAGE, REGION, pageCount, pageOf, tileLayout } from './layout'
 
 describe('tileLayout', () => {
   it('keeps the big tiles for a few games', () => {
@@ -23,5 +23,15 @@ describe('tileLayout', () => {
 
   it('shrinks smoothly: more games never give bigger tiles', () => {
     for (let n = 2; n <= 24; n++) expect(tileLayout(n).size).toBeLessThanOrEqual(tileLayout(n - 1).size)
+  })
+
+  it('shows at most 5 x 3 tiles per page and counts the pages', () => {
+    expect(pageCount(1)).toBe(1)
+    expect(pageCount(15)).toBe(1)
+    expect(pageCount(16)).toBe(2)
+    const items = Array.from({ length: 16 }, (_, i) => i)
+    expect(pageOf(items, 0)).toHaveLength(15)
+    expect(pageOf(items, 1)).toEqual([15])
+    expect(tileLayout(PAGE.size).cols).toBeLessThanOrEqual(PAGE.cols)
   })
 })

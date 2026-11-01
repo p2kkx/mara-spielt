@@ -1,3 +1,4 @@
+import { PRAISE_COUNT } from '../games/shared/praise'
 /// <reference types="node" />
 import { existsSync, readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -18,7 +19,7 @@ describe('speech coverage (de)', () => {
     }
     for (const k of ['hint.not_quite', 'hint.glow', 'balloon.gone', 'balloon.new', 'phrase.press_any', 'phrase.next_level', 'ui.back', 'ui.stars', 'ui.new_profile', 'game.letter-hunt.title']) need(k)
     for (let i = 1; i <= 5; i++) need(`level.letter-hunt.${i}`)
-    for (let i = 1; i <= 6; i++) need(`praise.${i}`)
+    for (let i = 1; i <= PRAISE_COUNT; i++) need(`praise.${i}`)
     expect(missing).toEqual([])
   })
 

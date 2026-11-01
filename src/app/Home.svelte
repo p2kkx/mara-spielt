@@ -1,19 +1,22 @@
 <script lang="ts">
   import { t } from '../core/i18n/i18n'
   import { games } from '../games/registry'
-  import { REGION, tileLayout } from './layout'
+  import { PAGE, REGION, pageCount, pageOf, tileLayout } from './layout'
   import BackButton from './BackButton.svelte'
-  import { currentProfile, app, go, img } from './state.svelte'
+  import { currentProfile, app, go, homeNav, img } from './state.svelte'
   import { speakOn } from './speakOn'
 
   const stars = $derived((app.save, currentProfile()?.stars ?? 0))
-  const layout = tileLayout(games.length)
+  const pages = pageCount(games.length)
+  const layout = tileLayout(Math.min(games.length, PAGE.size))
+  const page = $derived(Math.min(homeNav.page, pages - 1))
+  const turn = (d: number) => { homeNav.page = (page + d + pages) % pages }
 </script>
 
 <BackButton to={{ name: 'profiles' }} />
 <main>
   <div class="tiles" style:gap="{REGION.gap}px" style:width="{layout.cols * layout.size + (layout.cols - 1) * REGION.gap}px">
-    {#each games as g (g.id)}
+    {#each pageOf(games, page) as g (g.id)}
       <button
         class="tile"
         style:width="{layout.size}px"
@@ -30,6 +33,17 @@
       </button>
     {/each}
   </div>
+  {#if pages > 1}
+    <button class="arrow prev" data-testid="page-prev" aria-label={t('ui.page.prev')} onclick={() => turn(-1)} use:speakOn={['ui.page.prev']}>
+      <img src={img('27A1')} alt="" />
+    </button>
+    <button class="arrow next" data-testid="page-next" aria-label={t('ui.page.next')} onclick={() => turn(1)} use:speakOn={['ui.page.next']}>
+      <img src={img('27A1')} alt="" />
+    </button>
+    <div class="dots" data-testid="page-dots" role="status" aria-label="{page + 1} / {pages}">
+      {#each Array.from({ length: pages }, (_, i) => i) as i}<span class:on={i === page}></span>{/each}
+    </div>
+  {/if}
   <div class="stars" role="status" aria-label={t('ui.stars')} data-testid="stars">
     <img src={img('2B50')} alt="" /><span>{stars}</span>
   </div>
@@ -42,6 +56,14 @@
   main { height: 100%; display: grid; place-items: center; }
   .tiles { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 60px; }
   .tiles :global(.tile img) { width: var(--pic); height: var(--pic); }
+  .arrow { position: absolute; top: 460px; width: 110px; height: 110px; border-radius: 50%; background: var(--brand-soft); box-shadow: 0 8px 0 var(--brand); display: grid; place-items: center; }
+  .arrow img { width: 70px; height: 70px; }
+  .arrow.prev { left: 24px; }
+  .arrow.prev img { transform: scaleX(-1); }
+  .arrow.next { right: 24px; }
+  .dots { position: absolute; bottom: 40px; left: 0; right: 0; display: flex; justify-content: center; gap: 18px; }
+  .dots span { width: 22px; height: 22px; border-radius: 50%; background: var(--brand-soft); }
+  .dots span.on { background: var(--brand); }
   .stars { position: absolute; top: 40px; right: 60px; display: flex; align-items: center; gap: 12px; font-size: 80px; font-weight: 600; }
   .stars img { width: 100px; height: 100px; }
   .lock { position: absolute; bottom: 32px; right: 32px; width: 96px; height: 96px; border-radius: 50%; background: var(--brand-soft); display: grid; place-items: center; }

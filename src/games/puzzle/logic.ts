@@ -1,19 +1,24 @@
+import { praiseKey } from '../shared/praise'
 export interface Rect { x: number; y: number; w: number; h: number }
-export interface LevelSpec { cols: number; rows: number; ghost: boolean }
+/** `jigsaw`: pieces have tabs and notches; otherwise they are plain rectangles. */
+export interface LevelSpec { cols: number; rows: number; ghost: boolean; jigsaw?: boolean }
 
-/** 4, 6, 9 and 12 pieces. Only the first level shows a faint picture on the board. */
+/** 4, 6, 9, 12 pieces (rectangles), then 24, 48 and 96 with real puzzle-piece shapes. Only the first level shows a faint picture on the board. */
 export const LEVELS: LevelSpec[] = [
   { cols: 2, rows: 2, ghost: true },
   { cols: 3, rows: 2, ghost: false },
   { cols: 3, rows: 3, ghost: false },
   { cols: 4, rows: 3, ghost: false },
+  { cols: 4, rows: 6, ghost: false, jigsaw: true },
+  { cols: 6, rows: 8, ghost: false, jigsaw: true },
+  { cols: 8, rows: 12, ghost: false, jigsaw: true },
 ]
 
 /** Stage coordinates (1600×1000): the board on the left, a tray with the loose pieces on the right. */
 export const BOARD: Rect = { x: 60, y: 230, w: 600, h: 600 }
 export const TRAY: Rect = { x: 720, y: 330, w: 840, h: 630 }
 /** The whole picture as a small reference above the tray, so the child always sees what to build. */
-export const PREVIEW: Rect = { x: 1400, y: 165, w: 160, h: 160 }
+export const PREVIEW: Rect = { x: 1400, y: 150, w: 160, h: 160 }
 /** How close (px) a dropped piece must be to its slot to snap in. Generous, for small hands. */
 export const SNAP = 80
 
@@ -122,7 +127,7 @@ export const isComplete = (placed: boolean[]): boolean => placed.length > 0 && p
 
 /** After a finished puzzle: a praise clip, then the sentence clip "M wie Maus." */
 export function completionSpeech(word: string, rng: () => number): string[] {
-  return [`praise.${Math.floor(rng() * 6) + 1}`, `intro.${word}`]
+  return [praiseKey(rng), `intro.${word}`]
 }
 
 /**
@@ -135,4 +140,55 @@ export function hintFor(classes: number[], slots: (number | null)[]): { slot: nu
   if (slot < 0) return null
   const piece = classes.findIndex((c, i) => slots[i] === null && c === classes[slot])
   return piece < 0 ? null : { slot, piece }
+}
+
+/** Sign of every inner edge, fixed per level: +1 = the tab points right/down, -1 = left/up. */
+function edgeSign(level: number, kind: 'v' | 'h', col: number, row: number): 1 | -1 {
+  let x = (level * 73856093) ^ (col * 19349663) ^ (row * 83492791) ^ (kind === 'v' ? 0x5bd1e995 : 0x1b873593)
+  x = Math.imul(x ^ (x >>> 15), 0x2c1b3c6d)
+  x = Math.imul(x ^ (x >>> 12), 0x297a2d39)
+  return ((x ^ (x >>> 15)) & 1) === 0 ? 1 : -1
+}
+
+/** Extra room around a jigsaw piece for its tabs. */
+export const tabMargin = (spec: LevelSpec, board: Rect = BOARD): number => {
+  const { w, h } = pieceSize(spec, board)
+  return Math.ceil(Math.min(w, h) * 0.27) + 1
+}
+
+/**
+ * CSS `path()` of a jigsaw piece in the coordinates of its box (cell plus `tabMargin` on all sides).
+ * Neighbours get opposite signs on their shared edge, so a tab always fits the notch next to it.
+ */
+export function jigsawPath(spec: LevelSpec, index: number, level: number, board: Rect = BOARD): string {
+  const { w, h } = pieceSize(spec, board)
+  const m = tabMargin(spec, board)
+  const d = Math.min(w, h) * 0.24
+  const col = index % spec.cols
+  const row = Math.floor(index / spec.cols)
+  const right = col < spec.cols - 1 ? edgeSign(level, 'v', col, row) : 0
+  const left = col > 0 ? -edgeSign(level, 'v', col - 1, row) : 0
+  const bottom = row < spec.rows - 1 ? edgeSign(level, 'h', col, row) : 0
+  const top = row > 0 ? -edgeSign(level, 'h', col, row - 1) : 0
+  const f = (n: number) => Math.round(n * 100) / 100
+  const out: string[] = [`M ${m} ${m}`]
+  // One side: from a to b, outward normal n, sign 1 tab / -1 notch / 0 flat.
+  const side = (ax: number, ay: number, bx: number, by: number, nx: number, ny: number, sign: number) => {
+    const L = Math.hypot(bx - ax, by - ay)
+    const dx = (bx - ax) / L
+    const dy = (by - ay) / L
+    const P = (u: number, v: number) => `${f(ax + dx * u * L + nx * v * d * sign)} ${f(ay + dy * u * L + ny * v * d * sign)}`
+    if (sign === 0) { out.push(`L ${f(bx)} ${f(by)}`); return }
+    out.push(`L ${P(0.38, 0)}`)
+    out.push(`C ${P(0.42, 0)} ${P(0.34, 0.55)} ${P(0.36, 0.8)}`)
+    out.push(`C ${P(0.38, 1.15)} ${P(0.62, 1.15)} ${P(0.64, 0.8)}`)
+    out.push(`C ${P(0.66, 0.55)} ${P(0.58, 0)} ${P(0.62, 0)}`)
+    out.push(`L ${f(bx)} ${f(by)}`)
+  }
+  side(m, m, m + w, m, 0, -1, top)
+  side(m + w, m, m + w, m + h, 1, 0, right)
+  side(m + w, m + h, m, m + h, 0, 1, bottom)
+  side(m, m + h, m, m, -1, 0, left)
+  out.push('Z')
+  return out.join(' ')
 }

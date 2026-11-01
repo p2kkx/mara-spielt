@@ -10,6 +10,9 @@ export const puzzle: GameModule = {
     { id: 2, icon: '1F337', labelKey: 'level.puzzle.2' },
     { id: 3, icon: '1F33B', labelKey: 'level.puzzle.3' },
     { id: 4, icon: '1F333', labelKey: 'level.puzzle.4' },
+    { id: 5, icon: '1F984', labelKey: 'level.puzzle.5' },
+    { id: 6, icon: '1F680', labelKey: 'level.puzzle.6' },
+    { id: 7, icon: '1F451', labelKey: 'level.puzzle.7' },
   ],
   component: Puzzle,
 }

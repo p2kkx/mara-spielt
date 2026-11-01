@@ -3,7 +3,7 @@
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
-  import { LEVELS, angleFromPoint, askSpeech, digital, handAngles, hintSpeech, randomTime, sameTime, snapHour, snapMinute, startTime, turn, winSpeech, type Time } from './logic'
+  import { LEVELS, angleFromPoint, askSpeech, digital, handAngles, hintSpeech, matches, randomTime, snapHour, snapMinute, startTime, turn, winSpeech, type Time } from './logic'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
@@ -32,6 +32,7 @@
   const hourTip = $derived(tip(angles.hour, HOUR_LEN))
   const minuteTip = $derived(tip(angles.minute, MINUTE_LEN))
   const numbers = Array.from({ length: 12 }, (_, i) => ({ n: i + 1, ...tip((i + 1) * 30, R - 55) }))
+  const dayNumbers = Array.from({ length: 12 }, (_, i) => ({ n: i + 13, ...tip((i + 1) * 30, R - 128) }))
   const ticks = Array.from({ length: 60 }, (_, i) => ({ a: tip(i * 6, R - (i % 5 === 0 ? 24 : 12)), b: tip(i * 6, R), big: i % 5 === 0 }))
 
   onMount(() => { api.speak(askSpeech(target)) })
@@ -85,7 +86,7 @@
   async function check() {
     clearTimeout(checkTimer)
     if (busy || offer) return
-    if (!sameTime(time, target)) {
+    if (!matches(time, target)) {
       api.jingle('gentle')
       api.speak(hintSpeech(time, target))
       return
@@ -119,6 +120,10 @@
     {/each}
     {#each numbers as n}
       <text x={n.x} y={n.y} text-anchor="middle" dominant-baseline="central" font-size="64" font-weight="600" fill="#444">{n.n}</text>
+    {/each}
+
+    {#each dayNumbers as n}
+      <text x={n.x} y={n.y} text-anchor="middle" dominant-baseline="central" font-size="36" font-weight="600" fill="#2b7bd6" opacity="0.8" data-testid="day-number">{n.n}</text>
     {/each}
 
     <g data-testid="hand-minute" class:hidden={!spec.both} class:sel={selected === 'minute'}>

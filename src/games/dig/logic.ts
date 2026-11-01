@@ -1,20 +1,12 @@
+import { praiseKey } from '../shared/praise'
 export type Dir = 'up' | 'down' | 'left' | 'right'
 export interface Maze { cols: number; rows: number; start: { x: number; y: number }; goal: { x: number; y: number }; walls: boolean[][] }
 export interface State { x: number; y: number; moves: number; bumps: number }
 export type StepResult = 'moved' | 'blocked' | 'ignored' | 'goal'
 export interface LevelDef { allowed: Dir[]; mazes: string[][] }
 
-/** S start, G goal, # stone, . free. Level 1 only → , level 2 → and ↓, level 3 all four arrows. */
+/** S start, G goal, # stone, . free. Both maze levels use all four arrows; level 2 has bigger mazes. */
 export const LEVELS: LevelDef[] = [
-  { allowed: ['right'], mazes: [['......', 'S....G', '......'], ['.....', '.....', 'S...G'], ['S......G', '........', '........']] },
-  {
-    allowed: ['right', 'down'],
-    mazes: [
-      ['S..#.', '.#...', '...#.', '##..G'],
-      ['S.#..', '..#.#', '....G'],
-      ['S....', '.###.', '.#...', '...#G'],
-    ],
-  },
   {
     allowed: ['up', 'down', 'left', 'right'],
     mazes: [
@@ -23,7 +15,18 @@ export const LEVELS: LevelDef[] = [
       ['S....#', '####.#', '....G#'],
     ],
   },
+  {
+    allowed: ['up', 'down', 'left', 'right'],
+    mazes: [
+      ['S.#.....', '..#.###.', '..#...#.', '.####.#.', '......#G', '.####...'],
+      ['S...#...', '.##.#.#.', '.#..#.#.', '.#.##.#.', '.#....#G', '.######.'],
+      ['.....S..', '.####.#.', '.#....#.', '.#.####.', '...#..G.', '.#...#..'],
+    ],
+  },
 ]
+
+/** What each level of the game is: mazes, or the snake (one step per key press / slowly creeping). */
+export const LEVEL_KINDS = ['maze', 'maze', 'snake-manual', 'snake-auto'] as const
 
 const STEP: Record<Dir, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }
 
@@ -80,4 +83,4 @@ export function pickMaze(level: number, rng: () => number, previous?: number): n
 /* One clip per sentence; dig.* are texts only until the audio is approved. */
 export const startSpeech = (): string[] => ['dig.start']
 export const hintSpeech = (): string[] => ['dig.hint']
-export const winSpeech = (rng: () => number): string[] => [`praise.${Math.floor(rng() * 6) + 1}`]
+export const winSpeech = (rng: () => number): string[] => [praiseKey(rng)]

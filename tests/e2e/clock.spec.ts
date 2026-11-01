@@ -61,3 +61,36 @@ test('level 2: both hands are needed for half hours', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect.poll(() => stars(page), { timeout: 5000 }).toBe(1)
 })
+
+test('the dial also shows 13..24 and level 4 gives the 24-hour tip after a wrong hour', async ({ page }) => {
+  await open(page, 4)
+  await expect(page.getByTestId('day-number')).toHaveCount(12)
+  const solve = async () => {
+    const target = (await attr(page, 'data-target'))!
+    const [h, m] = target.split(':').map(Number)
+    for (let i = 0; i < 12 && Number((await attr(page, 'data-time'))!.split(':')[0]) !== ((h - 1) % 12) + 1; i++) await page.keyboard.press('ArrowRight')
+    if (m === 30) {
+      await page.keyboard.press('ArrowUp')
+      await page.keyboard.press('ArrowRight')
+    }
+    await page.keyboard.press('Enter')
+  }
+  // solve morning targets until an afternoon one comes up
+  for (let i = 0; i < 12 && Number((await attr(page, 'data-target'))!.split(':')[0]) <= 12; i++) {
+    const before = await stars(page)
+    await solve()
+    await expect.poll(() => stars(page), { timeout: 5000 }).toBe(before + 1)
+    await expect(page.getByTestId('clock')).not.toHaveAttribute('data-time', /^$/)
+    await page.waitForTimeout(2600)
+  }
+  const target = (await attr(page, 'data-target'))!
+  const h = Number(target.split(':')[0])
+  expect(h).toBeGreaterThan(12)
+  await expect(page.getByTestId('caption')).toContainText('Uhr')
+  await page.keyboard.press('ArrowRight') // the hour is wrong now
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('caption')).toContainText('Das ist')
+  const stars0 = await stars(page)
+  await solve()
+  await expect.poll(() => stars(page), { timeout: 5000 }).toBe(stars0 + 1)
+})

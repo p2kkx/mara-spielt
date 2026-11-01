@@ -1,3 +1,4 @@
+import { praiseKey } from '../shared/praise'
 import { LETTERS, getLetter, pickExample, type Example } from '../../content/letters'
 
 export interface LevelSpec { options: number }
@@ -49,4 +50,4 @@ export function buildRound(level: number, rng: () => number, previousLetter?: st
 export const askSpeech = (letter: string): string[] => [`anlaut.${letter}`]
 export const sayWord = (word: string): string[] => [`say.${word}`]
 export const hintSpeech = (letter: string): string[] => ['hint.not_quite', `anlaut.${letter}`]
-export const winSpeech = (word: string, rng: () => number): string[] => [`praise.${Math.floor(rng() * 6) + 1}`, `intro.${word}`]
+export const winSpeech = (word: string, rng: () => number): string[] => [praiseKey(rng), `intro.${word}`]
