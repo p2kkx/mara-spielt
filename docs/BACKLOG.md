@@ -10,6 +10,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 - **Compass directions game** (Himmelsrichtungen): north, east, south, west.
 - **Score scale and badges.** Visualise the star count as a scale and award badges for milestones.
 - **Mobile friendly.** Touch-first layout, small screens, no keyboard (letter hunt needs the on-screen keyboard to be the main input).
+- **Anonymous usage tracking.** Count how often each game (and level) is played and by how many distinct users, without personal data. The site has no backend, so it needs a cookieless, privacy-friendly counter (e.g. GoatCounter or self-hosted Plausible/Umami) sending only events like `game.start`/`game.done` with game id and level. No profile names, no cross-site IDs; mention it in the Datenschutzerklärung, maybe a parent switch to turn it off.
 - **Feedback form** for parents (needs a place to send it to; the site has no backend).
 
 - **Dark mode.** A dark colour scheme next to the pink and Elsa-blue themes (parent setting, maybe follow the system setting). Keep high contrast for the big letters, tiles and captions.
