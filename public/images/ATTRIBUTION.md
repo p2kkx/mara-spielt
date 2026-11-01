@@ -93,6 +93,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F478.svg` – princess
 - `1F47C.svg` – baby angel
 - `1F47D.svg` – colouring picture
+- `1F48E.svg` – gem stone
 - `1F4A1.svg` – light bulb
 - `1F4A7.svg` – droplet
 - `1F4CC.svg` – pushpin
@@ -127,6 +128,8 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F6BF.svg` – shower
 - `1F6E2.svg` – oil drum
 - `1F6F8.svg` – flying saucer
+- `1F7E1.svg` – yellow circle
+- `1F7E3.svg` – purple circle
 - `1F921.svg` – clown face
 - `1F944.svg` – spoon
 - `1F952.svg` – cucumber
@@ -161,6 +164,8 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1FABC.svg` – jellyfish
 - `2328.svg` – keyboard
 - `23F0.svg` – alarm clock
+- `2600.svg` – sun
+- `2601.svg` – cloud
 - `2602.svg` – Schirm
 - `2699.svg` – gear
 - `26BD.svg` – soccer ball

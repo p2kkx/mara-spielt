@@ -64,3 +64,12 @@ for (const [w, h] of [[1280, 720], [1920, 1080]]) {
     }
   })
 }
+
+test('levels 3 and 4 have many dots', async ({ page }) => {
+  await createProfile(page, 'Mia')
+  for (const [level, min] of [[3, 12], [4, 16]]) {
+    await page.goto(`?seed=1#/game/pricking/${level}`)
+    await expect(page.getByTestId('pricking')).toBeVisible()
+    expect(await page.locator('[data-testid^="dot-"]').count()).toBeGreaterThanOrEqual(min)
+  }
+})

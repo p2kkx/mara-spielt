@@ -9,6 +9,9 @@ export const beads: GameModule = {
     { id: 1, icon: '1F534', labelKey: 'level.beads.1' },
     { id: 2, icon: '1F535', labelKey: 'level.beads.2' },
     { id: 3, icon: '1F308', labelKey: 'level.beads.3' },
+    { id: 4, icon: '1F7E3', labelKey: 'level.beads.4' },
+    { id: 5, icon: '1F7E1', labelKey: 'level.beads.5' },
+    { id: 6, icon: '1F984', labelKey: 'level.beads.6' },
   ],
   component: Beads,
 }

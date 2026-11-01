@@ -95,3 +95,21 @@ for (const [w, h] of [[1280, 720], [1920, 1080]]) {
     }
   })
 }
+
+test('level 5: a 20x20 board whose template can be finished', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openBeads(page, 5)
+  await expect(pegs(page)).toHaveCount(400)
+  const list = await targets(page) // no marks on this level: the template is only in the preview
+  expect(list.length).toBe(0)
+  await expect(page.getByTestId('preview')).toBeVisible()
+  const stage = (await page.locator('.stage').boundingBox())!
+  const box = (await page.getByTestId('preview').boundingBox())!
+  expect(box.x + box.width).toBeLessThanOrEqual(stage.x + stage.width)
+})
+
+test('level 6: a free 20x20 board', async ({ page }) => {
+  await openBeads(page, 6)
+  await expect(pegs(page)).toHaveCount(400)
+  await expect(page.getByTestId('done')).toBeVisible()
+})

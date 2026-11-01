@@ -4,7 +4,7 @@
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
-  import { AREA, LEVELS, MOTIFS, SCALE, dotPositions, nextMotif, startSpeech, winSpeech } from './logic'
+  import { AREA, LEVELS, MOTIFS, SCALE, levelDots, nextMotif, startSpeech, winSpeech } from './logic'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
@@ -18,13 +18,13 @@
   let offer = $state(false)
   let alive = true
 
-  const dots = $derived(dotPositions(MOTIFS[motif], spec.dots))
+  const dots = $derived(levelDots(MOTIFS[motif], spec))
   const outline = $derived(MOTIFS[motif].outline.map((p) => `${AREA.x + p.x * SCALE},${AREA.y + p.y * SCALE}`).join(' '))
   /** The dot to prick next, along the outline (a gentle guide; any dot can be pricked). */
   const nextDot = $derived(punched.findIndex((p) => !p))
 
   function reset() {
-    punched = Array.from({ length: spec.dots }, () => false)
+    punched = Array.from({ length: dots.length }, () => false)
     done = false
   }
   reset()

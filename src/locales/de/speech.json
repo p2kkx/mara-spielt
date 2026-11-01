@@ -79,10 +79,15 @@
   "pricking.start": "Piekse alle Punkte an!",
   "level.pricking.1": "Große Punkte",
   "level.pricking.2": "Kleine Punkte",
+  "level.pricking.3": "Viele Punkte",
+  "level.pricking.4": "Ganz viele Punkte",
   "game.beads.title": "Bügelperlen",
   "beads.start": "Steck die Perlen auf das Brett!",
   "beads.free": "Gestalte dein eigenes Bild!",
   "level.beads.1": "Kleine Vorlage",
   "level.beads.2": "Große Vorlage",
-  "level.beads.3": "Frei gestalten"
+  "level.beads.3": "Frei gestalten",
+  "level.beads.4": "Mittleres Brett",
+  "level.beads.5": "Großes Brett",
+  "level.beads.6": "Großes Brett frei"
 }

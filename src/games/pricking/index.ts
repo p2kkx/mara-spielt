@@ -8,6 +8,8 @@ export const pricking: GameModule = {
   levels: [
     { id: 1, icon: '1F534', labelKey: 'level.pricking.1' },
     { id: 2, icon: '1F535', labelKey: 'level.pricking.2' },
+    { id: 3, icon: '1F7E3', labelKey: 'level.pricking.3' },
+    { id: 4, icon: '1F7E1', labelKey: 'level.pricking.4' },
   ],
   component: Pricking,
 }
