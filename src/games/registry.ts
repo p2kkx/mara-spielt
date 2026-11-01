@@ -7,8 +7,9 @@ import { letterHunt } from './letter-hunt'
 import { memory } from './memory'
 import { numbers } from './numbers'
 import { puzzle } from './puzzle'
+import { shadow } from './shadow'
 
 /** Adding a game = one import plus one entry here. */
-export const games: GameModule[] = [letterHunt, numbers, anlaut, guess, balloons, coloring, memory, puzzle]
+export const games: GameModule[] = [letterHunt, numbers, anlaut, guess, balloons, coloring, memory, puzzle, shadow]
 
 export const gameById = (id: string): GameModule | undefined => games.find((g) => g.id === id)

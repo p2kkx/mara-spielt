@@ -63,5 +63,10 @@
   "guess.ask": "Was ist das?",
   "level.guess.1": "Ganz verschieden",
   "level.guess.2": "Ähnliche Dinge",
-  "level.guess.3": "Vier zur Wahl"
+  "level.guess.3": "Vier zur Wahl",
+  "game.shadow.title": "Schatten",
+  "shadow.ask": "Welcher Schatten passt?",
+  "level.shadow.1": "Zwei Schatten",
+  "level.shadow.2": "Drei Schatten",
+  "level.shadow.3": "Fünf Schatten"
 }
