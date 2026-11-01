@@ -51,7 +51,8 @@
     "6": "Sechs",
     "7": "Sieben",
     "8": "Acht",
-    "9": "Neun"
+    "9": "Neun",
+    "10": "Zehn"
   },
   "calnumbers": {
     "1": "ersten",
@@ -279,5 +280,26 @@
       "12 Uhr 45!",
       "Zwölf Uhr fünfundvierzig!"
     ]
+  },
+  "numtemplates": {
+    "counthint": "Das sind {name}.",
+    "gaphint": "Es fehlt die {name}.",
+    "answerhint": "Richtig ist {name}."
+  },
+  "lists": {
+    "countask": {
+      "template": "Wie viele {name} sind das?",
+      "items": {
+        "1F34E": "Äpfel",
+        "26BD": "Bälle",
+        "1F41F": "Fische",
+        "1F337": "Blumen",
+        "2B50": "Sterne",
+        "1F697": "Autos",
+        "2764": "Herzen",
+        "1F353": "Erdbeeren",
+        "1F388": "Ballons"
+      }
+    }
   }
 }

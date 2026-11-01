@@ -56,6 +56,15 @@ def collect_phrases(speech: dict, words: dict, sentences: dict, display: bool = 
         for family in ("numask", "numintro", "numseek", "numwin"):
             if family in t:
                 out[f"{family}.{digit}"] = t[family].format(name=name)
+    # numbers 0..10 in a sentence: "Das sind 5." on screen, "Das sind fünf." for the voice
+    for digit, spoken in sentences.get("numbers", {}).items():
+        for family, template in sentences.get("numtemplates", {}).items():
+            out[f"{family}.{digit}"] = template.format(name=digit if display else spoken.lower())
+    # generic families: lists[family] = {template, items: {key: "name" | ["shown", "spoken"]}} -> key "<family>.<key>"
+    for family, spec in sentences.get("lists", {}).items():
+        for key, names in spec["items"].items():
+            shown, said = (names, names) if isinstance(names, str) else names
+            out[f"{family}.{key}"] = spec["template"].format(name=shown if display else said)
     # named results of pricking and beads: "3 Uhr 30!" on screen, "Drei Uhr dreißig!" for the voice
     for key, (shown, spoken) in sentences.get("times", {}).items():
         out[f"thing.time.{key}"] = shown if display else spoken

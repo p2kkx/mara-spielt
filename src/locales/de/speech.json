@@ -338,5 +338,18 @@
   "snake.hint": "Dreh dich in eine andere Richtung!",
   "snake.round2": "Prima! Jetzt brauchst du zehn Äpfel.",
   "snake.endless": "Jetzt geht es immer weiter! Aber pass auf die Wand und deinen Schwanz auf.",
-  "snake.over": "Ups, zusammengestoßen! Das war toll. Versuch es noch einmal!"
+  "snake.over": "Ups, zusammengestoßen! Das war toll. Versuch es noch einmal!",
+  "game.counting.title": "Zählen",
+  "level.counting.1": "Zählen bis fünf",
+  "level.counting.2": "Zählen bis zehn",
+  "level.counting.3": "Mehr oder weniger",
+  "level.counting.4": "Zahlenstrahl",
+  "level.counting.5": "Ordnen",
+  "counting.more": "Wo sind mehr?",
+  "counting.less": "Wo sind weniger?",
+  "counting.gap": "Welche Zahl fehlt?",
+  "counting.order": "Ordne die Zahlen: erst die kleinen, dann die großen.",
+  "counting.hint.more": "Hier sind mehr.",
+  "counting.hint.less": "Hier sind weniger.",
+  "counting.hint.order": "Die kleinste Zahl kommt zuerst."
 }

@@ -17,8 +17,6 @@
   const base = untrack(() => Number(api.param('apples') ?? GOAL))
   const baseMs = untrack(() => Number(api.param('snakeMs') ?? 1300))
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
-  /** Which way the head looks (degrees, the drawing looks right). */
-  const face = $derived(({ right: 0, down: 90, left: 180, up: -90 } as Record<string, number>)[heading(snake) ?? dir ?? 'right'])
   const ARROWS: { dir: Dir; icon: string }[] = [
     { dir: 'up', icon: '2B06' },
     { dir: 'left', icon: '2B05' },
@@ -34,6 +32,8 @@
   let snake = $state(untrack(() => newSnake(api.rng)))
   /** The creeping snake only moves once the child has chosen a direction, and waits when it cannot go on. */
   let dir = $state<Dir | null>(null)
+  /** Which way the head looks (degrees, the drawing looks right). */
+  const face = $derived(({ right: 0, down: 90, left: 180, up: -90 } as Record<string, number>)[heading(snake) ?? dir ?? 'right'])
   let busy = false
   let bump = $state(false)
   let celebrations = $state(0)

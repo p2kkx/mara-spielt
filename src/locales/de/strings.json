@@ -59,5 +59,6 @@
   "parent.timer.off": "Aus",
   "parent.timer.minutes": "{n} Min.",
   "parent.timer.hint": "Nach Ablauf muss ein Erwachsener bestätigen, dass es weitergeht. Das Spiel darf noch zu Ende gespielt werden.",
-  "timer.pause.hold": "Zum Weiterspielen 3 Sekunden gedrückt halten"
+  "timer.pause.hold": "Zum Weiterspielen 3 Sekunden gedrückt halten",
+  "game.counting.title": "Zählen"
 }
