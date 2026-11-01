@@ -31,6 +31,8 @@ Simple games and learning activities for children around 4 years old. German UI 
 | Melodie-Maler (3 levels: tap a 16 x 8 note grid, draw a line of notes, replay a public-domain tune; three synthesised instruments, speed, hold-to-clear; the last melody is kept) | music, free play |
 | Noten (4 levels: discover notes on a treble clef stave with a coloured 8-key piano, find a coloured note, find a black note, play a tune note by note; the keys C D E F G A H play too) | music, letters, keyboard |
 | Karten (3 levels against a friendly fox: Schnapp with a bell (space bar works), pairs with an odd card (Pechvogel), colour and number cards; the fox is slow and plays plainly) | cards, reaction, turn taking |
+| Steine-Paare (3 levels: one layer, two layers, a pyramid; tap two free tiles with the same picture; layouts are always solvable, a hint button shows a pair, stuck boards shuffle themselves) | matching, looking closely |
+| Waben-Regen (3 levels: very slow with 3 colours, slow with 4, a bit faster with 5; arrow keys, buttons or a tap move and turn a falling column of 3 hexes, 3 equal colours in any hex line pop, a star per 10 hexes; no game over, a full field sinks away) | colours, arrow keys, free play |
 
 Home screen: at most 5×3 game tiles per page, arrows turn the page. Win screens use six different animations and 18 praise lines.
 
@@ -48,6 +50,7 @@ Docker and git. Nothing else is installed on the host; all tooling runs in a con
 ./dev npm run e2e             # end-to-end tests (Playwright, Chromium)
 ./dev npm run build           # static build into dist/
 ./dev python3 -m pytest scripts   # tests of the content scripts
+./dev python3 scripts/generate_speech.py --locale de --moods   # speaking style per clip (src/locales/de/moods.json)
 ```
 
 Handy URLs while developing (add after `#`): `#/check-sounds` reviews all speech clips with J/N keys and prints a report; `#/check-sounds?only=ask.,hint.` reviews only some. Games accept `?seed=1` (repeatable randomness) in the query string, before the `#`. More: `?motif=letter-S` (pricking), `?today=2026-11-01` (calendar), `?hintMs=1500` (puzzle tip delay), and for the play timer `?timerSec=`, `warnSec=`, `graceSec=`, `freeGraceSec=`, `settleSec=`.

@@ -251,4 +251,5 @@ Files in `openmoji/` (named by Unicode hex code):
 - `2B05.svg` – left arrow
 - `2B06.svg` – up arrow
 - `2B07.svg` – down arrow
+- `2B22.svg` – black hexagon
 - `2B50.svg` – star
