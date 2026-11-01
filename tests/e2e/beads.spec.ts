@@ -113,3 +113,14 @@ test('level 6: a free 20x20 board', async ({ page }) => {
   await expect(pegs(page)).toHaveCount(400)
   await expect(page.getByTestId('done')).toBeVisible()
 })
+
+test('letters, digits and clock times are templates too', async ({ page }) => {
+  await createProfile(page, 'Mia')
+  const seen = new Set<string>()
+  for (let seed = 1; seed < 40; seed++) {
+    await page.goto(`?seed=${seed}#/game/beads/2`)
+    seen.add(((await page.getByTestId('beads').getAttribute('data-template')) ?? '').split('-')[0])
+  }
+  expect(seen.has('glyph')).toBe(true)
+  expect(seen.has('clock')).toBe(true)
+})

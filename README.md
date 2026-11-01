@@ -16,8 +16,12 @@ Simple games and learning activities for children around 4 years old. German UI 
 | Puzzle (4 levels) | dragging; identical pieces are interchangeable |
 | Schatten (3 levels) | shapes, dragging |
 | Traktor-Weg (3 levels) | arrow keys |
-| Prickeln (4 levels, 13 motifs, up to ~30 dots) | precise clicking |
-| Bügelperlen (6 levels, boards 8x8 to 20x20, ~60 templates) | precise clicking, copying a pattern |
+| Prickeln (4 levels; shapes, letters, digits and clock times) | precise clicking |
+| Bügelperlen (6 levels, boards 8x8 to 20x20; pictures, letters, digits, clocks) | precise clicking, copying a pattern |
+| Links und Rechts (3 levels) | left and right, arrow keys |
+| Maus-Spiel (4 levels) | left and right mouse button, mouse wheel |
+| Uhr (3 levels) | reading the clock; drag the hands or turn them with the arrow keys |
+| Kalender (3 levels) | numbers, today, weekdays |
 
 ## Requirements
 
@@ -35,7 +39,11 @@ Docker and git. Nothing else is installed on the host; all tooling runs in a con
 ./dev python3 -m pytest scripts   # tests of the content scripts
 ```
 
-Handy URLs while developing (add after `#`): `#/check-sounds` reviews all speech clips with J/N keys and prints a report; `#/check-sounds?only=ask.,hint.` reviews only some. Games accept `?seed=1` (repeatable randomness) in the query string, before the `#`.
+Handy URLs while developing (add after `#`): `#/check-sounds` reviews all speech clips with J/N keys and prints a report; `#/check-sounds?only=ask.,hint.` reviews only some. Games accept `?seed=1` (repeatable randomness) in the query string, before the `#`. More: `?motif=letter-S` (pricking), `?today=2026-11-01` (calendar), `?hintMs=1500` (puzzle tip delay), and for the play timer `?timerSec=`, `warnSec=`, `graceSec=`, `freeGraceSec=`, `settleSec=`.
+
+## Play timer
+
+Parents set a play time in the parent area (off by default). The child is warned 3 minutes before the end (hourglass and a spoken hint). Then the running game may be finished: it ends after the next completed round, at most 3 minutes later; free play without rounds (`isFree` in the `GameModule`, e.g. free bead designs) ends after 1 minute. Then a pause screen appears that only a parent can end by holding the lock for 3 seconds; that starts the whole time again.
 
 ## Adding a game
 

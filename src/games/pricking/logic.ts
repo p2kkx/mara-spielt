@@ -1,5 +1,13 @@
+import { glyphMotifs } from './glyphs'
+
 export interface Point { x: number; y: number }
-export interface Motif { outline: Point[]; emoji: string }
+/** One pen movement: an open line (letters, digits, clock hands) or a closed loop. */
+export interface Stroke { pts: Point[]; closed: boolean }
+/**
+ * A shape is a closed `outline`; letters, digits and clocks are `strokes`.
+ * `emoji` is the picture that "comes alive" (a function for letters, which need the loaded word list).
+ */
+export interface Motif { outline?: Point[]; strokes?: Stroke[]; emoji: string | (() => string) }
 /** Either a fixed number of dots, or as many as fit with `spacing` px between neighbours. */
 export interface LevelSpec { dots?: number; spacing?: number; radius: number }
 
@@ -68,7 +76,7 @@ function cloud(): Point[] {
 }
 
 /** Closed outlines of the motifs, with the picture that "comes alive" when all dots are pricked. */
-export const MOTIFS: Record<string, Motif> = {
+export const MOTIFS: Record<string, Motif & { outline: Point[] }> = {
   star: { outline: star(), emoji: '2B50' },
   heart: { outline: heart(), emoji: '2764' },
   house: { outline: subdivide([{ x: 14, y: 88 }, { x: 14, y: 50 }, { x: 50, y: 14 }, { x: 86, y: 50 }, { x: 86, y: 88 }]), emoji: '1F3E0' },
@@ -131,20 +139,77 @@ function minGap(dots: Point[]): number {
   return m
 }
 
-/** The dots of a motif in stage pixels; with `spacing` as many as fit without the dots touching. */
+export const strokesOf = (m: Motif): Stroke[] => m.strokes ?? [{ pts: m.outline!, closed: true }]
+export const emojiOf = (m: Motif): string => (typeof m.emoji === 'function' ? m.emoji() : m.emoji)
+
+const strokeLength = (s: Stroke): number => {
+  const total = polygonLength(s.pts)
+  return s.closed ? total : total - Math.hypot(s.pts[0].x - s.pts.at(-1)!.x, s.pts[0].y - s.pts.at(-1)!.y)
+}
+
+/** `k` points evenly spaced along an open line, the first and the last on its ends. */
+export function sampleOpen(pts: Point[], k: number): Point[] {
+  const lens = pts.slice(1).map((q, i) => Math.hypot(q.x - pts[i].x, q.y - pts[i].y))
+  const total = lens.reduce((a, b) => a + b, 0)
+  return Array.from({ length: k }, (_, n) => {
+    const target = k === 1 ? 0 : (n * total) / (k - 1)
+    let edge = 0
+    let start = 0
+    while (edge < lens.length - 1 && target > start + lens[edge] + 1e-9) start += lens[edge++]
+    const t = lens[edge] === 0 ? 0 : Math.min(1, (target - start) / lens[edge])
+    return { x: pts[edge].x + (pts[edge + 1].x - pts[edge].x) * t, y: pts[edge].y + (pts[edge + 1].y - pts[edge].y) * t }
+  })
+}
+
+/** Dots per stroke → all dots in stroke order; dots that two strokes share (corners where they meet) appear once. */
+function dotsOf(strokes: Stroke[], counts: number[]): Point[] {
+  const dots: Point[] = []
+  strokes.forEach((s, i) => {
+    const pts = s.closed ? sampleDots(s.pts, counts[i]) : sampleOpen(s.pts, counts[i])
+    for (const q of pts.map(toStage)) if (!dots.some((d) => Math.hypot(d.x - q.x, d.y - q.y) < 4)) dots.push(q)
+  })
+  return dots
+}
+
+const minCount = (s: Stroke) => (s.closed ? 3 : 2)
+
+/** `n` dots spread over the strokes by length, each stroke keeping at least its minimum. */
+function split(strokes: Stroke[], n: number): number[] {
+  const lens = strokes.map(strokeLength)
+  const total = lens.reduce((a, b) => a + b, 0)
+  return strokes.map((s, i) => Math.max(minCount(s), Math.round((n * lens[i]) / total)))
+}
+
+/** The dots of a motif in stage pixels. Fixed count (`dots`) or as many as fit `spacing` px apart; never touching. */
 export function levelDots(m: Motif, spec: LevelSpec): Point[] {
-  if (spec.dots !== undefined) return sampleDots(m.outline, spec.dots).map(toStage)
-  let n = Math.floor((polygonLength(m.outline) * SCALE) / (spec.spacing ?? 90))
-  for (;;) {
-    const dots = sampleDots(m.outline, n).map(toStage)
-    if (n <= 3 || minGap(dots) >= spec.radius * 2 + 6) return dots
-    n--
+  const strokes = strokesOf(m)
+  const need = spec.radius * 2 + 6
+  const floor = strokes.reduce((a, s) => a + minCount(s), 0)
+  if (spec.dots !== undefined) {
+    for (let n = spec.dots; ; n--) {
+      const dots = dotsOf(strokes, split(strokes, n))
+      if (n <= floor || minGap(dots) >= need) return dots
+    }
+  }
+  const spacing = spec.spacing ?? 90
+  for (let sp = spacing; ; sp += 4) {
+    const counts = strokes.map((s) => Math.max(minCount(s), Math.floor((strokeLength(s) * SCALE) / sp) + (s.closed ? 0 : 1)))
+    const dots = dotsOf(strokes, counts)
+    if (dots.length <= floor || minGap(dots) >= need) return dots
   }
 }
 
+/** Shapes, letters, digits and clock times together. */
+export const ALL_MOTIFS: Record<string, Motif> = { ...MOTIFS, ...glyphMotifs() }
+export const motifKind = (name: string): string => name.split('-')[0] in { letter: 1, digit: 1, clock: 1 } ? name.split('-')[0] : 'shape'
+
+/** Picks the kind first (shape, letter, digit, clock), so 26 letters do not drown the pictures. */
 export function nextMotif(rng: () => number, previous?: string): string {
-  const names = Object.keys(MOTIFS).filter((n) => n !== previous)
-  return names[Math.floor(rng() * names.length)]
+  const names = Object.keys(ALL_MOTIFS).filter((n) => n !== previous)
+  const kinds = [...new Set(names.map(motifKind))]
+  const kind = kinds[Math.floor(rng() * kinds.length)]
+  const pool = names.filter((n) => motifKind(n) === kind)
+  return pool[Math.floor(rng() * pool.length)]
 }
 
 /* Texts only until the audio is approved. */
