@@ -1,0 +1,131 @@
+import { expect, test, type Page } from '@playwright/test'
+import { createProfile } from './helpers'
+
+const stars = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('mara-spielt.save')!).profiles[0].stars as number)
+
+async function openColoring(page: Page, level: number) {
+  await createProfile(page, 'Mia')
+  await page.goto(`?seed=1#/game/coloring/${level}`)
+  await expect(page.getByTestId('coloring')).toHaveAttribute('data-ready', 'true')
+}
+
+/** RGB of a pixel of the paint canvas, in canvas pixels (the canvas is 1000×1000). */
+const pixel = (page: Page, x: number, y: number) =>
+  page.evaluate(([px, py]) => {
+    const c = document.querySelector('[data-testid=paint]') as HTMLCanvasElement
+    return Array.from(c.getContext('2d')!.getImageData(px, py, 1, 1).data.slice(0, 3))
+  }, [x, y])
+
+/** Click the canvas at canvas pixel (x, y). */
+async function clickCanvas(page: Page, x: number, y: number) {
+  const b = (await page.getByTestId('canvas').boundingBox())!
+  await page.mouse.click(b.x + (x / 1000) * b.width, b.y + (y / 1000) * b.height)
+}
+
+const BLUE = '#5ec8f2'
+const pick = (page: Page, color: string) => page.locator(`[data-color="${color}"]`).click()
+
+test('level 1: clicking a region fills it with the chosen colour and announces the task', async ({ page }) => {
+  await openColoring(page, 1)
+  await expect(page.getByTestId('caption')).toContainText('Male das Bild an')
+  await pick(page, BLUE)
+  await clickCanvas(page, 20, 20) // the empty area around the picture
+  expect(await pixel(page, 30, 30)).toEqual([94, 200, 242])
+  expect(await pixel(page, 980, 980)).toEqual([94, 200, 242])
+})
+
+test('a fill inside the unicorn\'s horn does not flood the whole picture, even though the outline has gaps', async ({ page }) => {
+  await openColoring(page, 1)
+  await page.getByTestId('cat-fairytale').click()
+  await expect(page.getByTestId('coloring')).toHaveAttribute('data-picture', '1F984')
+  await expect(page.getByTestId('coloring')).toHaveAttribute('data-ready', 'true')
+  await pick(page, '#ff5fa2')
+  await clickCanvas(page, 255, 268) // inside the horn
+  expect(await pixel(page, 255, 268)).toEqual([255, 95, 162])
+  expect(await pixel(page, 30, 30)).toEqual([255, 255, 255]) // the outside stayed white
+  expect(await pixel(page, 500, 700)).toEqual([255, 255, 255]) // and so did the neck area
+})
+
+test('clicking the outline itself changes nothing', async ({ page }) => {
+  await openColoring(page, 1)
+  await pick(page, BLUE)
+  const before = await pixel(page, 500, 500)
+  // A point deep inside a line (the whole 17x17 neighbourhood is opaque), so rounding cannot move the click off the line.
+  const spot = await page.evaluate(() => {
+    const c = document.querySelector('[data-testid=lines]') as HTMLCanvasElement
+    const d = c.getContext('2d')!.getImageData(0, 0, 1000, 1000).data
+    const solid = (x: number, y: number) => {
+      for (let dy = -8; dy <= 8; dy += 4) for (let dx = -8; dx <= 8; dx += 4) if (d[((y + dy) * 1000 + x + dx) * 4 + 3] < 250) return false
+      return true
+    }
+    for (let y = 20; y < 980; y += 5) for (let x = 20; x < 980; x += 5) if (solid(x, y)) return [x, y]
+    return null
+  })
+  expect(spot).not.toBeNull()
+  await clickCanvas(page, spot![0], spot![1])
+  expect(await pixel(page, 500, 500)).toEqual(before)
+  expect(await pixel(page, spot![0], spot![1])).toEqual([255, 255, 255])
+})
+
+test('level 2: dragging paints a stroke', async ({ page }) => {
+  await openColoring(page, 2)
+  await pick(page, '#ff5fa2')
+  const b = (await page.getByTestId('canvas').boundingBox())!
+  await page.mouse.move(b.x + b.width * 0.2, b.y + b.height * 0.5)
+  await page.mouse.down()
+  await page.mouse.move(b.x + b.width * 0.8, b.y + b.height * 0.5, { steps: 8 })
+  await page.mouse.up()
+  expect(await pixel(page, 500, 500)).toEqual([255, 95, 162])
+})
+
+test('three fills and the check button give one star and a new picture', async ({ page }) => {
+  await openColoring(page, 1)
+  const first = await page.getByTestId('coloring').getAttribute('data-picture')
+  await pick(page, BLUE)
+  for (const [x, y] of [[20, 20], [980, 20], [20, 980]]) await clickCanvas(page, x, y)
+  await page.getByTestId('done').click()
+  await expect.poll(() => stars(page)).toBe(1)
+  await expect(page.getByTestId('coloring')).not.toHaveAttribute('data-picture', first!, { timeout: 8000 })
+})
+
+test('the check button gives no star before the picture has been coloured a little', async ({ page }) => {
+  await openColoring(page, 1)
+  await page.getByTestId('done').click()
+  await page.waitForTimeout(500)
+  expect(await stars(page)).toBe(0)
+})
+
+test('categories and arrows change the picture', async ({ page }) => {
+  await openColoring(page, 1)
+  const first = await page.getByTestId('coloring').getAttribute('data-picture')
+  await page.getByTestId('next').click()
+  await expect(page.getByTestId('coloring')).not.toHaveAttribute('data-picture', first!)
+  await page.getByTestId('cat-animals').click()
+  await expect(page.getByTestId('coloring')).toHaveAttribute('data-category', 'animals')
+})
+
+test('the picture is saved and restored after a reload', async ({ page }) => {
+  await openColoring(page, 1)
+  await pick(page, BLUE)
+  await clickCanvas(page, 20, 20)
+  await page.waitForTimeout(900)
+  await page.reload()
+  await expect(page.getByTestId('coloring')).toHaveAttribute('data-ready', 'true')
+  expect(await pixel(page, 30, 30)).toEqual([94, 200, 242])
+})
+
+for (const [w, h] of [[1280, 720], [1920, 1080]]) {
+  test(`the canvas and the palette lie inside the stage at ${w}x${h}`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await openColoring(page, 1)
+    const stage = (await page.locator('.stage').boundingBox())!
+    for (const id of ['canvas', 'swatch-0', 'swatch-11', 'done', 'cat-food']) {
+      const b = (await page.getByTestId(id).boundingBox())!
+      expect(b.x, id).toBeGreaterThanOrEqual(stage.x - 1)
+      expect(b.y, id).toBeGreaterThanOrEqual(stage.y - 1)
+      expect(b.x + b.width, id).toBeLessThanOrEqual(stage.x + stage.width + 1)
+      expect(b.y + b.height, id).toBeLessThanOrEqual(stage.y + stage.height + 1)
+    }
+  })
+}

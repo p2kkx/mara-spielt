@@ -87,6 +87,7 @@ test('captions also show for hover labels on the home screen', async ({ page }) 
   await createProfile(page, 'Mia')
   const tile = page.getByTestId('game-letter-hunt')
   await tile.hover()
-  await page.mouse.move(700, 480)
+  const b = (await tile.boundingBox())!
+  await page.mouse.move(b.x + b.width / 2 + 6, b.y + b.height / 2 + 6) // a real movement inside the tile
   await expect(page.getByTestId('caption')).toContainText('Buchstaben-Jagd')
 })

@@ -28,5 +28,20 @@
   "level.puzzle.1": "Vier Teile",
   "level.puzzle.2": "Sechs Teile",
   "level.puzzle.3": "Neun Teile",
-  "level.puzzle.4": "Zwölf Teile"
+  "level.puzzle.4": "Zwölf Teile",
+  "game.coloring.title": "Ausmalen",
+  "coloring.start": "Male das Bild an!",
+  "level.coloring.1": "Füllen",
+  "level.coloring.2": "Malen",
+  "category.vehicles": "Fahrzeuge",
+  "category.fairytale": "Märchen",
+  "category.animals": "Tiere",
+  "category.dinos": "Dinos",
+  "category.sea": "Meer",
+  "category.space": "Weltraum",
+  "category.farm": "Bauernhof",
+  "category.food": "Essen",
+  "coloring.next": "Nächstes Bild",
+  "coloring.previous": "Voriges Bild",
+  "coloring.done": "Fertig"
 }
