@@ -18,6 +18,8 @@
   let shown = $state<string | null>(null)
   let example = $state<Example | null>(null)
   let glow = $state<string | null>(null)
+  /** Level 5: after a mistake the capital letter is shown next to the small one as a tip. */
+  let showCapital = $state(false)
   let flash = $state<{ key: string; kind: 'correct' | 'wrong' } | null>(null)
   let celebrations = $state(0)
   let busy = $state(false)
@@ -36,6 +38,7 @@
   function startRound(afterBalloon = false) {
     round++
     example = null
+    showCapital = false
     flash = null
     target = nextTarget(api.rng, target ?? undefined)
     shown = target
@@ -82,6 +85,7 @@
     api.jingle('gentle')
     flash = { key: pressed, kind: 'wrong' }
     glow = target
+    if (level === 5) showCapital = true
     api.speak(hintSpeech(target!))
     setTimeout(() => { if (alive && flash?.kind === 'wrong') flash = null }, 700)
   }
@@ -114,6 +118,9 @@
     {/key}
   {:else if shown}
     <div class="letter" data-testid="big-letter">{level === 5 && !example ? shown.toLowerCase() : shown}</div>
+    {#if level === 5 && showCapital && !example}
+      <div class="capital" data-testid="capital-hint">{shown} {shown.toLowerCase()}</div>
+    {/if}
   {:else}
     <img class="idle" src={img('2328')} alt="" />
   {/if}
@@ -139,6 +146,7 @@
 <style>
   main { position: absolute; inset: 0; }
   .letter { position: absolute; left: 330px; top: 120px; width: 500px; text-align: center; font-size: 400px; line-height: 1.05; font-weight: 600; color: var(--brand); }
+  .capital { position: absolute; left: 330px; top: 600px; width: 500px; text-align: center; font-size: 110px; font-weight: 600; color: var(--brand); opacity: 0.85; }
   .idle { position: absolute; left: 600px; top: 170px; width: 400px; height: 400px; opacity: 0.8; }
   .example { position: absolute; left: 880px; top: 150px; width: 420px; display: flex; flex-direction: column; align-items: center; font-size: 64px; }
   .example img { width: 340px; height: 340px; }

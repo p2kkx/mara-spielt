@@ -102,3 +102,13 @@ test('identical pieces fit everywhere an identical piece belongs', async ({ page
   await drag(page, b, a) // and the other one goes to the first one's slot
   await expect(page.getByTestId(`piece-${b}`)).toHaveAttribute('data-slot', String(a))
 })
+
+test('the whole picture is always visible as a reference, and a tip appears when nothing happens', async ({ page }) => {
+  await createProfile(page, 'Mia')
+  await page.goto('?seed=1&hintMs=1500#/game/puzzle/2')
+  await expect(page.getByTestId('puzzle')).toBeVisible()
+  await expect(page.getByTestId('preview')).toBeVisible()
+  await expect(page.locator('.piece.tip')).toHaveCount(0)
+  await expect(page.locator('.piece.tip')).toHaveCount(1, { timeout: 5000 })
+  await expect(page.locator('.slot.tip')).toHaveCount(1)
+})

@@ -4,6 +4,14 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 
 ## Ideas
 
+- **Multiplayer** (taking turns, maybe two profiles on one screen).
+- **Seasons game** (Jahreszeiten): sort pictures into spring, summer, autumn, winter.
+- **Weekdays game** (Wochentage): order the days, "what comes after Tuesday?".
+- **Compass directions game** (Himmelsrichtungen): north, east, south, west.
+- **Score scale and badges.** Visualise the star count as a scale and award badges for milestones.
+- **Mobile friendly.** Touch-first layout, small screens, no keyboard (letter hunt needs the on-screen keyboard to be the main input).
+- **Feedback form** for parents (needs a place to send it to; the site has no backend).
+
 - **Dark mode.** A dark colour scheme next to the pink and Elsa-blue themes (parent setting, maybe follow the system setting). Keep high contrast for the big letters, tiles and captions.
 
 ## Open decisions (waiting for the owner)

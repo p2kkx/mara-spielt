@@ -6,7 +6,7 @@
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
-  import { BOARD, LEVELS, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect } from './logic'
+  import { BOARD, LEVELS, PREVIEW, hintFor, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect } from './logic'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
@@ -42,6 +42,22 @@
   let celebrations = $state(0)
   let offer = $state(false)
   let root: HTMLElement
+  /** After a while without progress one loose piece and its slot glow. */
+  let tip = $state<{ slot: number; piece: number } | null>(null)
+  const hintMs = untrack(() => Number(api.param('hintMs') ?? 15000))
+  let idleTimer: ReturnType<typeof setTimeout> | undefined
+  function armTip() {
+    clearTimeout(idleTimer)
+    tip = null
+    if (offer || !alive) return
+    idleTimer = setTimeout(() => {
+      const h = hintFor(classes, pieces.map((p) => p.slot))
+      if (!h || dragging !== null) return armTip()
+      tip = h
+      api.speak(['puzzle.tip'])
+      idleTimer = setTimeout(armTip, hintMs)
+    }, hintMs)
+  }
   let alive = true
 
   /** Pieces whose part of the picture looks identical (empty margins, flat colour) get the same class. */
@@ -62,8 +78,9 @@
   onMount(() => {
     api.speak(['puzzle.start'])
     void findIdenticalPieces().catch((e) => { console.warn('[puzzle] could not compare pieces', e); ready = true })
+    armTip()
   })
-  onDestroy(() => { alive = false })
+  onDestroy(() => { alive = false; clearTimeout(idleTimer) })
 
   /** Pointer position in stage coordinates (the stage is scaled to the window). */
   function toStage(e: PointerEvent): { x: number; y: number } {
@@ -78,6 +95,7 @@
     const p = toStage(e)
     grab = { dx: p.x - pieces[i].x, dy: p.y - pieces[i].y }
     dragging = i
+    armTip()
     order = [...order.filter((k) => k !== i), i]
   }
 
@@ -91,6 +109,7 @@
   function up(i: number) {
     if (dragging !== i) return
     dragging = null
+    armTip()
     const occupied = Array.from({ length: count }, (_, slot) => pieces.some((p) => p.slot === slot))
     const target = slotFor(spec, i, pieces[i], classes, occupied)
     if (target === null) return
@@ -103,6 +122,8 @@
   }
 
   async function finish() {
+    clearTimeout(idleTimer)
+    tip = null
     celebrations++
     const { offerNextLevel } = api.success()
     const spoken = api.speak(completionSpeech(picture.word, api.rng))
@@ -119,6 +140,7 @@
     order = Array.from({ length: count }, (_, i) => i)
     api.speak(['puzzle.start'])
     void findIdenticalPieces().catch((e) => { console.warn('[puzzle] could not compare pieces', e); ready = true })
+    armTip()
   }
 
   const slice = (i: number) => `-${(i % spec.cols) * pw}px -${Math.floor(i / spec.cols) * ph}px`
@@ -130,9 +152,10 @@
       <img class="ghost" data-testid="ghost" src={img(picture.image)} alt="" />
     {/if}
   </div>
+  <img class="preview" data-testid="preview" src={img(picture.image)} alt="" style:left="{PREVIEW.x}px" style:top="{PREVIEW.y}px" style:width="{PREVIEW.w}px" style:height="{PREVIEW.h}px" />
   {#each pieces as p (p.i)}
     {@const r = slotRect(spec, p.i)}
-    <div class="slot" data-testid="slot-{p.i}" style:left="{r.x}px" style:top="{r.y}px" style:width="{r.w}px" style:height="{r.h}px"></div>
+    <div class="slot" class:tip={tip?.slot === p.i} data-testid="slot-{p.i}" style:left="{r.x}px" style:top="{r.y}px" style:width="{r.w}px" style:height="{r.h}px"></div>
   {/each}
 
   {#each pieces as p (p.i)}
@@ -140,6 +163,7 @@
       class="piece"
       class:placed={p.slot !== null}
       class:dragging={dragging === p.i}
+      class:tip={tip?.piece === p.i}
       data-testid="piece-{p.i}"
       data-placed={p.slot !== null}
       data-slot={p.slot ?? ''}
@@ -171,6 +195,10 @@
 <style>
   main { position: absolute; inset: 0; touch-action: none; }
   .board { position: absolute; border-radius: 24px; background: #fff; box-shadow: 0 0 0 8px var(--brand), 0 12px 0 8px var(--brand-soft); }
+  .preview { position: absolute; background: #fff; border-radius: 20px; box-shadow: 0 0 0 6px var(--brand-soft); object-fit: contain; }
+  .slot.tip { opacity: 1; border-color: #f5a000; animation: pulse 0.9s ease-in-out infinite; }
+  .piece.tip { box-shadow: 0 0 0 6px #f5a000, 0 6px 14px rgba(0, 0, 0, 0.25); animation: pulse 0.9s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.06); } }
   .ghost { width: 100%; height: 100%; opacity: 0.2; }
   .slot { position: absolute; box-sizing: border-box; border: 3px dashed var(--brand); opacity: 0.5; }
   .piece { position: absolute; background-repeat: no-repeat; background-color: #fff; border-radius: 6px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25); cursor: grab; touch-action: none; }
