@@ -86,6 +86,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F451.svg` – crown
 - `1F453.svg` – Brille
 - `1F456.svg` – jeans
+- `1F465.svg` – busts in silhouette
 - `1F466.svg` – boy
 - `1F475.svg` – old woman
 - `1F478.svg` – princess
