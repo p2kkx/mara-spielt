@@ -419,5 +419,20 @@
   "stacking.ask.4": "Welche Farben kommen als Nächstes?",
   "stacking.hint.ring": "Der größte Ring kommt zuerst nach unten.",
   "stacking.hint.line": "Die kleinste Sache kommt nach links, die größte nach rechts.",
-  "stacking.hint.pattern": "Die Farben wiederholen sich immer wieder."
+  "stacking.hint.pattern": "Die Farben wiederholen sich immer wieder.",
+  "game.months.title": "Monate",
+  "level.months.1": "Entdecken",
+  "level.months.2": "Finden",
+  "level.months.3": "Davor und danach",
+  "level.months.4": "Ordnen",
+  "level.months.5": "Jahreszeiten",
+  "months.ask.4": "Ordne die Monate im Kreis, der Januar ist oben.",
+  "months.ask.5": "Sortiere die Monate in die Jahreszeiten!",
+  "months.hint.order": "Die Monate gehen im Kreis herum, der Januar ist oben.",
+  "months.wrap.after": "Nach dem Dezember kommt wieder der Januar.",
+  "months.wrap.before": "Vor dem Januar kommt der Dezember.",
+  "season.winter": "Winter",
+  "season.spring": "Frühling",
+  "season.summer": "Sommer",
+  "season.autumn": "Herbst"
 }

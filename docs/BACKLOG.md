@@ -40,7 +40,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 - Sound game (melody maker): draw a melody on a grid or as a line, it plays back and loops; pick an instrument, change the speed. Synthesised in Web Audio, no clips needed.
 - Note reading game: the notes on the stave (treble clef first), name or find the note, then play a short tune by tapping the notes in order.
 
-- Months game (the 12 months of the year): learn the names and the order, e.g. put the months in order, find the month before/after, which month has my birthday, seasons as a bonus link to the seasons game.
+- Months game: done. Still open: "which month has my birthday" (needs a birthday field in the profile, set by a parent).
 - Geography games (Länder-Spiele): German federal states (Bundesländer), cities in Germany, Europe (countries, capitals), the world (continents, countries), a turnable globe, seas and oceans, big cities of the world. Ideas: find it on the map, drag it into place, puzzle a map from its pieces, simple facts spoken per place. Needs open-licensed map outlines (e.g. Natural Earth, public domain) drawn as own SVG.
 - Solar system game ("unser Sonnensystem"): the sun and the planets in order, name the planet, sort by size or distance, simple facts spoken per planet. Needs artwork beyond OpenMoji for the planets (OpenMoji has only the Earth globes, ringed planet and sun).
 

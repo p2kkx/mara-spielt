@@ -190,3 +190,4 @@ Each game is its own commit; each phase ends with a full test run and a short no
 - Ruling: Bauen und Reihen level 2 accepts only the largest remaining ring (a smaller ring placed first would make the round impossible); any other ring slides back with a hint and the right ring glows.
 - Ruling: Bauen und Reihen level 4 offers all four colours as choices (colour hover reuses `sortbox.<colour>`).
 - Ruling: `drag.ts` `onDrop` also reports the drag delta, so free-position drag games (puzzle) can keep the piece where it was dropped.
+- Ruling: Monate segments show a small season picture, the month number and the name (name for adults); month cards in levels 4 and 5 are white so the colour does not give the answer away, and level 5 hides the wheel. Level 4 and 5 use meteorological seasons. Level 1 is free (`isFree`) and never gives a star. The season sort uses 6 random months per round (at least two seasons).

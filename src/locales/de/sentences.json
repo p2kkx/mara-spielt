@@ -717,6 +717,108 @@
           "drei mal drei"
         ]
       }
+    },
+    "months.info": {
+      "template": "{name}",
+      "items": {
+        "0": "Der Januar. Im Januar ist Winter.",
+        "1": "Der Februar. Im Februar ist Winter.",
+        "2": "Der März. Im März ist Frühling.",
+        "3": "Der April. Im April ist Frühling.",
+        "4": "Der Mai. Im Mai ist Frühling.",
+        "5": "Der Juni. Im Juni ist Sommer.",
+        "6": "Der Juli. Im Juli ist Sommer.",
+        "7": "Der August. Im August ist Sommer.",
+        "8": "Der September. Im September ist Herbst.",
+        "9": "Der Oktober. Im Oktober ist Herbst.",
+        "10": "Der November. Im November ist Herbst.",
+        "11": "Der Dezember. Im Dezember ist Winter."
+      }
+    },
+    "months.now": {
+      "template": "{name}",
+      "items": {
+        "0": "Jetzt ist Januar.",
+        "1": "Jetzt ist Februar.",
+        "2": "Jetzt ist März.",
+        "3": "Jetzt ist April.",
+        "4": "Jetzt ist Mai.",
+        "5": "Jetzt ist Juni.",
+        "6": "Jetzt ist Juli.",
+        "7": "Jetzt ist August.",
+        "8": "Jetzt ist September.",
+        "9": "Jetzt ist Oktober.",
+        "10": "Jetzt ist November.",
+        "11": "Jetzt ist Dezember."
+      }
+    },
+    "months.find": {
+      "template": "{name}",
+      "items": {
+        "0": "Tippe auf den Januar.",
+        "1": "Tippe auf den Februar.",
+        "2": "Tippe auf den März.",
+        "3": "Tippe auf den April.",
+        "4": "Tippe auf den Mai.",
+        "5": "Tippe auf den Juni.",
+        "6": "Tippe auf den Juli.",
+        "7": "Tippe auf den August.",
+        "8": "Tippe auf den September.",
+        "9": "Tippe auf den Oktober.",
+        "10": "Tippe auf den November.",
+        "11": "Tippe auf den Dezember."
+      }
+    },
+    "months.after": {
+      "template": "{name}",
+      "items": {
+        "0": "Welcher Monat kommt nach dem Januar?",
+        "1": "Welcher Monat kommt nach dem Februar?",
+        "2": "Welcher Monat kommt nach dem März?",
+        "3": "Welcher Monat kommt nach dem April?",
+        "4": "Welcher Monat kommt nach dem Mai?",
+        "5": "Welcher Monat kommt nach dem Juni?",
+        "6": "Welcher Monat kommt nach dem Juli?",
+        "7": "Welcher Monat kommt nach dem August?",
+        "8": "Welcher Monat kommt nach dem September?",
+        "9": "Welcher Monat kommt nach dem Oktober?",
+        "10": "Welcher Monat kommt nach dem November?",
+        "11": "Welcher Monat kommt nach dem Dezember?"
+      }
+    },
+    "months.before": {
+      "template": "{name}",
+      "items": {
+        "0": "Welcher Monat kommt vor dem Januar?",
+        "1": "Welcher Monat kommt vor dem Februar?",
+        "2": "Welcher Monat kommt vor dem März?",
+        "3": "Welcher Monat kommt vor dem April?",
+        "4": "Welcher Monat kommt vor dem Mai?",
+        "5": "Welcher Monat kommt vor dem Juni?",
+        "6": "Welcher Monat kommt vor dem Juli?",
+        "7": "Welcher Monat kommt vor dem August?",
+        "8": "Welcher Monat kommt vor dem September?",
+        "9": "Welcher Monat kommt vor dem Oktober?",
+        "10": "Welcher Monat kommt vor dem November?",
+        "11": "Welcher Monat kommt vor dem Dezember?"
+      }
+    },
+    "months.name": {
+      "template": "{name}",
+      "items": {
+        "0": "Januar.",
+        "1": "Februar.",
+        "2": "März.",
+        "3": "April.",
+        "4": "Mai.",
+        "5": "Juni.",
+        "6": "Juli.",
+        "7": "August.",
+        "8": "September.",
+        "9": "Oktober.",
+        "10": "November.",
+        "11": "Dezember."
+      }
     }
   }
 }
