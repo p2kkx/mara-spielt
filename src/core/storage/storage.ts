@@ -3,6 +3,7 @@ import { CURRENT_VERSION, defaultSave, migrate, type Profile, type SaveV1 } from
 export type { Profile, SaveV1, Theme } from './schema'
 
 const KEY = 'mara-spielt.save'
+const BACKUP_KEY = 'mara-spielt.save.backup'
 
 export interface Store {
   get(): SaveV1
@@ -25,13 +26,22 @@ function defaultBackend(): Storage | null {
 export function createStore(backend: Storage | null = defaultBackend(), persistent = true): Store {
   const listeners = new Set<(s: SaveV1) => void>()
 
+  /** A save that could not be read or failed validation: kept under a backup key before it is overwritten. */
+  let unreadable: string | null = null
+
   function read(): SaveV1 {
     if (!persistent) return defaultSave()
+    let raw: string | null | undefined
     try {
-      const raw = backend?.getItem(KEY)
-      if (raw) return migrate(JSON.parse(raw)) ?? defaultSave()
+      raw = backend?.getItem(KEY)
+      if (raw) {
+        const migrated = migrate(JSON.parse(raw))
+        if (migrated) return migrated
+        unreadable = raw
+      }
     } catch {
       /* unreadable storage or corrupt JSON: start fresh */
+      if (raw) unreadable = raw
     }
     return defaultSave()
   }
@@ -39,6 +49,10 @@ export function createStore(backend: Storage | null = defaultBackend(), persiste
   function persist(): void {
     if (!persistent) return
     try {
+      if (unreadable !== null) {
+        backend?.setItem(BACKUP_KEY, unreadable)
+        unreadable = null
+      }
       backend?.setItem(KEY, JSON.stringify(state))
     } catch {
       /* quota or denied: keep in-memory state */
@@ -55,6 +69,7 @@ export function createStore(backend: Storage | null = defaultBackend(), persiste
       if (on) return persist()
       try {
         backend?.removeItem(KEY)
+        backend?.removeItem(BACKUP_KEY)
       } catch {
         /* nothing to remove */
       }

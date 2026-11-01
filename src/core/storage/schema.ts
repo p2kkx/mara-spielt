@@ -37,6 +37,10 @@ export function defaultSave(): SaveV1 {
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
+function isProgress(g: unknown): boolean {
+  return isObj(g) && typeof g.highestLevel === 'number' && isObj(g.successes)
+}
+
 function isProfile(p: unknown): p is Profile {
   return (
     isObj(p) &&
@@ -44,7 +48,8 @@ function isProfile(p: unknown): p is Profile {
     typeof p.name === 'string' &&
     typeof p.avatar === 'string' &&
     typeof p.stars === 'number' &&
-    isObj(p.games)
+    isObj(p.games) &&
+    Object.values(p.games).every(isProgress)
   )
 }
 

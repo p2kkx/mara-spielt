@@ -139,3 +139,62 @@ describe('saved game state', () => {
     expect(JSON.parse(store.exportJson()).profiles[0].games.beads.state.board).toEqual([[1, 2], [3, 4]])
   })
 })
+
+
+describe('unreadable or invalid saves', () => {
+  it('keeps a copy of a save that fails validation instead of silently destroying it', () => {
+    const bad = JSON.stringify({ version: 1, settings: { theme: 'pink', muted: false, locale: 'de' }, profiles: [{ id: 1 }], activeProfileId: null })
+    const backend = fakeBackend({ [KEY]: bad })
+    const store = createStore(backend)
+    expect(store.get().profiles).toEqual([]) // starts fresh ...
+    store.update((s) => { s.settings.muted = true }) // ... and overwrites the save
+    expect(backend.getItem('mara-spielt.save.backup')).toBe(bad) // ... but the old data is still there
+  })
+
+  it('does not write a backup when there was nothing to read', () => {
+    const backend = fakeBackend()
+    createStore(backend).update((s) => { s.settings.muted = true })
+    expect(backend.getItem('mara-spielt.save.backup')).toBeNull()
+  })
+
+  it('does not touch storage at all while saving is declined', () => {
+    const backend = fakeBackend({ [KEY]: '{not json' })
+    createStore(backend, false).update((s) => { s.settings.muted = true })
+    expect(backend.getItem('mara-spielt.save.backup')).toBeNull()
+  })
+})
+
+describe('import validation of game progress', () => {
+  const withGames = (games: unknown) => JSON.stringify({
+    version: 1,
+    settings: { theme: 'pink', muted: false, locale: 'de' },
+    profiles: [{ id: 'a', name: 'Mia', avatar: '1F984', stars: 3, games }],
+    activeProfileId: 'a',
+  })
+
+  it('accepts well-formed progress', () => {
+    const store = createStore(fakeBackend())
+    expect(store.importJson(withGames({ 'letter-hunt': { highestLevel: 2, successes: { 1: 5 } } }))).toEqual({ ok: true })
+  })
+
+  it('rejects progress entries that would make later code throw', () => {
+    for (const games of [{ g: 5 }, { g: null }, { g: { highestLevel: 'x', successes: {} } }, { g: { highestLevel: 1, successes: 3 } }]) {
+      const store = createStore(fakeBackend())
+      expect(store.importJson(withGames(games)), JSON.stringify(games)).toEqual({ ok: false, reason: 'invalid' })
+    }
+  })
+})
+
+
+describe('revoking consent also deletes the backup copy', () => {
+  it('removes the backup key together with the save', () => {
+    const bad = '{"version":1,"profiles":[{"id":1}]}'
+    const backend = fakeBackend({ [KEY]: bad })
+    const store = createStore(backend)
+    store.update((s) => { s.settings.muted = true }) // writes the backup
+    expect(backend.getItem('mara-spielt.save.backup')).toBe(bad)
+    store.setPersistent(false)
+    expect(backend.getItem('mara-spielt.save.backup')).toBeNull()
+    expect(backend.getItem(KEY)).toBeNull()
+  })
+})
