@@ -59,11 +59,15 @@
   const progress = $derived(cleared % goal)
   const fieldCode = $derived(Array.from({ length: ROWS }, (_, r) => field.map((col) => (col[r] === null ? '.' : String(col[r]))).join('')).join('/'))
 
+  // The goal first (one short line); how to steer only if the child has not touched anything after a while.
+  let touched = false
+  let howTimer: ReturnType<typeof setTimeout> | undefined
   onMount(() => {
-    api.speak([...ASK_SPEECH, ...HOW_SPEECH])
+    api.speak(ASK_SPEECH)
+    howTimer = setTimeout(() => { if (alive && !touched) api.speak(HOW_SPEECH) }, 6000)
     schedule()
   })
-  onDestroy(() => { alive = false; clearTimeout(timer) })
+  onDestroy(() => { alive = false; clearTimeout(timer); clearTimeout(howTimer) })
 
   function schedule() {
     clearTimeout(timer)
@@ -123,6 +127,7 @@
   }
 
   function shift(dx: -1 | 1) {
+    touched = true
     if (busy || offer || !piece) return
     const p = move(field, piece, dx)
     if (p === piece) {
@@ -132,11 +137,13 @@
     } else piece = p
   }
   function turn() {
+    touched = true
     if (busy || offer || !piece) return
     piece = rotate(piece)
     api.jingle('pop')
   }
   function down() {
+    touched = true
     if (busy || offer || !piece) return
     drop()
     schedule()
@@ -248,7 +255,7 @@
   .progress span { width: 36px; height: 36px; clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); background: rgba(255, 255, 255, 0.7); transition: background 0.3s; }
   .progress span.on { background: #ffc43d; }
   .pad { position: absolute; left: 1190px; top: 380px; width: 330px; height: 470px; }
-  .pad button { position: absolute; width: 140px; height: 140px; border-radius: 36px; background: #fff; box-shadow: 0 8px 0 var(--brand-soft); display: grid; place-items: center; }
+  .pad button { position: absolute; width: 140px; height: 140px; border-radius: 36px; background: var(--card); color: var(--ink); box-shadow: 0 8px 0 var(--brand-soft); display: grid; place-items: center; }
   .pad img { width: 88px; height: 88px; pointer-events: none; }
   .turn { left: 95px; top: 0; }
   .left { left: 0; top: 165px; }
