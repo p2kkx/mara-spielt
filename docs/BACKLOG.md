@@ -38,7 +38,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 - Classic games, child-friendly remakes: for example Hexagon (the falling-and-fitting hexagon puzzle) and Kyodai-style Mahjong (match free tiles). Own implementations and own artwork only, no copied assets or names.
 
 - Sound game (Melodie-Maler): done.
-- Note reading game: the notes on the stave (treble clef first), name or find the note, then play a short tune by tapping the notes in order.
+- Note reading game (Noten): done.
 
 - Months game: done. Still open: "which month has my birthday" (needs a birthday field in the profile, set by a parent).
 - Geography games (Länder-Spiele): German federal states (Bundesländer), cities in Germany, Europe (countries, capitals), the world (continents, countries), a turnable globe, seas and oceans, big cities of the world. Ideas: find it on the map, drag it into place, puzzle a map from its pieces, simple facts spoken per place. Needs open-licensed map outlines (e.g. Natural Earth, public domain) drawn as own SVG.
@@ -52,7 +52,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 
 ## Backlog games progress
 
-- Phase 1 done: shared drag helper and number pad, Zählen, Rechnen, Sortieren; puzzle and shadow use the drag helper (second pointer ignored).  Bauen und Reihen done too. Phase 2 done: Monate and Sonnensystem.
+- Phase 1 done: shared drag helper and number pad, Zählen, Rechnen, Sortieren; puzzle and shadow use the drag helper (second pointer ignored).  Bauen und Reihen done too. Phase 2 done: Monate and Sonnensystem. Phase 3 done: Melodie-Maler and Noten.
 
 ## Before publishing
 
