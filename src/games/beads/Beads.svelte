@@ -11,8 +11,8 @@
   const spec = untrack(() => LEVELS[level - 1])
   const size = spec.size
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
-  /** Pegs are at least 64 px (a comfortable click target) on a 780 px board. */
-  const PEG = Math.floor(780 / size)
+  /** Pegs are at least 64 px (a comfortable click target) on an 800 px board (the bigger levels have smaller pegs on purpose). */
+  const PEG = Math.floor(800 / size)
 
   let templateIndex = $state(untrack(() => (spec.template ? nextTemplate(level, api.rng) : 0)))
   const template = $derived(spec.template ? TEMPLATES[level][templateIndex] : null)
@@ -101,11 +101,11 @@
           class="peg"
           data-testid="peg-{x}-{y}"
           data-bead={bead ?? ''}
-          data-want={level === 1 ? (want ?? '') : ''}
+          data-want={spec.hint === 'marks' ? (want ?? '') : ''}
           aria-label="Steckplatz {x + 1},{y + 1}"
           onclick={() => putBead(x, y)}
         >
-          {#if level === 1 && want && !bead}<span class="mark" style:border-color={COLORS[want]}></span>{/if}
+          {#if spec.hint === 'marks' && want && !bead}<span class="mark" style:border-color={COLORS[want]}></span>{/if}
           {#if bead}<span class="bead" style:background={COLORS[bead]}></span>{/if}
         </button>
       {/each}
@@ -118,15 +118,15 @@
     {/each}
   </div>
 
-  {#if level === 2 && template}
-    <div class="preview" data-testid="preview" style:grid-template-columns="repeat({size}, 20px)">
+  {#if spec.hint === 'preview' && template}
+    <div class="preview" data-testid="preview" style:grid-template-columns="repeat({size}, {Math.floor(240 / size)}px)">
       {#each template.rows as row}
-        {#each [...row] as c}<span style:background={c === '.' ? 'transparent' : COLORS[c]}></span>{/each}
+        {#each [...row] as c}<span style:width="{Math.floor(240 / size)}px" style:height="{Math.floor(240 / size)}px" style:background={c === '.' ? 'transparent' : COLORS[c]}></span>{/each}
       {/each}
     </div>
   {/if}
 
-  {#if level === 3}
+  {#if !spec.template}
     <div class="controls">
       <button class="ctl done" data-testid="done" aria-label="Fertig" onclick={finishFree}><img src={img('2705')} alt="" /></button>
       <button class="ctl" data-testid="clear" aria-label="Alles wegnehmen" onclick={clear}><img src={img('1F5D1')} alt="" /></button>

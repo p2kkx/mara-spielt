@@ -9,3 +9,4 @@ public/audio-sounds
 __pycache__
 *.pyc
 .pytest_cache
+tmp/

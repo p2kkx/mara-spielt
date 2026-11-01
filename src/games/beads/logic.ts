@@ -1,7 +1,8 @@
+import bigTemplates from './templates.generated.json'
 export type Cell = string | null
 export type Board = Cell[][]
 export interface Template { name: string; rows: string[] }
-export interface LevelSpec { size: number; template: boolean }
+export interface LevelSpec { size: number; template: boolean; hint: 'marks' | 'preview' | 'none' }
 
 /** Bead colour codes (used in the template drawings) and their colours. */
 export const COLORS: Record<string, string> = {
@@ -11,17 +12,28 @@ export const COLORS: Record<string, string> = {
 
 /** 1: copy a small template (the pegs are marked). 2: copy a bigger one from a preview. 3: free design. */
 export const LEVELS: LevelSpec[] = [
-  { size: 8, template: true },
-  { size: 12, template: true },
-  { size: 12, template: false },
+  { size: 8, template: true, hint: 'marks' },
+  { size: 12, template: true, hint: 'preview' },
+  { size: 12, template: false, hint: 'none' },
+  { size: 16, template: true, hint: 'preview' },
+  { size: 20, template: true, hint: 'preview' },
+  { size: 20, template: false, hint: 'none' },
 ]
 
 /** Templates per level (1-based). `.` is an empty peg. */
+const generated = bigTemplates as Record<string, Template[]>
+
 export const TEMPLATES: Record<number, Template[]> = {
   1: [
     { name: 'heart', rows: ['........', '.RR..RR.', 'RRRRRRRR', 'RRRRRRRR', 'RRRRRRRR', '.RRRRRR.', '..RRRR..', '...RR...'] },
     { name: 'smiley', rows: ['..YYYY..', '.YYYYYY.', 'YYKYYKYY', 'YYYYYYYY', 'YKYYYYKY', 'YYKKKKYY', '.YYYYYY.', '..YYYY..'] },
     { name: 'flower', rows: ['...PP...', '..PPPP..', '.PPYYPP.', '..PPPP..', '...PP...', '...GG...', '..GGG...', '...GG...'] },
+    { name: 'star', rows: ['...YY...', '...YY...', 'YYYYYYYY', '.YYYYYY.', '..YYYY..', '..YYYY..', '.YY..YY.', 'YY....YY'] },
+    { name: 'mushroom', rows: ['..RRRR..', '.RRWWRR.', 'RRRWWRRR', 'RWWRRWWR', 'RRRRRRRR', '...SS...', '...SS...', '..SSSS..'] },
+    { name: 'butterfly', rows: ['PP....PP', 'PPP..PPP', 'PPPKKPPP', '.PPKKPP.', '.PPKKPP.', 'PPPKKPPP', 'PPP..PPP', 'PP....PP'] },
+    { name: 'cat', rows: ['NN....NN', 'NNN..NNN', 'NNNNNNNN', 'NKNNNNKN', 'NNNNNNNN', 'NNNPPNNN', 'NNNNNNNN', '.NNNNNN.'] },
+    { name: 'apple', rows: ['....D...', '...DD...', '.RRRDRR.', 'RRRRRRRR', 'RRRRRRRR', 'RRRRRRRR', '.RRRRRR.', '..RR.RR.'] },
+    { name: 'icecream', rows: ['..PPPP..', '.PPPPPP.', 'PPPPPPPP', '.OOOOOO.', '..OOOO..', '..OOOO..', '...OO...', '...OO...'] },
     { name: 'fish', rows: ['........', '..BBB..B', '.BBBBBBB', 'BBKBBBB.', '.BBBBBBB', '..BBB..B', '........', '........'] },
   ],
   2: [
@@ -30,6 +42,10 @@ export const TEMPLATES: Record<number, Template[]> = {
     { name: 'sun', rows: ['.....YY.....', '..Y..YY..Y..', '...YYYYYY...', '....YYYY....', '.YY.YYYY.YY.', 'YYYYYYYYYYYY', 'YYYYYYYYYYYY', '.YY.YYYY.YY.', '....YYYY....', '...YYYYYY...', '..Y..YY..Y..', '.....YY.....'] },
   ],
 }
+
+TEMPLATES[2].push(...generated['12'])
+TEMPLATES[4] = generated['16']
+TEMPLATES[5] = generated['20']
 
 export const emptyBoard = (size: number): Board => Array.from({ length: size }, () => Array<Cell>(size).fill(null))
 
@@ -62,5 +78,5 @@ export function nextTemplate(level: number, rng: () => number, previous?: number
 }
 
 /* Texts only until the audio is approved. */
-export const startSpeech = (level: number): string[] => [level === 3 ? 'beads.free' : 'beads.start']
+export const startSpeech = (level: number): string[] => [LEVELS[level - 1].template ? 'beads.start' : 'beads.free']
 export const winSpeech = (rng: () => number): string[] => [`praise.${Math.floor(rng() * 6) + 1}`]

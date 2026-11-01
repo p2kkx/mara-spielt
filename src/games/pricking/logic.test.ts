@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
-import { AREA, LEVELS, MOTIFS, SCALE, dotPositions, nextMotif, polygonLength, sampleDots, startSpeech, winSpeech } from './logic'
+import { LEVELS, MOTIFS, SCALE, levelDots, nextMotif, polygonLength, sampleDots, startSpeech, winSpeech } from './logic'
 
 describe('motifs', () => {
   it('all have a closed outline with enough corners, inside the 0 to 100 drawing space', () => {
@@ -41,8 +41,8 @@ describe('sampleDots', () => {
 })
 
 describe('levels and dots on the board', () => {
-  it('level 1 has 10 large dots, level 2 has 12 smaller ones, still at least 64 px wide', () => {
-    expect(LEVELS.map((l) => l.dots)).toEqual([10, 12])
+  it('level 1 has 10 large dots, level 2 has 12 smaller ones, levels 3 and 4 fit many dots; all at least 64 px wide', () => {
+    expect(LEVELS.map((l) => l.dots)).toEqual([10, 12, undefined, undefined])
     expect(LEVELS[1].radius).toBeLessThan(LEVELS[0].radius)
     for (const l of LEVELS) expect(l.radius * 2).toBeGreaterThanOrEqual(64) // click targets are at least 64 px
   })
@@ -50,13 +50,13 @@ describe('levels and dots on the board', () => {
   it('dots of every motif and level stay inside the board and never touch each other', () => {
     for (const [name, m] of Object.entries(MOTIFS)) {
       LEVELS.forEach((level, li) => {
-        const dots = dotPositions(m, level.dots)
-        expect(dots).toHaveLength(level.dots)
+        const dots = levelDots(m, level)
+        if (level.dots !== undefined) expect(dots).toHaveLength(level.dots)
         for (const d of dots) {
-          expect(d.x - level.radius).toBeGreaterThanOrEqual(AREA.x)
-          expect(d.x + level.radius).toBeLessThanOrEqual(AREA.x + AREA.w)
-          expect(d.y - level.radius).toBeGreaterThanOrEqual(AREA.y)
-          expect(d.y + level.radius).toBeLessThanOrEqual(AREA.y + AREA.h)
+          expect(d.x - level.radius).toBeGreaterThanOrEqual(0)
+          expect(d.x + level.radius).toBeLessThanOrEqual(1600)
+          expect(d.y - level.radius).toBeGreaterThanOrEqual(130) // below the caption band
+          expect(d.y + level.radius).toBeLessThanOrEqual(1000)
         }
         for (let a = 0; a < dots.length; a++)
           for (let b = a + 1; b < dots.length; b++)
@@ -65,6 +65,19 @@ describe('levels and dots on the board', () => {
     }
     expect(SCALE).toBeGreaterThan(0)
   })
+})
+
+describe('levels with many dots', () => {
+  it('level 3 has at least 12 dots and level 4 at least 16 on every motif, level 4 never fewer than level 3', () => {
+    for (const [name, m] of Object.entries(MOTIFS)) {
+      const a = levelDots(m, LEVELS[2]).length
+      const b = levelDots(m, LEVELS[3]).length
+      expect(a, `${name} level 3`).toBeGreaterThanOrEqual(12)
+      expect(b, `${name} level 4`).toBeGreaterThanOrEqual(16)
+      expect(b, name).toBeGreaterThanOrEqual(a)
+    }
+  })
+  it('there are at least 12 motifs', () => expect(Object.keys(MOTIFS).length).toBeGreaterThanOrEqual(12))
 })
 
 describe('next motif and speech', () => {

@@ -1,15 +1,18 @@
 export interface Point { x: number; y: number }
 export interface Motif { outline: Point[]; emoji: string }
-export interface LevelSpec { dots: number; radius: number }
+/** Either a fixed number of dots, or as many as fit with `spacing` px between neighbours. */
+export interface LevelSpec { dots?: number; spacing?: number; radius: number }
 
 /** The board on the stage (px) and how many px one unit of the 0–100 drawing space is. */
-export const AREA = { x: 450, y: 200, w: 700, h: 700 }
-export const SCALE = 7
+export const AREA = { x: 400, y: 170, w: 800, h: 800 }
+export const SCALE = 8
 
-/** Level 1: ten large dots. Level 2: twelve smaller ones, still 64 px wide (more precise mouse work). */
+/** Level 1: ten large dots. Level 2: twelve smaller ones, still 64 px wide. Levels 3 and 4: many dots in a row (careful mouse work). */
 export const LEVELS: LevelSpec[] = [
-  { dots: 10, radius: 44 },
+  { dots: 10, radius: 40 },
   { dots: 12, radius: 32 },
+  { spacing: 92, radius: 32 },
+  { spacing: 74, radius: 32 },
 ]
 
 const subdivide = (pts: Point[]): Point[] =>
@@ -43,6 +46,27 @@ function flower(): Point[] {
   })
 }
 
+function moon(): Point[] {
+  const rad = (d: number) => (d * Math.PI) / 180
+  const pts: Point[] = []
+  for (let d = 55.3; d <= 304.7; d += 5) pts.push({ x: 45 + 40 * Math.cos(rad(d)), y: 50 + 40 * Math.sin(rad(d)) })
+  for (let d = 275; d >= 85; d -= 6) pts.push({ x: 65 + 33 * Math.cos(rad(d)), y: 50 + 33 * Math.sin(rad(d)) })
+  return pts
+}
+
+/** A cloud as the union of three circles and a flat base, traced around its middle. */
+function cloud(): Point[] {
+  const circles = [{ x: 28, y: 62, r: 20 }, { x: 50, y: 44, r: 26 }, { x: 74, y: 62, r: 20 }]
+  const inside = (x: number, y: number) =>
+    circles.some((c) => Math.hypot(x - c.x, y - c.y) <= c.r) || (x >= 28 && x <= 74 && y >= 55 && y <= 82)
+  return Array.from({ length: 72 }, (_, i) => {
+    const a = (i / 72) * Math.PI * 2
+    let t = 0
+    for (let u = 0; u < 70; u += 0.25) if (inside(50 + u * Math.cos(a), 62 + u * Math.sin(a))) t = u
+    return { x: 50 + t * Math.cos(a), y: 62 + t * Math.sin(a) }
+  })
+}
+
 /** Closed outlines of the motifs, with the picture that "comes alive" when all dots are pricked. */
 export const MOTIFS: Record<string, Motif> = {
   star: { outline: star(), emoji: '2B50' },
@@ -57,6 +81,15 @@ export const MOTIFS: Record<string, Motif> = {
     emoji: '1F333',
   },
   flower: { outline: flower(), emoji: '1F33B' },
+  moon: { outline: moon(), emoji: '1F319' },
+  cloud: { outline: cloud(), emoji: '2601' },
+  diamond: { outline: subdivide([{ x: 50, y: 6 }, { x: 88, y: 40 }, { x: 50, y: 94 }, { x: 12, y: 40 }]), emoji: '1F48E' },
+  crown: { outline: subdivide([{ x: 10, y: 82 }, { x: 10, y: 30 }, { x: 30, y: 56 }, { x: 50, y: 14 }, { x: 70, y: 56 }, { x: 90, y: 30 }, { x: 90, y: 82 }]), emoji: '1F451' },
+  rocket: {
+    outline: subdivide([{ x: 50, y: 6 }, { x: 66, y: 24 }, { x: 66, y: 62 }, { x: 82, y: 82 }, { x: 82, y: 94 }, { x: 60, y: 84 }, { x: 40, y: 84 }, { x: 18, y: 94 }, { x: 18, y: 82 }, { x: 34, y: 62 }, { x: 34, y: 24 }]),
+    emoji: '1F680',
+  },
+  cat: { outline: subdivide([{ x: 14, y: 10 }, { x: 40, y: 30 }, { x: 60, y: 30 }, { x: 86, y: 10 }, { x: 90, y: 60 }, { x: 70, y: 90 }, { x: 30, y: 90 }, { x: 10, y: 60 }]), emoji: '1F431' },
 }
 
 export function polygonLength(poly: Point[]): number {
@@ -90,9 +123,23 @@ export function sampleDots(poly: Point[], n: number): Point[] {
   return dots
 }
 
-/** The dots of a motif in stage pixels. */
-export function dotPositions(m: Motif, n: number): Point[] {
-  return sampleDots(m.outline, n).map((p) => ({ x: AREA.x + p.x * SCALE, y: AREA.y + p.y * SCALE }))
+const toStage = (p: Point): Point => ({ x: AREA.x + p.x * SCALE, y: AREA.y + p.y * SCALE })
+
+function minGap(dots: Point[]): number {
+  let m = Infinity
+  for (let i = 0; i < dots.length; i++) for (let j = i + 1; j < dots.length; j++) m = Math.min(m, Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y))
+  return m
+}
+
+/** The dots of a motif in stage pixels; with `spacing` as many as fit without the dots touching. */
+export function levelDots(m: Motif, spec: LevelSpec): Point[] {
+  if (spec.dots !== undefined) return sampleDots(m.outline, spec.dots).map(toStage)
+  let n = Math.floor((polygonLength(m.outline) * SCALE) / (spec.spacing ?? 90))
+  for (;;) {
+    const dots = sampleDots(m.outline, n).map(toStage)
+    if (n <= 3 || minGap(dots) >= spec.radius * 2 + 6) return dots
+    n--
+  }
 }
 
 export function nextMotif(rng: () => number, previous?: string): string {

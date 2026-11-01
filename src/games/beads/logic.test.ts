@@ -3,9 +3,18 @@ import { createRng } from '../../core/random'
 import { COLORS, LEVELS, TEMPLATES, beadCount, cellsToFill, emptyBoard, isComplete, nextTemplate, place, progress, startSpeech, winSpeech } from './logic'
 
 describe('levels and templates', () => {
-  it('level 1 and 2 use templates on 8x8 and 12x12 boards, level 3 is free on 12x12', () => {
-    expect(LEVELS.map((l) => l.size)).toEqual([8, 12, 12])
-    expect(LEVELS.map((l) => l.template)).toEqual([true, true, false])
+  it('boards grow from 8x8 to 20x20; levels 3 and 6 are free, the others use templates', () => {
+    expect(LEVELS.map((l) => l.size)).toEqual([8, 12, 12, 16, 20, 20])
+    expect(LEVELS.map((l) => l.template)).toEqual([true, true, false, true, true, false])
+  })
+
+  it('there are plenty of templates, and the big boards have many beads to place', () => {
+    expect(TEMPLATES[1].length).toBeGreaterThanOrEqual(10)
+    expect(TEMPLATES[2].length).toBeGreaterThanOrEqual(12)
+    expect(TEMPLATES[4].length).toBeGreaterThanOrEqual(15)
+    expect(TEMPLATES[5].length).toBeGreaterThanOrEqual(15)
+    for (const t of TEMPLATES[5]) expect(cellsToFill(t).length, t.name).toBeGreaterThan(90)
+    for (const t of TEMPLATES[4]) expect(cellsToFill(t).length, t.name).toBeGreaterThan(60)
   })
 
   it('every template fits its board, uses only known colour codes and has beads to place', () => {
