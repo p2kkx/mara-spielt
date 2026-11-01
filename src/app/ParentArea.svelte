@@ -20,7 +20,9 @@
     const file = input.files?.[0]
     if (!file) return
     const res = store.importJson(await file.text())
-    message = res.ok ? t('parent.import.ok') : t(`parent.import.${res.reason}`)
+    message = res.ok
+      ? t('parent.import.ok') + (app.consent === 'granted' ? '' : ' ' + t('parent.import.not_saved'))
+      : t(`parent.import.${res.reason}`)
     input.value = ''
   }
 

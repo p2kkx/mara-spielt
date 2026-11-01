@@ -8,6 +8,7 @@
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
   import { dilate, regionWithGapClosing } from './fill'
+  import { isPngDataUrl } from './saved'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
@@ -60,7 +61,7 @@
     const pctx = paint.getContext('2d')!
     pctx.fillStyle = '#ffffff'
     pctx.fillRect(0, 0, SIZE, SIZE)
-    if (restore) {
+    if (isPngDataUrl(restore)) {
       try {
         const image = new Image()
         image.src = restore
