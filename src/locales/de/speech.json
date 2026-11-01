@@ -54,5 +54,9 @@
   "balloons.start": "Platze die Ballons!",
   "level.balloons.1": "Alle platzen",
   "level.balloons.2": "Der richtige Ballon",
-  "level.balloons.3": "Schnelle Ballons"
+  "level.balloons.3": "Schnelle Ballons",
+  "game.anlaut.title": "Anfangslaut",
+  "level.anlaut.1": "Zwei Bilder",
+  "level.anlaut.2": "Drei Bilder",
+  "level.anlaut.3": "Vier Bilder"
 }
