@@ -58,13 +58,16 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F3AF.svg` – bullseye
 - `1F3B5.svg` – musical note
 - `1F3B8.svg` – guitar
+- `1F3B9.svg` – musical keyboard
 - `1F3BB.svg` – violin
+- `1F3BC.svg` – musical score
 - `1F3C1.svg` – chequered flag
 - `1F3DD.svg` – desert island
 - `1F3E0.svg` – house
 - `1F3F0.svg` – colouring picture
 - `1F404.svg` – colouring category
 - `1F405.svg` – tiger
+- `1F407.svg` – rabbit
 - `1F409.svg` – dragon
 - `1F40A.svg` – Krokodil
 - `1F40C.svg` – snail
@@ -99,6 +102,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F43C.svg` – panda
 - `1F442.svg` – ear
 - `1F443.svg` – nose
+- `1F446.svg` – backhand index pointing up
 - `1F448.svg` – backhand index pointing left
 - `1F449.svg` – backhand index pointing right
 - `1F451.svg` – crown
@@ -126,6 +130,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F50D.svg` – magnifying glass
 - `1F511.svg` – Schlüssel
 - `1F512.svg` – lock
+- `1F514.svg` – bell
 - `1F51F.svg` – keycap 10
 - `1F520.svg` – input latin uppercase
 - `1F522.svg` – input numbers
@@ -212,6 +217,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F9EE.svg` – abacus
 - `1F9F1.svg` – brick
 - `1FA80.svg` – yo-yo
+- `1FA88.svg` – flute
 - `1FA90.svg` – ringed planet
 - `1FAA8.svg` – rock
 - `1FABC.svg` – jellyfish
@@ -219,6 +225,8 @@ Files in `openmoji/` (named by Unicode hex code):
 - `2328.svg` – keyboard
 - `23F0.svg` – alarm clock
 - `23F3.svg` – hourglass not done
+- `23F9.svg` – stop button
+- `25B6.svg` – play button
 - `2600.svg` – sun
 - `2601.svg` – cloud
 - `2602.svg` – Schirm

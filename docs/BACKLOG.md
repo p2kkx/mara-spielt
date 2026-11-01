@@ -37,7 +37,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 - Stacking and lining-up game (Bauen und Reihen): done.
 - Classic games, child-friendly remakes: for example Hexagon (the falling-and-fitting hexagon puzzle) and Kyodai-style Mahjong (match free tiles). Own implementations and own artwork only, no copied assets or names.
 
-- Sound game (melody maker): draw a melody on a grid or as a line, it plays back and loops; pick an instrument, change the speed. Synthesised in Web Audio, no clips needed.
+- Sound game (Melodie-Maler): done.
 - Note reading game: the notes on the stave (treble clef first), name or find the note, then play a short tune by tapping the notes in order.
 
 - Months game: done. Still open: "which month has my birthday" (needs a birthday field in the profile, set by a parent).

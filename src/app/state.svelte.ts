@@ -2,6 +2,7 @@ import { browserAudioDeps, createAudio } from '../core/audio/audio'
 import { grantConsent, hasConsent, revokeConsent } from '../core/storage/consent'
 import { activeProfile, createStore } from '../core/storage/storage'
 import bundledTexts from '../locales/de/texts.json'
+import { musicState } from '../games/shared/music'
 import { createCaptionController } from './captions'
 import { href, parseRoute, type Route } from './router'
 
@@ -40,9 +41,11 @@ export function revokeConsentAndDelete(): void {
 }
 
 audio.setMuted(app.save.settings.muted)
+musicState.muted = app.save.settings.muted
 store.subscribe((s) => {
   app.save = s
   audio.setMuted(s.settings.muted)
+  musicState.muted = s.settings.muted
 })
 window.addEventListener('hashchange', () => {
   app.route = parseRoute(location.hash)
