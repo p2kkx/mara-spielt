@@ -17,6 +17,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 ## Open decisions (waiting for the owner)
 
 - Audio: the current Piper clips are accepted for now. At the end, all clips are re-rendered with another model (`scripts/generate_speech.py`). Then also decide on the isolated vowel sounds ("Aaah", "Iiih", M as "Hmmmm" worked; consonants did not).
+- **Mood per text for the AI voice.** Go through `src/locales/de/texts.json` and, where it helps, give each text a mood/style (e.g. cheerful for praise, calm for hints, curious for questions, gentle for "try again") so a TTS model with style or emotion control can read it that way. Keep it as metadata next to the text (e.g. a separate `moods.json` keyed like `texts.json`, with a default mood), use it in `scripts/generate_speech.py` at the final re-render.
 - Whether to render audio for the new games (Memory, Puzzle, Ausmalen). Their texts exist and show as captions; `src/locales/de/deferred.json` keeps them silent.
 
 ## Planned games (see the design spec, section 6)
@@ -35,7 +36,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 
 - Sorting game (Sortieren): done.
 - Stacking and lining-up game (Bauen und Reihen): done.
-- Classic games, child-friendly remakes: for example Hexagon (the falling-and-fitting hexagon puzzle) and Kyodai-style Mahjong (match free tiles). Own implementations and own artwork only, no copied assets or names.
+- Classic games, child-friendly remakes: for example Hexagon (the falling-and-fitting hexagon puzzle) and Kyodai-style Mahjong (match free tiles). Own implementations and own artwork only, no copied assets or names. Steine-Paare (free tile pairs, 3 levels, audio): done.
 
 - Sound game (Melodie-Maler): done.
 - Note reading game (Noten): done.
