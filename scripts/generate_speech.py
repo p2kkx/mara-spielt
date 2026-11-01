@@ -54,6 +54,9 @@ def collect_phrases(speech: dict, words: dict, sentences: dict, display: bool = 
         for family in ("numask", "numintro", "numseek", "numwin"):
             if family in t:
                 out[f"{family}.{digit}"] = t[family].format(name=name)
+    for day, spoken in sentences.get("calnumbers", {}).items():  # calendar: "Tippe auf die 7." shows the digits
+        if "calask" in t:
+            out[f"calask.{day}"] = t["calask"].format(name=day if display else spoken)
     return out
 
 

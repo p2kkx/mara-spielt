@@ -33,5 +33,7 @@ export interface GameModule {
   /** Key used for the spoken (and displayed) title. */
   titleKey: string
   levels: LevelDef[]
+  /** Free play has no rounds (e.g. free bead designs): the play timer stops it after a short grace period. */
+  isFree?: (level: number) => boolean
   component: Component<{ level: number; api: GameApi }>
 }

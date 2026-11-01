@@ -2,6 +2,8 @@
   import { t } from '../core/i18n/i18n'
   import { removeProfile } from '../core/storage/storage'
   import BackButton from './BackButton.svelte'
+  import { MINUTE_CHOICES } from './playTimer'
+  import { setPlayMinutes } from './playTimer.svelte'
   import { acceptConsent, app, go, img, revokeConsentAndDelete, store } from './state.svelte'
 
   let message = $state('')
@@ -59,6 +61,16 @@
   </section>
 
   <section>
+    <h2>{t('parent.timer')}</h2>
+    {#each MINUTE_CHOICES as n}
+      <button data-testid="timer-{n}" class:active={(app.save.settings.playMinutes ?? 0) === n} onclick={() => setPlayMinutes(n)}>
+        {n === 0 ? t('parent.timer.off') : t('parent.timer.minutes', { n: String(n) })}
+      </button>
+    {/each}
+    <p class="note">{t('parent.timer.hint')}</p>
+  </section>
+
+  <section>
     <h2>{t('parent.storage')}</h2>
     {#if app.consent === 'granted'}
       <p data-testid="storage-status">{t('parent.storage.granted')}</p>
@@ -103,4 +115,5 @@
   .profile input { font: inherit; font-size: 28px; padding: 8px 16px; border-radius: 16px; border: 3px solid var(--brand-soft); }
   .file input { display: none; }
   p { margin: 4px 0; }
+  .note { font-size: 24px; color: #666; }
 </style>

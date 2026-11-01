@@ -19,7 +19,7 @@ export interface Profile {
 
 export interface SaveV1 {
   version: 1
-  settings: { theme: Theme; muted: boolean; locale: Locale }
+  settings: { theme: Theme; muted: boolean; locale: Locale; /** Play timer in minutes, 0 or missing = off. */ playMinutes?: number }
   profiles: Profile[]
   activeProfileId: string | null
 }
@@ -61,6 +61,7 @@ function isSaveV1(v: unknown): v is SaveV1 {
     (s.theme === 'pink' || s.theme === 'blue') &&
     typeof s.muted === 'boolean' &&
     s.locale === 'de' &&
+    (s.playMinutes === undefined || typeof s.playMinutes === 'number') &&
     Array.isArray(v.profiles) &&
     v.profiles.every(isProfile) &&
     (v.activeProfileId === null || typeof v.activeProfileId === 'string')

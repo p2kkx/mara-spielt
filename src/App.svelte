@@ -7,6 +7,7 @@
   import GameHost from './app/GameHost.svelte'
   import Home from './app/Home.svelte'
   import LevelPicker from './app/LevelPicker.svelte'
+  import PlayTimer from './app/PlayTimer.svelte'
   import ParentArea from './app/ParentArea.svelte'
   import ParentGate from './app/ParentGate.svelte'
   import ProfilePicker from './app/ProfilePicker.svelte'
@@ -50,6 +51,7 @@
         <Credits />
       {/if}
       <Captions />
+      <PlayTimer />
       {#if app.consent === 'undecided'}
         <Consent />
       {/if}
