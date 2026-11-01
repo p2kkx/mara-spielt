@@ -8,7 +8,7 @@
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
-  import { dilate, regionWithGapClosing } from './fill'
+  import { dilate, fillRegion } from './fill'
   import { isPngDataUrl } from './saved'
 
   let { level, api }: { level: number; api: GameApi } = $props()
@@ -42,6 +42,8 @@
 
   const picture = $derived(categories[catIdx].pictures[picIdx])
 
+  /** The paint layer is read back on every fill: ask the browser to keep it in memory, not on the GPU. */
+  const paintCtx = () => paint.getContext('2d', { willReadFrequently: true })!
   const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 
   /** Draws the outline layer of the OpenMoji picture and builds the barrier mask for filling. */
@@ -52,14 +54,14 @@
       for (const el of [...svg.children]) if (el.tagName === 'g' && el.id !== 'line') el.remove()
     })
     if (!alive || hex !== picture) return
-    const lctx = lines.getContext('2d')!
+    const lctx = lines.getContext('2d', { willReadFrequently: true })!
     lctx.clearRect(0, 0, SIZE, SIZE)
     lctx.drawImage(raster, 0, 0)
     const a = lctx.getImageData(0, 0, SIZE, SIZE).data
     barrier = new Uint8Array(SIZE * SIZE)
     for (let i = 0; i < barrier.length; i++) barrier[i] = a[i * 4 + 3] >= 128 ? 1 : 0
     closed = dilate(barrier, SIZE, SIZE, GAP)
-    const pctx = paint.getContext('2d')!
+    const pctx = paintCtx()
     pctx.fillStyle = '#ffffff'
     pctx.fillRect(0, 0, SIZE, SIZE)
     if (isPngDataUrl(restore)) {
@@ -82,9 +84,17 @@
     api.speak(['coloring.start'])
     void loadPicture(saved?.png).catch((e) => { console.warn('[coloring] could not load the picture', e); ready = true })
   })
+  /** A pending save is written at once when the game or the page is left (reload, tab closed). */
+  function flush() {
+    if (saveTimer) { clearTimeout(saveTimer); save() }
+  }
+  onMount(() => {
+    window.addEventListener('pagehide', flush)
+    return () => window.removeEventListener('pagehide', flush)
+  })
   onDestroy(() => {
     alive = false
-    if (saveTimer) { clearTimeout(saveTimer); save() }
+    flush()
   })
 
   function save() {
@@ -93,7 +103,7 @@
   }
   function scheduleSave() {
     clearTimeout(saveTimer)
-    saveTimer = setTimeout(save, 500)
+    saveTimer = setTimeout(save, 1500) // a PNG of the whole picture is costly: save after a pause, and on leaving
   }
 
   function pos(e: PointerEvent) {
@@ -102,26 +112,32 @@
   }
 
   function fillAt(p: { x: number; y: number }) {
-    const region = regionWithGapClosing(barrier, closed, SIZE, SIZE, p.x, p.y, GAP)
-    if (!region) return
-    const ctx = paint.getContext('2d')!
-    const image = ctx.getImageData(0, 0, SIZE, SIZE)
+    const res = fillRegion(barrier, closed, SIZE, SIZE, p.x, p.y, GAP)
+    if (!res) return
+    const { mask, box } = res
+    const bw = box.x1 - box.x0 + 1
+    const bh = box.y1 - box.y0 + 1
+    const ctx = paintCtx()
+    const image = ctx.getImageData(box.x0, box.y0, bw, bh) // only the region's box, not the whole picture
     const [r, g, b] = rgb(color)
-    for (let i = 0; i < region.length; i++) {
-      if (!region[i]) continue
-      image.data[i * 4] = r
-      image.data[i * 4 + 1] = g
-      image.data[i * 4 + 2] = b
-      image.data[i * 4 + 3] = 255
+    for (let y = 0; y < bh; y++) {
+      for (let x = 0; x < bw; x++) {
+        if (!mask[(box.y0 + y) * SIZE + box.x0 + x]) continue
+        const j = (y * bw + x) * 4
+        image.data[j] = r
+        image.data[j + 1] = g
+        image.data[j + 2] = b
+        image.data[j + 3] = 255
+      }
     }
-    ctx.putImageData(image, 0, 0)
+    ctx.putImageData(image, box.x0, box.y0)
     actions++
     api.jingle('pop')
     scheduleSave()
   }
 
   function stroke(from: { x: number; y: number }, to: { x: number; y: number }) {
-    const ctx = paint.getContext('2d')!
+    const ctx = paintCtx()
     ctx.strokeStyle = color
     ctx.fillStyle = color
     ctx.lineWidth = brushSize
