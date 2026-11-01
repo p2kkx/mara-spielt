@@ -28,6 +28,7 @@ Simple games and learning activities for children around 4 years old. German UI 
 | Bauen und Reihen (4 levels: tower, stacking rings, line up by size, continue colour patterns) | stacking, dragging |
 | Monate (5 levels: discover the year wheel, find a month, before and after, put months in the wheel, sort months into seasons; the current month is marked, `?today=` fixes the date) | months, seasons |
 | Sonnensystem (4 levels: discover the eight planets with facts from `src/content/planets.json`, find a planet, put planets on their orbits, biggest/smallest and order by size; planets are own SVG, not to scale) | planets, order, size |
+| Melodie-Maler (3 levels: tap a 16 x 8 note grid, draw a line of notes, replay a public-domain tune; three synthesised instruments, speed, hold-to-clear; the last melody is kept) | music, free play |
 
 Home screen: at most 5×3 game tiles per page, arrows turn the page. Win screens use six different animations and 18 praise lines.
 
