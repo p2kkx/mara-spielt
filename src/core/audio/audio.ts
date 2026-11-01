@@ -114,19 +114,24 @@ export function browserAudioDeps(): Omit<AudioDeps, 'baseUrl' | 'locale'> {
       const finished = new Promise<'ok' | 'missing'>((resolve) => (settle = resolve))
 
       void (async () => {
-        const ctx = getContext()
-        // Without a user gesture the context stays suspended; do not wait for it, skip the clip.
-        if (ctx.state === 'suspended') await Promise.race([ctx.resume().catch(() => {}), sleep(150)])
-        if (stopped) return settle('ok')
-        if (ctx.state !== 'running') return settle('missing')
-        const buffer = await load(url)
-        if (stopped) return settle('ok')
-        if (!buffer) return settle('missing')
-        source = ctx.createBufferSource()
-        source.buffer = buffer
-        source.connect(ctx.destination)
-        source.onended = () => settle('ok')
-        source.start()
+        try {
+          const ctx = getContext()
+          // Without a user gesture the context stays suspended; do not wait for it, skip the clip.
+          if (ctx.state === 'suspended') await Promise.race([ctx.resume().catch(() => {}), sleep(150)])
+          if (stopped) return settle('ok')
+          if (ctx.state !== 'running') return settle('missing')
+          const buffer = await load(url)
+          if (stopped) return settle('ok')
+          if (!buffer) return settle('missing')
+          source = ctx.createBufferSource()
+          source.buffer = buffer
+          source.connect(ctx.destination)
+          source.onended = () => settle('ok')
+          source.start()
+        } catch {
+          // No Web Audio (disabled, missing, or failing): the clip is skipped, the game goes on silently.
+          settle('missing')
+        }
       })()
 
       return {

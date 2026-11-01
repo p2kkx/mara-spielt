@@ -164,13 +164,16 @@
     choose(catIdx, (picIdx + d + n) % n)
   }
 
+  let finishing = false
   async function finish() {
-    if (!ready || offer) return
+    if (!ready || offer || finishing) return
     if (actions < 3) { api.jingle('gentle'); return }
+    finishing = true
     celebrations++
     const { offerNextLevel } = api.success()
     api.speak([`praise.${Math.floor(api.rng() * 6) + 1}`])
     await sleep(2500)
+    finishing = false
     if (!alive) return
     if (offerNextLevel) offer = true
     else step(1)

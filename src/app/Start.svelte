@@ -4,7 +4,7 @@
   import { audio, go, store } from './state.svelte'
 
   async function play() {
-    await audio.unlock()
+    void audio.unlock() // never blocks the start, even where sound is unavailable
     go({ name: activeProfile(store) ? 'home' : 'profiles' })
   }
 </script>

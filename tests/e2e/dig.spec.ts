@@ -79,3 +79,12 @@ for (const [w, h] of [[1280, 720], [1920, 1080]]) {
     }
   })
 }
+
+test('Tab and Enter do not leave the game through the back button', async ({ page }) => {
+  await openDig(page, 1)
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Space')
+  await expect(page.getByTestId('dig')).toBeVisible()
+  expect(page.url()).toContain('/game/dig/1')
+})

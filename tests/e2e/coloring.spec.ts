@@ -89,6 +89,18 @@ test('three fills and the check button give one star and a new picture', async (
   await expect(page.getByTestId('coloring')).not.toHaveAttribute('data-picture', first!, { timeout: 8000 })
 })
 
+test('mashing the check button gives one star and moves on one picture only', async ({ page }) => {
+  await openColoring(page, 1)
+  const first = await page.getByTestId('coloring').getAttribute('data-picture')
+  await pick(page, BLUE)
+  for (const [x, y] of [[20, 20], [980, 20], [20, 980]]) await clickCanvas(page, x, y)
+  for (let i = 0; i < 6; i++) await page.getByTestId('done').click({ force: true })
+  await page.waitForTimeout(4500)
+  expect(await stars(page)).toBe(1)
+  await page.getByTestId('prev').click()
+  await expect(page.getByTestId('coloring')).toHaveAttribute('data-picture', first!) // moved on exactly one picture, so one step back is the first again
+})
+
 test('the check button gives no star before the picture has been coloured a little', async ({ page }) => {
   await openColoring(page, 1)
   await page.getByTestId('done').click()
