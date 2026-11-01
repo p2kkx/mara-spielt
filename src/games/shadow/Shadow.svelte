@@ -1,10 +1,11 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
   import { img } from '../../core/img'
+  import { draggable, dropZone } from '../shared/drag'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
-  import { ITEM_ROW, LEVELS, SLOT_ROW, askSpeech, buildRound, hitSlot, matchSpeech, rowRects, winSpeech, type Rect, type Round } from './logic'
+  import { ITEM_ROW, LEVELS, SLOT_ROW, askSpeech, buildRound, matchSpeech, rowRects, winSpeech, type Round } from './logic'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
@@ -21,10 +22,8 @@
   let pos = $state<Pos[]>([])
   let dragging = $state<number | null>(null)
   let order = $state<number[]>([])
-  let grab = { dx: 0, dy: 0 }
   let celebrations = $state(0)
   let offer = $state(false)
-  let root: HTMLElement
   let alive = true
 
   function layout() {
@@ -39,42 +38,21 @@
   const start = (i: number) => ({ x: itemRects[i].x + (itemRects[i].w - PIC) / 2, y: itemRects[i].y + (itemRects[i].h - PIC) / 2 })
   const slotPos = (s: number) => ({ x: slotRects[s].x + (slotRects[s].w - PIC) / 2, y: slotRects[s].y + (slotRects[s].h - PIC) / 2 })
 
-  function toStage(e: PointerEvent) {
-    const r = root.getBoundingClientRect()
-    const k = r.width / 1600
-    return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }
-  }
-
-  function down(e: PointerEvent, i: number) {
-    if (pos[i].slot !== null || offer) return
-    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-    const p = toStage(e)
-    grab = { dx: p.x - pos[i].x, dy: p.y - pos[i].y }
-    dragging = i
-    order = [...order.filter((k) => k !== i), i]
-  }
-  function move(e: PointerEvent, i: number) {
-    if (dragging !== i) return
-    const p = toStage(e)
-    pos[i].x = Math.min(1600 - PIC, Math.max(0, p.x - grab.dx))
-    pos[i].y = Math.min(1000 - PIC, Math.max(0, p.y - grab.dy))
-  }
-
-  function up(i: number) {
-    if (dragging !== i) return
+  /** Dropped on a shadow: the right free one keeps the picture, anything else sends it back. */
+  function drop(i: number, zone: string | null): boolean {
     dragging = null
-    const centre = { x: pos[i].x + PIC / 2, y: pos[i].y + PIC / 2 }
-    const s = hitSlot(centre, slotRects as Rect[])
-    const free = s !== null && !pos.some((p) => p.slot === s)
-    if (s !== null && free && round.slots[s] === round.items[i].id) {
+    if (zone === null) return false
+    const s = Number(zone.slice(5))
+    const free = !pos.some((p) => p.slot === s)
+    if (free && round.slots[s] === round.items[i].id) {
       pos[i] = { ...slotPos(s), slot: s }
       api.jingle('pop')
       api.speak(matchSpeech(round.items[i].word))
       if (pos.every((p) => p.slot !== null)) void finish()
-    } else {
-      if (s !== null) api.jingle('gentle')
-      pos[i] = { ...start(i), slot: null } // back to where it came from
+      return true
     }
+    api.jingle('gentle')
+    return false
   }
 
   async function finish() {
@@ -96,9 +74,9 @@
   }
 </script>
 
-<main bind:this={root} data-testid="shadow" data-level={level}>
+<main data-testid="shadow" data-level={level}>
   {#each slotRects as r, s (s)}
-    <div class="slot" data-testid="slot-{s}" data-item={round.slots[s]} style:left="{r.x}px" style:top="{r.y}px" style:width="{r.w}px" style:height="{r.h}px">
+    <div class="slot" use:dropZone={`slot-${s}`} data-testid="slot-{s}" data-item={round.slots[s]} style:left="{r.x}px" style:top="{r.y}px" style:width="{r.w}px" style:height="{r.h}px">
       <img class="shade" src={img(round.items.find((it) => it.id === round.slots[s])!.image)} alt="" style:width="{PIC}px" style:height="{PIC}px" />
     </div>
   {/each}
@@ -119,11 +97,7 @@
       style:width="{PIC}px"
       style:height="{PIC}px"
       style:z-index={pos[i].slot !== null ? 1 : 2 + order.indexOf(i)}
-      onpointerdown={(e) => down(e, i)}
-      onpointermove={(e) => move(e, i)}
-      onpointerup={() => up(i)}
-      onpointercancel={() => up(i)}
-      draggable="false"
+      use:draggable={{ onStart: () => { dragging = i; order = [...order.filter((k) => k !== i), i] }, onDrop: (z) => drop(i, z), disabled: pos[i].slot !== null || offer }}
     />
   {/each}
 

@@ -7,6 +7,7 @@
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
   import { t } from '../../core/i18n/i18n'
+  import { draggable } from '../shared/drag'
   import { BOARD, LEVELS, PREVIEW, hintFor, jigsawPath, tabMargin, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect } from './logic'
 
   let { level, api }: { level: number; api: GameApi } = $props()
@@ -44,10 +45,8 @@
   let classes = $state<number[]>(Array.from({ length: count }, (_, i) => i))
   let ready = $state(false)
   let dragging = $state<number | null>(null)
-  let grab = { dx: 0, dy: 0 }
   let celebrations = $state(0)
   let offer = $state(false)
-  let root: HTMLElement
   /** After a while without progress one loose piece and its slot glow. */
   let tip = $state<{ slot: number; piece: number } | null>(null)
   const hintMs = untrack(() => Number(api.param('hintMs') ?? 15000))
@@ -88,43 +87,28 @@
   })
   onDestroy(() => { alive = false; clearTimeout(idleTimer) })
 
-  /** Pointer position in stage coordinates (the stage is scaled to the window). */
-  function toStage(e: PointerEvent): { x: number; y: number } {
-    const r = root.getBoundingClientRect()
-    const k = r.width / 1600
-    return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }
-  }
-
-  function down(e: PointerEvent, i: number) {
-    if (pieces[i].slot !== null || offer) return
-    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-    const p = toStage(e)
-    grab = { dx: p.x - pieces[i].x, dy: p.y - pieces[i].y }
+  function start(i: number) {
     dragging = i
     armTip()
     order = [...order.filter((k) => k !== i), i]
   }
 
-  function move(e: PointerEvent, i: number) {
-    if (dragging !== i) return
-    const p = toStage(e)
-    pieces[i].x = Math.min(1600 - pw - M, Math.max(M, p.x - grab.dx))
-    pieces[i].y = Math.min(1000 - ph - M, Math.max(M, p.y - grab.dy))
-  }
-
-  function up(i: number) {
-    if (dragging !== i) return
+  /** The shared drag helper reports how far the piece moved; it stays where it was dropped, or snaps into a slot. */
+  function drop(i: number, d: { x: number; y: number }): boolean {
     dragging = null
+    pieces[i].x = Math.min(1600 - pw - M, Math.max(M, pieces[i].x + d.x))
+    pieces[i].y = Math.min(1000 - ph - M, Math.max(M, pieces[i].y + d.y))
     armTip()
     const occupied = Array.from({ length: count }, (_, slot) => pieces.some((p) => p.slot === slot))
     const target = slotFor(spec, i, pieces[i], classes, occupied)
-    if (target === null) return
+    if (target === null) return true
     const slot = slotRect(spec, target)
     pieces[i].x = slot.x
     pieces[i].y = slot.y
     pieces[i].slot = target
     api.jingle('pop')
     if (isComplete(pieces.map((p) => p.slot !== null))) void finish()
+    return true
   }
 
   async function finish() {
@@ -153,7 +137,7 @@
   const slice = (i: number) => `${M - (i % spec.cols) * pw}px ${M - Math.floor(i / spec.cols) * ph}px`
 </script>
 
-<main bind:this={root} data-testid="puzzle" data-level={level} data-ready={ready}>
+<main data-testid="puzzle" data-level={level} data-ready={ready}>
   <div class="board" style:left="{BOARD.x}px" style:top="{BOARD.y}px" style:width="{BOARD.w}px" style:height="{BOARD.h}px">
     {#if spec.ghost}
       <img class="ghost" data-testid="ghost" src={img(picture.image)} alt="" />
@@ -206,10 +190,7 @@
         style:background-image="url({img(picture.image)})"
         style:background-size="{BOARD.w}px {BOARD.h}px"
         style:background-position={slice(p.i)}
-        onpointerdown={(e) => down(e, p.i)}
-        onpointermove={(e) => move(e, p.i)}
-        onpointerup={() => up(p.i)}
-        onpointercancel={() => up(p.i)}
+        use:draggable={{ onStart: () => start(p.i), onDrop: (_z, _c, d) => drop(p.i, d), disabled: p.slot !== null || offer }}
       ></div>
     </div>
   {/each}

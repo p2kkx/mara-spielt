@@ -50,6 +50,10 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 
 - Older clips that bake "Schau, es leuchtet!" into a longer sentence (if any remain) should be split into the sentence plus `hint.glow` at the next audio re-render.
 
+## Backlog games progress
+
+- Phase 1 done: shared drag helper and number pad, Zählen, Rechnen, Sortieren; puzzle and shadow use the drag helper (second pointer ignored). Bauen und Reihen: see its entry below once done.
+
 ## Before publishing
 
 - Impressum and Datenschutzerklärung page (a public German site needs them).
@@ -62,6 +66,5 @@ Fixed already (also: pricking level 2 dots are now 64 px, a sweep e2e checks all
 Still open from the review: the beads board shape is only checked by row count on load; Safari support for Ogg/Opus (needs a second audio format) was not tested.
 
 - Colouring allocates about 8 MB per fill and runs `toDataURL` on every save: use a bounding box, reuse buffers, `willReadFrequently`.
-- Drag games (puzzle, shadow): a second pointer takes over the drag. Ignore `pointerdown` while a drag is running.
 - Small code issues: dead `slice` branch in `Balloons.svelte` (inside a `< MAX` check), a hint-glow timer can cancel a newer glow, a wrong comment in `letter-hunt/logic.ts` (Ctrl+letter counts), beads free mode gives a star every 3.2 s for the same board.
 - Not judged by the reviewer: two-line captions over game content (needs screenshots), Ogg/Opus decoding in Safari/Firefox, SVG-to-canvas tainting outside Chromium, whether a 3 s hold is a strong enough parent gate.
