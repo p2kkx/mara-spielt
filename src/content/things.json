@@ -1,0 +1,567 @@
+[
+ {
+  "word": "Apfel",
+  "image": "1F34E",
+  "kind": "food"
+ },
+ {
+  "word": "Auto",
+  "image": "1F697",
+  "kind": "vehicle"
+ },
+ {
+  "word": "Affe",
+  "image": "1F412",
+  "kind": "animal"
+ },
+ {
+  "word": "Ananas",
+  "image": "1F34D",
+  "kind": "food"
+ },
+ {
+  "word": "Ball",
+  "image": "26BD",
+  "kind": "thing"
+ },
+ {
+  "word": "Banane",
+  "image": "1F34C",
+  "kind": "food"
+ },
+ {
+  "word": "Bär",
+  "image": "1F43B",
+  "kind": "animal"
+ },
+ {
+  "word": "Bus",
+  "image": "1F68C",
+  "kind": "vehicle"
+ },
+ {
+  "word": "Dino",
+  "image": "1F995",
+  "kind": "animal"
+ },
+ {
+  "word": "Dusche",
+  "image": "1F6BF",
+  "kind": "thing"
+ },
+ {
+  "word": "Drache",
+  "image": "1F409",
+  "kind": "animal"
+ },
+ {
+  "word": "Elefant",
+  "image": "1F418",
+  "kind": "animal"
+ },
+ {
+  "word": "Erdbeere",
+  "image": "1F353",
+  "kind": "food"
+ },
+ {
+  "word": "Fisch",
+  "image": "1F41F",
+  "kind": "animal"
+ },
+ {
+  "word": "Frosch",
+  "image": "1F438",
+  "kind": "animal"
+ },
+ {
+  "word": "Feuer",
+  "image": "1F525",
+  "kind": "thing"
+ },
+ {
+  "word": "Fuchs",
+  "image": "1F98A",
+  "kind": "animal"
+ },
+ {
+  "word": "Giraffe",
+  "image": "1F992",
+  "kind": "animal"
+ },
+ {
+  "word": "Gitarre",
+  "image": "1F3B8",
+  "kind": "thing"
+ },
+ {
+  "word": "Geschenk",
+  "image": "1F381",
+  "kind": "thing"
+ },
+ {
+  "word": "Gurke",
+  "image": "1F952",
+  "kind": "food"
+ },
+ {
+  "word": "Hase",
+  "image": "1F430",
+  "kind": "animal"
+ },
+ {
+  "word": "Haus",
+  "image": "1F3E0",
+  "kind": "thing"
+ },
+ {
+  "word": "Hund",
+  "image": "1F436",
+  "kind": "animal"
+ },
+ {
+  "word": "Igel",
+  "image": "1F994",
+  "kind": "animal"
+ },
+ {
+  "word": "Jacke",
+  "image": "1F9E5",
+  "kind": "thing"
+ },
+ {
+  "word": "Jeans",
+  "image": "1F456",
+  "kind": "thing"
+ },
+ {
+  "word": "Katze",
+  "image": "1F431",
+  "kind": "animal"
+ },
+ {
+  "word": "Kuh",
+  "image": "1F42E",
+  "kind": "animal"
+ },
+ {
+  "word": "Kuchen",
+  "image": "1F370",
+  "kind": "food"
+ },
+ {
+  "word": "Krone",
+  "image": "1F451",
+  "kind": "thing"
+ },
+ {
+  "word": "Löwe",
+  "image": "1F981",
+  "kind": "animal"
+ },
+ {
+  "word": "Löffel",
+  "image": "1F944",
+  "kind": "thing"
+ },
+ {
+  "word": "Lastwagen",
+  "image": "1F69A",
+  "kind": "vehicle"
+ },
+ {
+  "word": "Lampe",
+  "image": "1F4A1",
+  "kind": "thing"
+ },
+ {
+  "word": "Maus",
+  "image": "1F42D",
+  "kind": "animal"
+ },
+ {
+  "word": "Mond",
+  "image": "1F319",
+  "kind": "thing"
+ },
+ {
+  "word": "Melone",
+  "image": "1F348",
+  "kind": "food"
+ },
+ {
+  "word": "Nudeln",
+  "image": "1F35D",
+  "kind": "food"
+ },
+ {
+  "word": "Nashorn",
+  "image": "1F98F",
+  "kind": "animal"
+ },
+ {
+  "word": "Orange",
+  "image": "1F34A",
+  "kind": "food"
+ },
+ {
+  "word": "Pinguin",
+  "image": "1F427",
+  "kind": "animal"
+ },
+ {
+  "word": "Pizza",
+  "image": "1F355",
+  "kind": "food"
+ },
+ {
+  "word": "Panda",
+  "image": "1F43C",
+  "kind": "animal"
+ },
+ {
+  "word": "Qualle",
+  "image": "1FABC",
+  "kind": "animal"
+ },
+ {
+  "word": "Rakete",
+  "image": "1F680",
+  "kind": "vehicle"
+ },
+ {
+  "word": "Rose",
+  "image": "1F339",
+  "kind": "thing"
+ },
+ {
+  "word": "Regenbogen",
+  "image": "1F308",
+  "kind": "thing"
+ },
+ {
+  "word": "Sonne",
+  "image": "1F31E",
+  "kind": "thing"
+ },
+ {
+  "word": "Salat",
+  "image": "1F957",
+  "kind": "food"
+ },
+ {
+  "word": "Segelboot",
+  "image": "26F5",
+  "kind": "vehicle"
+ },
+ {
+  "word": "Tiger",
+  "image": "1F405",
+  "kind": "animal"
+ },
+ {
+  "word": "Tomate",
+  "image": "1F345",
+  "kind": "food"
+ },
+ {
+  "word": "Torte",
+  "image": "1F382",
+  "kind": "food"
+ },
+ {
+  "word": "Tasse",
+  "image": "1F375",
+  "kind": "thing"
+ },
+ {
+  "word": "Uhr",
+  "image": "23F0",
+  "kind": "thing"
+ },
+ {
+  "word": "Uhu",
+  "image": "1F989",
+  "kind": "animal"
+ },
+ {
+  "word": "Ufo",
+  "image": "1F6F8",
+  "kind": "vehicle"
+ },
+ {
+  "word": "Vogel",
+  "image": "1F426",
+  "kind": "animal"
+ },
+ {
+  "word": "Vulkan",
+  "image": "1F30B",
+  "kind": "thing"
+ },
+ {
+  "word": "Violine",
+  "image": "1F3BB",
+  "kind": "thing"
+ },
+ {
+  "word": "Wal",
+  "image": "1F433",
+  "kind": "animal"
+ },
+ {
+  "word": "Wassermelone",
+  "image": "1F349",
+  "kind": "food"
+ },
+ {
+  "word": "Wolf",
+  "image": "1F43A",
+  "kind": "animal"
+ },
+ {
+  "word": "Xylofon",
+  "image": "1F3B5",
+  "kind": "thing"
+ },
+ {
+  "word": "Zebra",
+  "image": "1F993",
+  "kind": "animal"
+ },
+ {
+  "word": "Zitrone",
+  "image": "1F34B",
+  "kind": "food"
+ },
+ {
+  "word": "Zug",
+  "image": "1F686",
+  "kind": "vehicle"
+ },
+ {
+  "word": "Überraschungsei",
+  "image": "1F95A",
+  "kind": "food"
+ },
+ {
+  "word": "Gorilla",
+  "image": "1F98D",
+  "kind": "animal"
+ },
+ {
+  "word": "Orang-Utan",
+  "image": "1F9A7",
+  "kind": "animal"
+ },
+ {
+  "word": "Krokodil",
+  "image": "1F40A",
+  "kind": "animal"
+ },
+ {
+  "word": "Schildkröte",
+  "image": "1F422",
+  "kind": "animal"
+ },
+ {
+  "word": "Känguru",
+  "image": "1F998",
+  "kind": "animal"
+ },
+ {
+  "word": "Kamel",
+  "image": "1F42B",
+  "kind": "animal"
+ },
+ {
+  "word": "Schwein",
+  "image": "1F437",
+  "kind": "animal"
+ },
+ {
+  "word": "Pferd",
+  "image": "1F434",
+  "kind": "animal"
+ },
+ {
+  "word": "Schaf",
+  "image": "1F411",
+  "kind": "animal"
+ },
+ {
+  "word": "Hahn",
+  "image": "1F413",
+  "kind": "animal"
+ },
+ {
+  "word": "Biene",
+  "image": "1F41D",
+  "kind": "animal"
+ },
+ {
+  "word": "Schmetterling",
+  "image": "1F98B",
+  "kind": "animal"
+ },
+ {
+  "word": "Papagei",
+  "image": "1F99C",
+  "kind": "animal"
+ },
+ {
+  "word": "Delfin",
+  "image": "1F42C",
+  "kind": "animal"
+ },
+ {
+  "word": "Krebs",
+  "image": "1F980",
+  "kind": "animal"
+ },
+ {
+  "word": "Hai",
+  "image": "1F988",
+  "kind": "animal"
+ },
+ {
+  "word": "Krake",
+  "image": "1F419",
+  "kind": "animal"
+ },
+ {
+  "word": "Eisbär",
+  "image": "1F43B-200D-2744-FE0F",
+  "kind": "animal"
+ },
+ {
+  "word": "Eis",
+  "image": "1F366",
+  "kind": "food"
+ },
+ {
+  "word": "Brot",
+  "image": "1F35E",
+  "kind": "food"
+ },
+ {
+  "word": "Käse",
+  "image": "1F9C0",
+  "kind": "food"
+ },
+ {
+  "word": "Karotte",
+  "image": "1F955",
+  "kind": "food"
+ },
+ {
+  "word": "Mais",
+  "image": "1F33D",
+  "kind": "food"
+ },
+ {
+  "word": "Kirsche",
+  "image": "1F352",
+  "kind": "food"
+ },
+ {
+  "word": "Birne",
+  "image": "1F350",
+  "kind": "food"
+ },
+ {
+  "word": "Trauben",
+  "image": "1F347",
+  "kind": "food"
+ },
+ {
+  "word": "Brezel",
+  "image": "1F968",
+  "kind": "food"
+ },
+ {
+  "word": "Traktor",
+  "image": "1F69C",
+  "kind": "vehicle"
+ },
+ {
+  "word": "Feuerwehr",
+  "image": "1F692",
+  "kind": "vehicle"
+ },
+ {
+  "word": "Polizeiauto",
+  "image": "1F693",
+  "kind": "vehicle"
+ },
+ {
+  "word": "Flugzeug",
+  "image": "2708",
+  "kind": "vehicle"
+ },
+ {
+  "word": "Hubschrauber",
+  "image": "1F681",
+  "kind": "vehicle"
+ },
+ {
+  "word": "Fahrrad",
+  "image": "1F6B2",
+  "kind": "vehicle"
+ },
+ {
+  "word": "Schiff",
+  "image": "1F6A2",
+  "kind": "vehicle"
+ },
+ {
+  "word": "Schirm",
+  "image": "2602",
+  "kind": "thing"
+ },
+ {
+  "word": "Schlüssel",
+  "image": "1F511",
+  "kind": "thing"
+ },
+ {
+  "word": "Buch",
+  "image": "1F4D6",
+  "kind": "thing"
+ },
+ {
+  "word": "Telefon",
+  "image": "1F4F1",
+  "kind": "thing"
+ },
+ {
+  "word": "Schere",
+  "image": "2702",
+  "kind": "thing"
+ },
+ {
+  "word": "Zelt",
+  "image": "26FA",
+  "kind": "thing"
+ },
+ {
+  "word": "Kerze",
+  "image": "1F56F",
+  "kind": "thing"
+ },
+ {
+  "word": "Brille",
+  "image": "1F453",
+  "kind": "thing"
+ },
+ {
+  "word": "Hut",
+  "image": "1F3A9",
+  "kind": "thing"
+ },
+ {
+  "word": "Stern",
+  "image": "2B50",
+  "kind": "thing"
+ }
+]

@@ -46,7 +46,9 @@ def main() -> int:
     coloring = json.loads((ROOT / "src" / "content" / "coloring.json").read_text("utf-8"))
     coloring_codes = {code: "colouring picture" for cat in coloring for code in cat["pictures"]}
     coloring_codes.update({cat["icon"]: "colouring category" for cat in coloring})
-    codes = {**coloring_codes, **SHARED, **locale_images}
+    things = json.loads((ROOT / "src" / "content" / "things.json").read_text("utf-8"))
+    thing_codes = {t["image"]: t["word"] for t in things}
+    codes = {**thing_codes, **coloring_codes, **SHARED, **locale_images}
     OUT.mkdir(parents=True, exist_ok=True)
 
     missing = []

@@ -133,3 +133,10 @@ def test_initial_sound_game_gets_a_question_per_letter_and_each_word_spoken_alon
     assert shown["anlaut.M"] == "Was fängt mit M an?"
     assert spoken["say.Maus"] == "Maus."
     assert shown["say.Apfel"] == "Apfel."
+
+
+def test_things_for_the_guessing_game_get_a_spoken_word_each():
+    things = [{"word": "Gorilla", "image": "1F98D", "kind": "animal"}, {"word": "Maus", "image": "1F42D", "kind": "animal"}]
+    out = g.collect_phrases({}, WORDS, SENT, things=things)
+    assert out["say.Gorilla"] == "Gorilla."
+    assert out["say.Maus"] == "Maus."  # also an example word: still a single key

@@ -24,7 +24,7 @@ _LEAD = "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.03"
 TRIM = f"{_LEAD},areverse,{_LEAD},areverse"
 
 
-def collect_phrases(speech: dict, words: dict, sentences: dict, display: bool = False) -> dict:
+def collect_phrases(speech: dict, words: dict, sentences: dict, display: bool = False, things: list | None = None) -> dict:
     """Hand-written UI phrases plus whole sentences per letter and example word.
 
     Every spoken output is one complete sentence rendered in a single piece. The praise lines
@@ -46,6 +46,9 @@ def collect_phrases(speech: dict, words: dict, sentences: dict, display: bool = 
             out[f"intro.{ex['word']}"] = t["intro"].format(name=name, word=ex["word"])
             for family in [f for f in ("pair", "say") if f in t]:  # memory "Maus! Das passt!", hover "Maus."
                 out[f"{family}.{ex['word']}"] = t[family].format(name=name, word=ex["word"])
+    for thing in things or []:  # guessing game: every thing is spoken alone
+        if "say" in t:
+            out[f"say.{thing['word']}"] = t["say"].format(name="", word=thing["word"])
     for digit, spoken in sentences.get("numbers", {}).items():
         name = digit if display else spoken
         for family in ("numask", "numintro", "numseek", "numwin"):
@@ -101,16 +104,19 @@ def main() -> int:
     out_dir = ROOT / "public" / "audio" / args.locale
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    things_path = ROOT / "src" / "content" / "things.json"
+    things = json.loads(things_path.read_text("utf-8")) if things_path.exists() else []
     phrases = collect_phrases(
         json.loads((locale_dir / "speech.json").read_text("utf-8")),
         json.loads((locale_dir / "words.json").read_text("utf-8")),
         json.loads((locale_dir / "sentences.json").read_text("utf-8")),
+        things=things,
     )
     # texts.json: what to SHOW on screen (proper spelling). spoken.json: what the voice was given.
     words_data = json.loads((locale_dir / "words.json").read_text("utf-8"))
     sentences_data = json.loads((locale_dir / "sentences.json").read_text("utf-8"))
     speech_data = json.loads((locale_dir / "speech.json").read_text("utf-8"))
-    shown = collect_phrases(speech_data, words_data, sentences_data, display=True)
+    shown = collect_phrases(speech_data, words_data, sentences_data, display=True, things=things)
     (out_dir / "texts.json").write_text(json.dumps(shown, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
     (out_dir / "spoken.json").write_text(json.dumps(phrases, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
     if args.texts_only:
