@@ -30,6 +30,7 @@ Simple games and learning activities for children around 4 years old. German UI 
 | Sonnensystem (4 levels: discover the eight planets with facts from `src/content/planets.json`, find a planet, put planets on their orbits, biggest/smallest and order by size; planets are own SVG, not to scale) | planets, order, size |
 | Melodie-Maler (3 levels: tap a 16 x 8 note grid, draw a line of notes, replay a public-domain tune; three synthesised instruments, speed, hold-to-clear; the last melody is kept) | music, free play |
 | Noten (4 levels: discover notes on a treble clef stave with a coloured 8-key piano, find a coloured note, find a black note, play a tune note by note; the keys C D E F G A H play too) | music, letters, keyboard |
+| Karten (3 levels against a friendly fox: Schnapp with a bell (space bar works), pairs with an odd card (Pechvogel), colour and number cards; the fox is slow and plays plainly) | cards, reaction, turn taking |
 
 Home screen: at most 5×3 game tiles per page, arrows turn the page. Win screens use six different animations and 18 praise lines.
 

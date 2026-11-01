@@ -31,7 +31,7 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 
 - Simple maths and number games: Zählen (counting, more or less, number line, ordering): done. Rechnen (adding and subtracting with pictures, number bonds to 10, groups): done.
 
-- Simple card games (to be decided which): for example Schwarzer Peter, Mau-Mau light, Snap (matching cards), Memory variants with number or letter cards. Own card artwork only.
+- Card games (Karten): done (Schnapp, Pechvogel pairs, colour and number cards). Memory variants with letter cards still open.
 
 - Sorting game (Sortieren): done.
 - Stacking and lining-up game (Bauen und Reihen): done.

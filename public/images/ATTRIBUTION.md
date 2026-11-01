@@ -179,6 +179,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F6A2.svg` – Schiff
 - `1F6B2.svg` – Fahrrad
 - `1F6BF.svg` – shower
+- `1F6CE.svg` – bellhop bell
 - `1F6E2.svg` – oil drum
 - `1F6F8.svg` – flying saucer
 - `1F7E1.svg` – yellow circle
@@ -239,6 +240,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `2702.svg` – Schere
 - `2705.svg` – check mark
 - `2708.svg` – Flugzeug
+- `270B.svg` – raised hand
 - `2744.svg` – snowflake
 - `2753.svg` – red question mark
 - `2764.svg` – red heart
