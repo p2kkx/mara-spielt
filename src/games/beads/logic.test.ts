@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
 import { clockTemplate, glyphTemplate } from './glyphs'
-import { COLORS, LEVELS, TEMPLATES, beadCount, isValidBoard, cellsToFill, emptyBoard, isComplete, nextTemplate, place, progress, startSpeech, winSpeech } from './logic'
+import { COLORS, LEVELS, TEMPLATES, beadCount, isValidBoard, cellsToFill, emptyBoard, isComplete, findMistake, nextTemplate, place, progress, startSpeech, winSpeech } from './logic'
 
 describe('levels and templates', () => {
   it('boards grow from 8x8 to 20x20; levels 3 and 6 are free, the others use templates', () => {
@@ -86,10 +86,24 @@ describe('copying a template', () => {
     expect(isComplete(b, t)).toBe(true)
   })
 
-  it('extra beads elsewhere do not stop a finished copy', () => {
+  it('a bead where the template has none stops a finished copy', () => {
     let b = place(place(emptyBoard(2), 0, 0, 'R'), 1, 1, 'B')
     b = place(b, 1, 0, 'Y')
+    expect(isComplete(b, t)).toBe(false)
+    b = place(b, 1, 0, 'Y') // the same colour again takes it off
     expect(isComplete(b, t)).toBe(true)
+  })
+
+  it('the help finds a wrong colour first, then a bead in the wrong place, then a missing bead', () => {
+    let b = emptyBoard(2)
+    expect(findMistake(b, t)).toEqual({ x: 0, y: 0, kind: 'missing' })
+    b = place(b, 1, 0, 'Y')
+    expect(findMistake(b, t)).toEqual({ x: 1, y: 0, kind: 'place' })
+    b = place(b, 1, 1, 'P')
+    expect(findMistake(b, t)).toEqual({ x: 1, y: 1, kind: 'color' })
+    b = place(place(place(emptyBoard(2), 0, 0, 'R'), 1, 1, 'B'), 0, 0, 'R')
+    b = place(b, 0, 0, 'R')
+    expect(findMistake(b, t)).toBeNull()
   })
 })
 
