@@ -118,6 +118,7 @@
     ["cards.ask.*", "task"],
     ["sorting.ask.*", "task"],
     ["stacking.ask.*", "task"],
+    ["stacking.tower.fall", "sorry"],
     ["counting.order", "task"],
     ["planets.ask.*", "task"],
     ["snake.start.*", "task"],

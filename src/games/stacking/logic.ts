@@ -28,9 +28,40 @@ function scramble(xs: number[], sorted: number[], rng: () => number): number[] {
 const RING_SIZES: Record<number, number[]> = { 3: [140, 200, 260], 5: [110, 160, 210, 260, 310] }
 const LINE_SIZES: Record<number, number[]> = { 3: [90, 140, 200], 4: [80, 120, 160, 200], 5: [80, 115, 150, 175, 200] }
 
+/** Blocks per tower: 5 at first, one more every second round, at most 8. */
+export const TOWER_MIN = 5
+export const TOWER_MAX = 8
+/** Random colours, never the same colour twice in a row. */
+function towerColors(n: number, rng: () => number): ColorName[] {
+  const out: ColorName[] = []
+  while (out.length < n) {
+    const choices = COLOR_NAMES.filter((c) => c !== out.at(-1))
+    out.push(choices[Math.floor(rng() * choices.length)])
+  }
+  return out
+}
+
+/**
+ * Where a tower of equal blocks (centres `xs`, bottom first, width `w`) tips over: the index of the
+ * lowest block whose load (the shared centre of mass of all blocks above it) lies beyond its edges,
+ * or -1 when even the base cannot carry the whole tower. null = the tower stands.
+ * Also says to which side it falls.
+ */
+export function topple(xs: number[], w: number, base: { x0: number; x1: number }): { at: number; side: -1 | 1 } | null {
+  for (let k = -1; k < xs.length - 1; k++) {
+    const above = xs.slice(k + 1)
+    const com = above.reduce((a, b) => a + b, 0) / above.length
+    const lo = k < 0 ? base.x0 : xs[k] - w / 2
+    const hi = k < 0 ? base.x1 : xs[k] + w / 2
+    if (com < lo) return { at: k, side: -1 }
+    if (com > hi) return { at: k, side: 1 }
+  }
+  return null
+}
+
 export function makeRound(level: number, rng: () => number, roundNo: number): Round {
   switch (level) {
-    case 1: return { kind: 'tower', colors: shuffle([...COLOR_NAMES, 'red' as ColorName], rng).slice(0, 3 + Math.min(2, Math.floor(roundNo / 2))) }
+    case 1: return { kind: 'tower', colors: towerColors(TOWER_MIN + Math.min(TOWER_MAX - TOWER_MIN, Math.floor(roundNo / 2)), rng) }
     case 2: {
       const n = roundNo < 3 ? 3 : 5
       const desc = [...RING_SIZES[n]].reverse()

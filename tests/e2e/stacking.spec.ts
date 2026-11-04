@@ -49,6 +49,44 @@ test('tower: blocks go in any order and the tower grows', async ({ page }) => {
   expect(await stars(page)).toBe(0)
 })
 
+test('tower: a straight tower of five or more blocks stands and gives a star', async ({ page }) => {
+  await open(page, 1)
+  const all = await ids(page)
+  expect(all.length).toBeGreaterThanOrEqual(5)
+  for (const i of all) {
+    await dragTo(page, page.getByTestId(`item-${i}`), page.getByTestId('drop'))
+    await expect(page.getByTestId(`item-${i}`)).toHaveAttribute('data-placed', 'true')
+  }
+  await expect.poll(() => stars(page)).toBe(1)
+})
+
+test('tower: a block let go too far to the side tips over, and all blocks go back to the sides', async ({ page }) => {
+  await open(page, 1)
+  const all = await ids(page)
+  const drop = (await page.getByTestId('drop').boundingBox())!
+  const k = drop.width / 680 // screen px per stage px
+  const mid = { x: drop.x + drop.width / 2, y: drop.y + drop.height / 2 }
+  await dragTo(page, page.getByTestId(`item-${all[0]}`), mid)
+  await expect(page.getByTestId(`item-${all[0]}`)).toHaveAttribute('data-placed', 'true')
+  await dragTo(page, page.getByTestId(`item-${all[1]}`), { x: mid.x + 170 * k, y: mid.y }) // more than half a block out
+  await expect(page.getByTestId('caption')).toContainText('umgefallen')
+  await expect(page.getByTestId(`item-${all[0]}`)).toHaveAttribute('data-placed', 'false', { timeout: 3000 })
+  await expect(page.getByTestId(`item-${all[1]}`)).toHaveAttribute('data-placed', 'false')
+  expect(await stars(page)).toBe(0)
+})
+
+test('tower: a block that overhangs a little still holds', async ({ page }) => {
+  await open(page, 1)
+  const all = await ids(page)
+  const drop = (await page.getByTestId('drop').boundingBox())!
+  const k = drop.width / 680
+  const mid = { x: drop.x + drop.width / 2, y: drop.y + drop.height / 2 }
+  await dragTo(page, page.getByTestId(`item-${all[0]}`), mid)
+  await dragTo(page, page.getByTestId(`item-${all[1]}`), { x: mid.x + 60 * k, y: mid.y })
+  await page.waitForTimeout(1500)
+  await expect(page.getByTestId(`item-${all[1]}`)).toHaveAttribute('data-placed', 'true')
+})
+
 test('rings: a ring that is not the largest slides back, the right ring glows, no star', async ({ page }) => {
   await open(page, 2)
   const sizes = (await ids(page)).map(Number).sort((a, b) => a - b)

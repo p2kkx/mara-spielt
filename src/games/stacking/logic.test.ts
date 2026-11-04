@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
-import { makeRound, askKey, hintSpeech, patternAt, nextRing, type Round } from './logic'
+import { TOWER_MAX, TOWER_MIN, topple, makeRound, askKey, hintSpeech, patternAt, nextRing, type Round } from './logic'
 import { hasText } from '../shared/testKeys'
 
 function valid(r: Round) {
   switch (r.kind) {
-    case 'tower': expect(r.colors.length).toBeGreaterThanOrEqual(3); expect(r.colors.length).toBeLessThanOrEqual(5); break
+    case 'tower':
+      expect(r.colors.length).toBeGreaterThanOrEqual(TOWER_MIN); expect(r.colors.length).toBeLessThanOrEqual(TOWER_MAX)
+      for (let i = 1; i < r.colors.length; i++) expect(r.colors[i]).not.toBe(r.colors[i - 1])
+      break
     case 'rings':
       expect([3, 5]).toContain(r.sizes.length)
       expect(new Set(r.sizes).size).toBe(r.sizes.length)
@@ -56,5 +59,28 @@ describe('stacking rounds', () => {
     const later = new Set<string>()
     for (let s = 1; s <= 40; s++) later.add((makeRound(4, createRng(s), 8) as { pattern: string }).pattern)
     expect([...later].sort()).toEqual(['AAB', 'ABC'])
+  })
+})
+
+describe('tower physics', () => {
+  const base = { x0: 560, x1: 1040 }
+  it('a straight tower stands', () => {
+    expect(topple([800, 800, 800, 800, 800], 220, base)).toBeNull()
+  })
+  it('a staircase stands while each part above rests on the block below it', () => {
+    expect(topple([800, 860, 920], 220, base)).toBeNull() // load on block 0 at 890, its edge is at 910
+    expect(topple([800, 880, 960], 220, base)).toEqual({ at: 0, side: 1 }) // load at 920: beyond the edge
+  })
+  it('a block hanging out more than half its width falls off on its own', () => {
+    expect(topple([800, 915], 220, base)).toEqual({ at: 0, side: 1 })
+    expect(topple([800, 690], 220, base)).toBeNull() // exactly at the edge: 690 = 800 - 110
+    expect(topple([800, 689], 220, base)).toEqual({ at: 0, side: -1 })
+  })
+  it('the whole tower tips when its centre of mass is beyond the base', () => {
+    expect(topple([1030, 1080], 220, base)).toEqual({ at: -1, side: 1 })
+  })
+  it('a counterweight on top can hold an overhang (like real blocks)', () => {
+    expect(topple([800, 940], 220, base)).toEqual({ at: 0, side: 1 }) // alone it falls off (940 > 910)
+    expect(topple([800, 940, 860], 220, base)).toBeNull() // block 2 further left balances it: load at 900
   })
 })
