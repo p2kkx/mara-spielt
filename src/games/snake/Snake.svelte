@@ -179,7 +179,12 @@
   .eye { position: absolute; right: 16px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); color: var(--ink); box-shadow: inset -4px 0 0 #222; }
   .eye.top { top: 14px; }
   .eye.bottom { bottom: 14px; }
-  .tongue { position: absolute; right: -22px; top: 50%; width: 26px; height: 6px; margin-top: -3px; background: #e0457b; border-radius: 3px; }
+  /* A forked tongue that flicks out twice now and then, like a real snake's. */
+  .tongue { position: absolute; right: -28px; top: 50%; width: 30px; height: 6px; margin-top: -3px; background: #e0457b; border-radius: 3px; transform-origin: left center; animation: flick 2.4s ease-in-out infinite; }
+  .tongue::before, .tongue::after { content: ''; position: absolute; right: -8px; width: 12px; height: 5px; background: #e0457b; border-radius: 3px; }
+  .tongue::before { top: -3px; transform: rotate(-32deg); }
+  .tongue::after { bottom: -3px; transform: rotate(32deg); }
+  @keyframes flick { 0%, 58%, 100% { transform: scaleX(0.12); } 64% { transform: scaleX(1); } 70% { transform: scaleX(0.5); } 76% { transform: scaleX(1); } 84% { transform: scaleX(0.12); } }
   .over img { width: 160px; height: 160px; margin-left: 20px; }
   .over { position: absolute; left: 80px; top: 200px; width: 1080px; height: 720px; display: flex; align-items: center; justify-content: center; font-size: 200px; font-weight: 600; color: var(--brand); background: rgba(255, 255, 255, 0.55); border-radius: 20px; }
   .count { position: absolute; left: 1240px; top: 230px; width: 330px; display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 90px; font-weight: 600; color: var(--brand); }
