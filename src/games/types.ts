@@ -37,6 +37,8 @@ export interface GameModule {
   isFree?: (level: number) => boolean
   /** Discovery levels (press or tap anything to hear about it) have no rounds either: random play skips them, climbing leaves them after a few tries. */
   isDiscover?: (level: number) => boolean
+  /** Levels that never end by themselves (the snake keeps growing): Play and random play do not move on from them; random play skips them. */
+  isEndless?: (level: number) => boolean
   /** How the level is played; 'keyboard' or 'pointer' makes the app say so when the other device is used. Missing = both. */
   input?: (level: number) => Input
   component: Component<{ level: number; api: GameApi }>

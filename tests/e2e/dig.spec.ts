@@ -143,7 +143,7 @@ test('the real speed of level 4 is slow: one step takes over a second', async ({
   await expect.poll(async () => (await head(page))[1], { timeout: 2500 }).toBe(y0 - 1)
 })
 
-test('snake: after the first round the goal doubles, then it goes on until the snake crashes', async ({ page }) => {
+test('level 3 never ends by itself: a star every few apples, the same snake keeps growing', async ({ page }) => {
   await createProfile(page, 'Mia')
   await page.goto('?seed=1&apples=1#/game/dig/3')
   const main = page.getByTestId('dig')
@@ -154,23 +154,15 @@ test('snake: after the first round the goal doubles, then it goes on until the s
     for (let i = 0; i < Math.abs(ay - y0); i++) await page.keyboard.press(ay > y0 ? 'ArrowDown' : 'ArrowUp')
     for (let i = 0; i < Math.abs(ax - x0); i++) await page.keyboard.press(ax > x0 ? 'ArrowRight' : 'ArrowLeft')
   }
-  await expect(main).toHaveAttribute('data-goal', '1')
   await eat()
-  await expect(main).toHaveAttribute('data-round', '2', { timeout: 6000 })
-  await expect(main).toHaveAttribute('data-goal', '2')
   await expect.poll(() => stars(page)).toBe(1)
-})
-
-test('snake: in the endless rounds a crash ends the run with a friendly message and starts over', async ({ page }) => {
-  await createProfile(page, 'Mia')
-  await page.goto('?seed=1&apples=1&round=3#/game/dig/3')
-  const main = page.getByTestId('dig')
-  await expect(main).toHaveAttribute('data-goal', 'Infinity')
-  for (let i = 0; i < 14; i++) await page.keyboard.press('ArrowUp') // into the wall: the run is over
-  await expect(main).toHaveAttribute('data-crashed', 'true')
-  await expect(page.getByTestId('caption')).toContainText('zusammengestoßen')
-  await expect(main).toHaveAttribute('data-round', '1', { timeout: 6000 })
-  expect(await stars(page)).toBe(0)
+  await expect(main).toHaveAttribute('data-length', '2') // not started over
+  await eat()
+  await expect.poll(() => stars(page)).toBe(2)
+  await expect(main).toHaveAttribute('data-length', '3')
+  for (let i = 0; i < 14; i++) await page.keyboard.press('ArrowUp') // into the wall: it just stops
+  await expect(main).toHaveAttribute('data-crashed', 'false')
+  await expect(main).toHaveAttribute('data-length', '3')
 })
 
 test('the snake looks like a snake: a head with eyes and a body of segments', async ({ page }) => {

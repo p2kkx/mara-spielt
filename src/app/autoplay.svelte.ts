@@ -67,6 +67,7 @@ function moveOnLater(gameId: string, level: number): void {
 /** A round was won. In a play mode this counts towards moving on; true = the mode decides, so no "harder?" offer. */
 export function noteWin(gameId: string, level: number): boolean {
   if (!autoplay.mode) return false
+  if (gameById(gameId)?.isEndless?.(level)) return true // stays until the forward arrow
   const r = roundWon(autoplay.mode, autoplay.rounds)
   autoplay.rounds = r.rounds
   if (r.advance) moveOnLater(gameId, level)
