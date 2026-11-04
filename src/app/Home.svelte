@@ -5,18 +5,53 @@
   import BackButton from './BackButton.svelte'
   import { currentProfile, app, go, homeNav, img } from './state.svelte'
   import { speakOn } from './speakOn'
+  import { onMount } from 'svelte'
+  import { gameById } from '../games/registry'
+  import { startRandom, stopAutoplay } from './autoplay.svelte'
 
   const stars = $derived((app.save, currentProfile()?.stars ?? 0))
-  const pages = pageCount(games.length)
+  /** Page 0: the big random Play button and the favourites. Then all games. */
+  const pages = 1 + pageCount(games.length)
   const layout = tileLayout(Math.min(games.length, PAGE.size))
+  const FAV_MAX = 12
+  const favs = $derived((app.save, (currentProfile()?.favorites ?? []).map(gameById).filter((g) => g !== undefined).slice(0, FAV_MAX)))
+  const FAV_SIZE = 180
+  onMount(stopAutoplay)
   const page = $derived(Math.min(homeNav.page, pages - 1))
   const turn = (d: number) => { homeNav.page = (page + d + pages) % pages }
 </script>
 
 <BackButton to={{ name: 'profiles' }} />
 <main>
+  {#if page === 0}
+  <div class="first">
+    <button class="random" data-testid="play-random" aria-label={t('ui.play.random')} onclick={startRandom} use:speakOn={['ui.play.random']}>
+      <img src={img('25B6')} alt="" />
+    </button>
+    {#if favs.length > 0}
+      <div class="favs" data-testid="favorites">
+        {#each favs as g (g.id)}
+          <button
+            class="tile"
+            style:width="{FAV_SIZE}px"
+            style:height="{FAV_SIZE}px"
+            style:--pic="{Math.round(FAV_SIZE * 0.6)}px"
+            style:font-size="22px"
+            data-testid="fav-{g.id}"
+            aria-label={t(g.titleKey)}
+            onclick={() => go({ name: 'levels', gameId: g.id })}
+            use:speakOn={[g.titleKey]}
+          >
+            <img src={img(g.icon)} alt="" />
+            <span>{t(g.titleKey)}</span>
+          </button>
+        {/each}
+      </div>
+    {/if}
+  </div>
+  {:else}
   <div class="tiles" style:gap="{REGION.gap}px" style:width="{layout.cols * layout.size + (layout.cols - 1) * REGION.gap}px">
-    {#each pageOf(games, page) as g (g.id)}
+    {#each pageOf(games, page - 1) as g (g.id)}
       <button
         class="tile"
         style:width="{layout.size}px"
@@ -33,6 +68,7 @@
       </button>
     {/each}
   </div>
+  {/if}
   {#if pages > 1}
     <button class="arrow prev" data-testid="page-prev" aria-label={t('ui.page.prev')} onclick={() => turn(-1)} use:speakOn={['ui.page.prev']}>
       <img src={img('27A1')} alt="" />
@@ -55,7 +91,12 @@
 <style>
   main { height: 100%; display: grid; place-items: center; }
   .tiles { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 60px; }
-  .tiles :global(.tile img) { width: var(--pic); height: var(--pic); }
+  .tiles :global(.tile img), .favs :global(.tile img) { width: var(--pic); height: var(--pic); }
+  .first { display: flex; flex-direction: column; align-items: center; gap: 44px; margin-top: 60px; }
+  .random { width: 320px; height: 320px; border-radius: 50%; background: var(--brand); box-shadow: 0 12px 0 var(--brand-soft); display: grid; place-items: center; animation: breathe 2.4s ease-in-out infinite; }
+  .random img { width: 200px; height: 200px; }
+  .favs { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; max-width: 1250px; }
+  @keyframes breathe { 50% { transform: scale(1.05); } }
   .arrow { position: absolute; top: 460px; width: 110px; height: 110px; border-radius: 50%; background: var(--brand-soft); box-shadow: 0 8px 0 var(--brand); display: grid; place-items: center; }
   .arrow img { width: 70px; height: 70px; }
   .arrow.prev { left: 24px; }

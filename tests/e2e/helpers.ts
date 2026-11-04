@@ -11,6 +11,12 @@ export async function createProfile(page: Page, name: string) {
   await page.getByLabel('Name').fill(name)
   await page.getByLabel('1F984').click()
   await page.getByRole('button', { name: 'OK' }).click()
+  await expect(page.getByTestId('play-random')).toBeVisible()
+}
+
+/** Home page 1 has the random Play button and the favourites; all games start on page 2. */
+export async function toAllGames(page: Page) {
+  await page.getByTestId('page-next').click()
   await expect(page.getByTestId('game-letter-hunt')).toBeVisible()
 }
 

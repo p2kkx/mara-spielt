@@ -1,0 +1,60 @@
+import { gameById, games } from '../games/registry'
+import { pickRandom, roundWon, type Mode } from './autoplay'
+import { app, currentProfile, go } from './state.svelte'
+
+/** The running play mode (none when a single level was picked). Kept in memory only: a reload ends it. */
+export const autoplay = $state<{ mode: Mode | null; rounds: number; last?: string }>({ mode: null, rounds: 0 })
+
+/** Time for the win animation before the next game or level opens. */
+const ADVANCE_MS = 2600
+const highest = (id: string) => currentProfile()?.games[id]?.highestLevel ?? 1
+
+function nextRandom(): void {
+  const p = pickRandom(games, highest, Math.random, autoplay.last)
+  if (!p) return
+  autoplay.last = p.gameId
+  autoplay.rounds = 0
+  go({ name: 'game', ...p })
+}
+
+export function startRandom(): void {
+  autoplay.mode = 'random'
+  nextRandom()
+}
+
+/** The game's Play button: start easy, get harder. */
+export function startClimb(gameId: string): void {
+  autoplay.mode = 'climb'
+  autoplay.rounds = 0
+  autoplay.last = gameId
+  go({ name: 'game', gameId, level: 1 })
+}
+
+export function stopAutoplay(): void {
+  autoplay.mode = null
+  autoplay.rounds = 0
+}
+
+/** The forward arrow in a game: the next game in random play, otherwise the next level. */
+export function forward(gameId: string, level: number): void {
+  if (autoplay.mode === 'random') return nextRandom()
+  autoplay.rounds = 0
+  if (level < (gameById(gameId)?.levels.length ?? 0)) go({ name: 'game', gameId, level: level + 1 })
+}
+
+export const canForward = (gameId: string, level: number): boolean =>
+  autoplay.mode === 'random' || level < (gameById(gameId)?.levels.length ?? 0)
+
+/** A round was won. In a play mode this counts towards moving on; true = the mode decides, so no "harder?" offer. */
+export function noteWin(gameId: string, level: number): boolean {
+  if (!autoplay.mode) return false
+  const r = roundWon(autoplay.mode, autoplay.rounds)
+  autoplay.rounds = r.rounds
+  if (r.advance) {
+    setTimeout(() => {
+      const now = app.route
+      if (autoplay.mode && now.name === 'game' && now.gameId === gameId && now.level === level) forward(gameId, level)
+    }, ADVANCE_MS)
+  }
+  return true
+}
