@@ -5,7 +5,7 @@
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
-  import { BALLOON, LEVELS, NEEDED, SKY, askSpeech, hintSpeech, labelPool, pickLabel, spawn, step, type Balloon } from './logic'
+  import { BALLOON, LEVELS, NEEDED, SKY, askSpeech, hintSpeech, popSpeech, labelPool, pickLabel, spawn, step, type Balloon } from './logic'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
@@ -85,12 +85,14 @@
     if (!spec.targets) {
       remove(b)
       api.jingle('pop')
+      api.speak(popSpeech(b.label))
       if (++pops % 8 === 0) await reward()
       return
     }
     if (b.label === target) {
       remove(b)
       api.jingle('pop')
+      api.speak(popSpeech(b.label))
       wrongStreak = 0
       glowTargets = false
       if (++correct >= NEEDED) await reward()

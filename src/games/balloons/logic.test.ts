@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LETTERS } from '../../content/letters'
 import { createRng } from '../../core/random'
-import { BALLOON, LEVELS, NEEDED, SKY, askSpeech, hintSpeech, labelPool, pickLabel, spawn, step, type Balloon } from './logic'
+import { BALLOON, LEVELS, NEEDED, SKY, askSpeech, hintSpeech, popSpeech, labelPool, pickLabel, spawn, step, type Balloon } from './logic'
 
 describe('levels', () => {
   it('level 1 pops anything, levels 2 and 3 need the right balloon, level 3 is faster', () => {
@@ -76,5 +76,14 @@ describe('speech and rounds', () => {
     expect(askSpeech('7')).toEqual(['numask.7'])
     expect(hintSpeech('M')).toEqual(['hint.not_quite', 'seek.M', 'hint.glow'])
     expect(hintSpeech('7')).toEqual(['hint.not_quite', 'numseek.7', 'hint.glow'])
+  })
+})
+
+describe('pop speech', () => {
+  it('says just the letter or digit, and every label has its clip', async () => {
+    const texts = (await import('../../locales/de/texts.json')).default as Record<string, string>
+    expect(popSpeech('M')).toEqual(['thing.letter.M'])
+    expect(popSpeech('7')).toEqual(['numwin.7'])
+    for (const level of [1, 2, 3]) for (const l of labelPool(level)) for (const k of popSpeech(l)) expect(texts[k], k).toBeTruthy()
   })
 })
