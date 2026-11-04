@@ -34,55 +34,29 @@ test('snap: a game ends after 20 cards with exactly one star, even if the child 
   expect(await num(page, 'data-flipped')).toBe(20)
 })
 
-async function playPairs(page: Page) {
-  for (let i = 0; i < 40; i++) {
-    if ((await main(page).getAttribute('data-ended')) !== '') return
-    if ((await main(page).getAttribute('data-turn')) === 'child' && (await page.locator('[data-testid^="fox-card-"]:not([disabled])').count()) > 0) {
-      await page.getByTestId('fox-card-0').click({ timeout: 2000 }).catch(() => undefined)
-    }
-    await page.waitForTimeout(450)
-  }
-}
-
-test('pairs: a whole game gives one star, both players get one on screen, no loss sound', async ({ page }) => {
-  test.setTimeout(90000)
+test('colours: nothing glows at the start', async ({ page }) => {
   await openGame(page, 'cards', 2, '&foxMs=100')
-  await expect(page.getByTestId('turn-hand')).toBeVisible()
-  await playPairs(page)
-  await expect(page.getByTestId('end-stars')).toBeVisible()
-  expect(await stars(page)).toBe(1)
-  await expect(page.getByTestId('end-stars')).toContainText('Du')
-  await expect(page.getByTestId('end-stars')).toContainText('Fuchs')
-  expect(await num(page, 'data-laid')).toBe(5)
+  await page.waitForTimeout(500)
+  await expect(page.locator('[data-testid^="hand-"] .glow')).toHaveCount(0)
+  await expect(page.getByTestId('draw').locator('.glow')).toHaveCount(0)
 })
 
-test('pairs: drawing a card from the fox hand passes the turn', async ({ page }) => {
-  await openGame(page, 'cards', 2, '&foxMs=800')
-  const before = await num(page, 'data-fox-count')
-  await page.getByTestId('fox-card-0').click()
-  await expect(main(page)).toHaveAttribute('data-turn', 'fox')
-  expect(await num(page, 'data-fox-count')).toBe(before - 1)
-  await expect(main(page)).toHaveAttribute('data-turn', 'child', { timeout: 6000 })
-})
-
-test('colours: playable cards glow at the start', async ({ page }) => {
-  await openGame(page, 'cards', 3, '&foxMs=100')
-  const playable = (await main(page).getAttribute('data-playable'))!
-  if (playable === '') await expect(page.getByTestId('draw').locator('.glow')).toBeVisible()
-  else for (const i of playable.split(',')) await expect(page.getByTestId(`hand-${i}`).locator('.glow')).toBeVisible()
-})
-
-test('colours: a card that does not fit is not played, no star, and the playable ones glow', async ({ page }) => {
+test('colours: a card that does not fit is not played, no star; the playable ones glow from the third try', async ({ page }) => {
   let found = false
   for (let seed = 1; seed < 30 && !found; seed++) {
-    await openGame(page, 'cards', 3, `&foxMs=100`)
-    await page.goto(`?seed=${seed}&foxMs=100#/game/cards/3`)
+    await openGame(page, 'cards', 2, `&foxMs=100`)
+    await page.goto(`?seed=${seed}&foxMs=100#/game/cards/2`)
     await expect(main(page)).toBeVisible()
     const playable = (await main(page).getAttribute('data-playable'))!.split(',').filter(Boolean).map(Number)
     const count = await num(page, 'data-child-count')
     const bad = Array.from({ length: count }, (_, i) => i).find((i) => !playable.includes(i))
     if (bad === undefined || playable.length === 0) continue
     found = true
+    for (let k = 0; k < 2; k++) {
+      await page.getByTestId(`hand-${bad}`).click()
+      await expect(page.getByTestId('caption')).toContainText('Farbe oder die Zahl')
+      await expect(page.getByTestId(`hand-${playable[0]}`).locator('.glow')).toHaveCount(0)
+    }
     await page.getByTestId(`hand-${bad}`).click()
     expect(await num(page, 'data-child-count')).toBe(count)
     expect(await stars(page)).toBe(0)
@@ -93,7 +67,7 @@ test('colours: a card that does not fit is not played, no star, and the playable
 
 test('colours: a whole game ends with a winner and exactly one star for the child', async ({ page }) => {
   test.setTimeout(120000)
-  await openGame(page, 'cards', 3, '&foxMs=60')
+  await openGame(page, 'cards', 2, '&foxMs=60')
   for (let i = 0; i < 300; i++) {
     if ((await main(page).getAttribute('data-winner')) !== '') break
     if ((await main(page).getAttribute('data-turn')) === 'child') {
@@ -107,7 +81,7 @@ test('colours: a whole game ends with a winner and exactly one star for the chil
   await expect.poll(() => stars(page)).toBe(1)
 })
 
-for (const level of [1, 2, 3]) {
+for (const level of [1, 2]) {
   test(`level ${level}: leaving mid-game causes no error`, async ({ page }) => leaveQuietly(page, 'cards', level, '&snapMs=200&foxMs=200'))
   for (const [w, h] of [[1280, 720], [1920, 1080]]) {
     test(`level ${level}: inside the stage at ${w}x${h}`, async ({ page }) => {

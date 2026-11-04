@@ -2,6 +2,7 @@
   import { onDestroy, onMount, untrack } from 'svelte'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
+  import { SHOW_ANSWER_AFTER } from '../shared/hints'
   import type { GameApi } from '../types'
   import CardView from './CardView.svelte'
   import Fox from './Fox.svelte'
@@ -14,7 +15,8 @@
   const foxMs = untrack(() => Number(api.param('foxMs') ?? 1300))
 
   let st = $state<ColorsState>(untrack(() => newColors(api.rng)))
-  let hintOn = $state(true) // playable cards glow at the start and after a mistake
+  let hintOn = $state(false) // the playable cards (or the draw pile) glow, from the third mistake in a turn
+  let misses = 0
   let busy = $state(false)
   let celebrations = $state(0)
   let offer = $state(false)
@@ -32,6 +34,7 @@
     if (st.turn === 'fox') await foxTurn()
     else {
       hintOn = false
+      misses = 0
       api.speak([playableIndexes(st.child, st.pile.at(-1)!).length ? 'cards.yourturn' : 'cards.draw'])
       busy = false
     }
@@ -59,17 +62,24 @@
   }
   function again() {
     st = newColors(api.rng)
-    hintOn = true
+    hintOn = false
+    misses = 0
     busy = false
     api.speak(['cards.yourturn'])
+  }
+
+  /** First only the rule is said; from the third mistake in a turn the right cards glow too. */
+  function mistake() {
+    api.jingle('gentle')
+    misses++
+    if (misses >= SHOW_ANSWER_AFTER) hintOn = true
+    api.speak(hintOn ? ['hint.not_quite', 'cards.hint.play', 'hint.glow'] : ['hint.not_quite', 'cards.hint.play'])
   }
 
   function tapCard(i: number) {
     if (busy || offer || st.turn !== 'child') return
     if (!canPlay(st.child[i], top)) {
-      api.jingle('gentle')
-      hintOn = true
-      api.speak(['hint.not_quite', 'cards.hint.play', 'hint.glow'])
+      mistake()
       return
     }
     busy = true
@@ -80,9 +90,7 @@
   function tapDraw() {
     if (busy || offer || st.turn !== 'child') return
     if (playable.length > 0) {
-      api.jingle('gentle')
-      hintOn = true
-      api.speak(['hint.not_quite', 'cards.hint.play', 'hint.glow'])
+      mistake()
       return
     }
     busy = true
@@ -102,8 +110,8 @@
     <span class="fcard" style:left="{800 - (st.fox.length * foxStep) / 2 + i * foxStep}px"><CardView kind="back" w={96} h={134} /></span>
   {/each}
 
-  <button class="draw" class:glow={mustDraw} data-testid="draw" aria-label="Karte ziehen" style:left="560px" onclick={tapDraw}>
-    <CardView kind="back" w={150} h={210} glow={mustDraw} />
+  <button class="draw" class:glow={mustDraw && hintOn} data-testid="draw" aria-label="Karte ziehen" style:left="560px" onclick={tapDraw}>
+    <CardView kind="back" w={150} h={210} glow={mustDraw && hintOn} />
     <span class="count">{st.draw.length}</span>
   </button>
   <div class="pile" style:left="860px" data-testid="pile">
