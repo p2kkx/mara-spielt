@@ -2,7 +2,6 @@
   import { onDestroy, onMount, untrack } from 'svelte'
   import { img } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
-  import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
   import { dirFromKey, type Dir } from './logic'
   import { COLS, GOAL, ROWS, facing, newSnake, speedMs, steer, step } from './snake'
@@ -13,7 +12,7 @@
   const CELL = 90
   const LEFT = 80
   const TOP = 200
-  /** Apples for the first round; round 2 needs twice as many, from round 3 on it goes on until the snake crashes. */
+  /** A star for every this many apples. The game never ends by itself: the snake keeps growing. */
   const base = untrack(() => Number(api.param('apples') ?? GOAL))
   const baseMs = untrack(() => Number(api.param('snakeMs') ?? 1300))
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -24,10 +23,6 @@
     { dir: 'right', icon: '27A1' },
   ]
 
-  // `?round=3` starts in the endless rounds (tests)
-  let round = $state(untrack(() => Number(api.param('round') ?? 1)))
-  const goal = $derived(round === 1 ? base : round === 2 ? base * 2 : Infinity)
-  const endless = $derived(round >= 3)
   let crashed = $state(false)
   let snake = $state(untrack(() => newSnake(api.rng)))
   /** The creeping snake only moves once the child has chosen a direction, and waits when it cannot go on. */
@@ -37,7 +32,6 @@
   let busy = false
   let bump = $state(false)
   let celebrations = $state(0)
-  let offer = $state(false)
   let alive = true
   let timer: ReturnType<typeof setTimeout> | undefined
   let told = false
@@ -57,7 +51,7 @@
 
   function tick() {
     if (!alive) return
-    if (dir && !busy && !offer) {
+    if (dir && !busy) {
       dir = steer(snake, dir) // turns away from a wall by itself
       void move(dir)
     }
@@ -65,7 +59,7 @@
   }
 
   async function move(d: Dir, fromKey = false) {
-    const r = step(snake, d, api.rng, goal)
+    const r = step(snake, d, api.rng, Infinity)
     if (r.result === 'ignored') {
       if (fromKey) hint()
       return
@@ -74,19 +68,19 @@
       bump = true
       setTimeout(() => { bump = false }, 350)
       api.jingle('gentle')
-      if (endless) return void crash()
-      // Rounds 1 and 2: the snake stops and waits for the next arrow; nothing is lost.
-      if (auto) dir = null
-      if (fromKey || auto) hint()
+      // The creeping snake turns away from walls by itself, so this is its own body: it bit itself.
+      if (auto) return void crash()
+      // Step by step: it stops and waits for the next arrow; nothing is lost, it never ends.
+      if (fromKey) hint()
       return
     }
     snake = r.state
     steps++
     if (r.result === 'moved') return
     api.jingle('pop')
-    if (r.result === 'won') await win()
-    else if (endless && snake.eaten % base === 0) {
-      api.success() // a star for every further round of apples
+    if (snake.eaten % base === 0) {
+      celebrations++
+      api.success() // a star for every few apples; the snake just goes on
       api.speak([praiseKey(api.rng)])
     }
   }
@@ -98,19 +92,7 @@
     setTimeout(() => { told = false }, 6000)
   }
 
-  async function win() {
-    busy = true
-    celebrations++
-    const { offerNextLevel } = api.success()
-    api.speak([praiseKey(api.rng)])
-    await sleep(2400)
-    if (!alive) return
-    round++
-    if (offerNextLevel) offer = true
-    else restart()
-  }
-
-  /** In the endless rounds a crash ends the run: a friendly message, then back to round 1. */
+  /** The creeping snake bit itself: a friendly message, then a new short snake. */
   async function crash() {
     busy = true
     crashed = true
@@ -118,7 +100,6 @@
     await sleep(2800)
     if (!alive) return
     crashed = false
-    round = 1
     restart()
   }
 
@@ -127,13 +108,13 @@
     steps = 0
     dir = null
     busy = false
-    api.speak([round === 1 ? (auto ? 'snake.start.auto' : 'snake.start.manual') : round === 2 ? 'snake.round2' : 'snake.endless'])
+    api.speak([auto ? 'snake.start.auto' : 'snake.start.manual'])
   }
 
   function press(d: Dir) {
-    if (busy || offer) return
+    if (busy) return
     if (auto) {
-      const r = step(snake, d, api.rng, goal)
+      const r = step(snake, d, api.rng, Infinity)
       if (r.result === 'ignored') return hint()
       dir = d
     } else void move(d, true)
@@ -155,8 +136,6 @@
   data-level={level}
   data-head="{snake.body[0].x},{snake.body[0].y}"
   data-apple="{snake.apple.x},{snake.apple.y}"
-  data-round={round}
-  data-goal={goal}
   data-crashed={crashed}
   data-eaten={snake.eaten}
   data-length={snake.body.length}
@@ -174,7 +153,7 @@
       {/if}
     {/each}
   </div>
-  <div class="count" data-testid="count">{endless ? `${snake.eaten} ∞` : `${snake.eaten} / ${goal}`}</div>
+  <div class="count" data-testid="count">{snake.eaten} <img src={img('1F34E')} alt="" /></div>
   {#if crashed}<div class="over" data-testid="snake-over">{snake.eaten} <img src={img('1F34E')} alt="" /></div>{/if}
 
   <div class="pad">
@@ -187,9 +166,6 @@
 
   {#if celebrations > 0}
     {#key celebrations}<Celebration />{/key}
-  {/if}
-  {#if offer}
-    <NextLevelOffer onstay={() => { offer = false; restart() }} onharder={() => api.goLevel(level + 1)} />
   {/if}
 </main>
 
@@ -209,7 +185,8 @@
   .tongue { position: absolute; right: -22px; top: 50%; width: 26px; height: 6px; margin-top: -3px; background: #e0457b; border-radius: 3px; }
   .over img { width: 160px; height: 160px; margin-left: 20px; }
   .over { position: absolute; left: 80px; top: 200px; width: 1080px; height: 720px; display: flex; align-items: center; justify-content: center; font-size: 200px; font-weight: 600; color: var(--brand); background: rgba(255, 255, 255, 0.55); border-radius: 20px; }
-  .count { position: absolute; left: 1240px; top: 230px; width: 330px; text-align: center; font-size: 90px; font-weight: 600; color: var(--brand); }
+  .count { position: absolute; left: 1240px; top: 230px; width: 330px; display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 90px; font-weight: 600; color: var(--brand); }
+  .count img { width: 80px; height: 80px; }
   .pad { position: absolute; left: 1240px; top: 380px; width: 330px; height: 300px; }
   .arrow { position: absolute; width: 120px; height: 120px; border-radius: 30px; background: var(--card); color: var(--ink); box-shadow: 0 8px 0 var(--brand-soft); display: grid; place-items: center; }
   .arrow img { width: 70px; height: 70px; }

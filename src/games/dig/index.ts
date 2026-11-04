@@ -11,5 +11,6 @@ export const dig: GameModule = {
     { id: 3, icon: '1F40D', labelKey: 'level.dig.3' },
     { id: 4, icon: '1F409', labelKey: 'level.dig.4' },
   ],
+  isEndless: (level) => level >= 3,
   component: Dig,
 }
