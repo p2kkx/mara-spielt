@@ -5,7 +5,7 @@ import { createProfile } from './helpers'
 const GAMES: [string, number][] = [
   ['letter-hunt', 5], ['numbers', 4], ['anlaut', 3], ['guess', 3], ['balloons', 3], ['coloring', 2],
   ['memory', 6], ['puzzle', 7], ['shadow', 3], ['dig', 4], ['pricking', 4], ['beads', 6],
-  ['leftright', 3], ['mouse', 4], ['clock', 3], ['calendar', 3], ['counting', 5], ['maths', 5], ['sorting', 5], ['stacking', 4], ['months', 5], ['planets', 4], ['melody', 3], ['notes', 4], ['cards', 3], ['tiles', 3], ['hexfall', 3],
+  ['leftright', 3], ['mouse', 4], ['clock', 3], ['calendar', 3], ['counting', 5], ['maths', 5], ['sorting', 5], ['stacking', 4], ['months', 5], ['planets', 4], ['melody', 3], ['notes', 4], ['cards', 2], ['tiles', 3], ['hexfall', 3],
 ]
 const MIN = 64
 
