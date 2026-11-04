@@ -73,7 +73,8 @@ describe('speech is always one whole-sentence clip', () => {
   })
 
   it('the hint is three sentence clips: "Nicht ganz." + "Such das X." + "Schau, es leuchtet!"', () => {
-    expect(hintSpeech('A')).toEqual(['hint.not_quite', 'seek.A', 'hint.glow'])
+    expect(hintSpeech('A', true)).toEqual(['hint.not_quite', 'seek.A', 'hint.glow'])
+    expect(hintSpeech('A', false)).toEqual(['hint.not_quite', 'seek.A'])
   })
 
   it('the balloon message is three sentence clips ending with the new target', () => {

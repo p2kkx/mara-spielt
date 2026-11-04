@@ -41,8 +41,9 @@ export function discoverSpeech(example: Example): string[] {
 }
 
 /** Gentle hint after a wrong key: "Nicht ganz." + "Such das Em." + "Schau, es leuchtet!" (one clip per sentence). */
-export function hintSpeech(target: string): string[] {
-  return ['hint.not_quite', `seek.${target}`, 'hint.glow']
+/** `glowing`: the target key glows (level 2 always, other levels from the third wrong key on). */
+export function hintSpeech(target: string, glowing: boolean): string[] {
+  return glowing ? ['hint.not_quite', `seek.${target}`, 'hint.glow'] : ['hint.not_quite', `seek.${target}`]
 }
 
 /** "Finde das Em." (or "Finde das kleine Em." for lowercase targets). */

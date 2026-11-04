@@ -6,6 +6,7 @@
   import Balloon from './Balloon.svelte'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
+  import { SHOW_ANSWER_AFTER } from '../shared/hints'
   import { askSpeech, balloonSpeech, discoverSpeech, evaluateKey, hintSpeech, nextTarget, normalizeKey, successSpeech } from './logic'
   import OnScreenKeyboard from './OnScreenKeyboard.svelte'
 
@@ -20,6 +21,7 @@
   let glow = $state<string | null>(null)
   /** Level 5: after a mistake the capital letter is shown next to the small one as a tip. */
   let showCapital = $state(false)
+  let misses = 0
   let flash = $state<{ key: string; kind: 'correct' | 'wrong' } | null>(null)
   let celebrations = $state(0)
   let busy = $state(false)
@@ -43,6 +45,7 @@
     target = nextTarget(api.rng, target ?? undefined)
     shown = target
     glow = level === 2 ? target : null
+    misses = 0
     api.speak(afterBalloon ? balloonSpeech(target) : askSpeech(target, level === 5))
   }
 
@@ -84,9 +87,10 @@
   function wrong(pressed: string) {
     api.jingle('gentle')
     flash = { key: pressed, kind: 'wrong' }
-    glow = target
+    misses++
+    if (misses >= SHOW_ANSWER_AFTER) glow = target
     if (level === 5) showCapital = true
-    api.speak(hintSpeech(target!))
+    api.speak(hintSpeech(target!, misses >= SHOW_ANSWER_AFTER || level === 2))
     setTimeout(() => { if (alive && flash?.kind === 'wrong') flash = null }, 700)
   }
 
