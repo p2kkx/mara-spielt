@@ -4,7 +4,7 @@ export type Digit = 6 | 9
 export interface Card { id: number; digit: Digit; /** Tilt in degrees (level 3 only). */ rot: number }
 export interface Round { want: Digit; cards: Card[] }
 
-/** Level 1: one 6 and one 9. Level 2: six cards, find all of one kind. Level 3: like 2, on tilted balls. */
+/** Levels of the 6-or-9 part (Zahlen levels 5 to 7). 1: one 6 and one 9. 2: six cards, find all of one kind. 3: like 2, on tilted balls. */
 export const LEVELS = [{ cards: 2, tilt: 0 }, { cards: 6, tilt: 0 }, { cards: 6, tilt: 25 }]
 
 const other = (d: Digit): Digit => (d === 6 ? 9 : 6)

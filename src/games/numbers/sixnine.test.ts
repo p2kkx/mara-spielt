@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import texts from '../../locales/de/texts.json'
 import { createRng } from '../../core/random'
-import { LEVELS, askSpeech, hintSpeech, makeRound, type Digit } from './logic'
+import { LEVELS, askSpeech, hintSpeech, makeRound, type Digit } from './sixnine'
 
 const hasText = (k: string) => Boolean((texts as Record<string, string>)[k])
 

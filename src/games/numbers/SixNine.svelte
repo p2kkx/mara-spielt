@@ -4,7 +4,7 @@
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
   import Digit from './Digit.svelte'
-  import { askSpeech, hintSpeech, makeRound, winSpeech, type Card, type Digit as D, type Round } from './logic'
+  import { askSpeech, hintSpeech, makeRound, winSpeech, type Card, type Digit as D, type Round } from './sixnine'
 
   let { level, api }: { level: number; api: GameApi } = $props()
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))

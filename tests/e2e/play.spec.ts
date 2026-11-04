@@ -36,23 +36,22 @@ test('random play opens a game, and the forward arrow opens another one', async 
 test('Play in a game starts at level 1 and goes up after two won rounds, without asking', async ({ page }) => {
   test.setTimeout(60_000)
   await createProfile(page, 'Mia')
-  await page.goto('?seed=1#/game/sixnine')
+  await page.goto('?seed=1#/game/anlaut')
   await page.getByTestId('play').click({ force: true })
-  await expect.poll(() => route(page)).toBe('#/game/sixnine/1')
+  await expect.poll(() => route(page)).toBe('#/game/anlaut/1')
   for (let i = 0; i < 2; i++) {
-    const w = (await page.getByTestId('sixnine').getAttribute('data-want'))!
-    await page.locator(`[data-digit="${w}"]`).click()
+    await page.locator('[data-correct="true"]').click()
     await page.waitForTimeout(2300)
   }
-  await expect.poll(() => route(page), { timeout: 5000 }).toBe('#/game/sixnine/2')
+  await expect.poll(() => route(page), { timeout: 5000 }).toBe('#/game/anlaut/2')
   await expect(page.getByTestId('offer')).toHaveCount(0)
 })
 
 test('the forward arrow goes one level up when a level was picked by hand, and is gone on the last level', async ({ page }) => {
   await createProfile(page, 'Mia')
-  await page.goto('#/game/sixnine/2')
+  await page.goto('#/game/numbers/6')
   await page.getByTestId('forward').click()
-  await expect.poll(() => route(page)).toBe('#/game/sixnine/3')
+  await expect.poll(() => route(page)).toBe('#/game/numbers/7')
   await expect(page.getByTestId('forward')).toHaveCount(0)
 })
 

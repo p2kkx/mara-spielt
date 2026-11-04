@@ -44,7 +44,7 @@
 
   const picture = $derived(categories[catIdx].pictures[picIdx])
   /** `?svg=dev/image.svg`: try out any black-on-white colouring page (e.g. a traced one) in place of the OpenMoji picture. Nothing is saved. */
-  const testSvg = api.param('svg')
+  const testSvg = untrack(() => api.param('svg'))
 
   /** The paint layer is read back on every fill: ask the browser to keep it in memory, not on the GPU. */
   const paintCtx = () => paint.getContext('2d', { willReadFrequently: true })!
