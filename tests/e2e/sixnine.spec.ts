@@ -3,9 +3,10 @@ import { createProfile } from './helpers'
 
 const stars = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('mara-spielt.save')!).profiles[0].stars as number)
 
+/** `level`: the 6-or-9 level 1 to 3. */
 async function open(page: Page, level: number) {
   await createProfile(page, 'Mia')
-  await page.goto(`?seed=1#/game/sixnine/${level}`)
+  await page.goto(`?seed=1#/game/numbers/${level + 4}`) // Zahlen levels 5 to 7
   await expect(page.getByTestId('sixnine')).toBeVisible()
 }
 const want = async (page: Page) => (await page.getByTestId('sixnine').getAttribute('data-want'))!
