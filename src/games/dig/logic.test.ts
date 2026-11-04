@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
-import { LEVELS, LEVEL_KINDS, dirFromKey, hintSpeech, newState, parseMaze, pickMaze, solve, startSpeech, stepFor, winSpeech, type Dir } from './logic'
+import { LEVELS, dirFromKey, hintSpeech, newState, parseMaze, pickMaze, solve, startSpeech, stepFor, winSpeech, type Dir } from './logic'
 
 describe('levels', () => {
-  it('the maze levels use all four arrows and the game ends with two snake levels', () => {
+  it('both maze levels use all four arrows', () => {
     expect(LEVELS.map((l) => l.allowed.length)).toEqual([4, 4])
-    expect(LEVEL_KINDS).toEqual(['maze', 'maze', 'snake-manual', 'snake-auto'])
   })
 
   it('every maze has a start, a goal and can be solved with the allowed arrows', () => {

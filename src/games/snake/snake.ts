@@ -1,4 +1,4 @@
-import type { Dir } from './logic'
+import type { Dir } from '../dig/logic'
 
 export interface Cell { x: number; y: number }
 /** `facing`: the last direction it moved in; a one-segment snake has no neck to read it from. */

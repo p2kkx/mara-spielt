@@ -3,7 +3,7 @@
   import { img } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import type { GameApi } from '../types'
-  import { dirFromKey, type Dir } from './logic'
+  import { dirFromKey, type Dir } from '../dig/logic'
   import { COLS, GOAL, ROWS, facing, newSnake, speedMs, steer, step } from './snake'
   import { praiseKey } from '../shared/praise'
 
@@ -131,7 +131,7 @@
 <svelte:window onkeydown={onKey} />
 
 <main
-  data-testid="dig"
+  data-testid="snake"
   data-snake={auto ? 'auto' : 'manual'}
   data-level={level}
   data-head="{snake.body[0].x},{snake.body[0].y}"
