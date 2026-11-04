@@ -15,6 +15,8 @@ export interface Profile {
   avatar: string
   stars: number
   games: Record<string, GameProgress>
+  /** Game ids marked with the heart, in the order they were marked. */
+  favorites?: string[]
 }
 
 export type DarkMode = 'off' | 'on' | 'system'
@@ -53,7 +55,8 @@ function isProfile(p: unknown): p is Profile {
     typeof p.avatar === 'string' &&
     typeof p.stars === 'number' &&
     isObj(p.games) &&
-    Object.values(p.games).every(isProgress)
+    Object.values(p.games).every(isProgress) &&
+    (p.favorites === undefined || (Array.isArray(p.favorites) && p.favorites.every((f) => typeof f === 'string')))
   )
 }
 

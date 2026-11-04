@@ -7,7 +7,10 @@
   import { noteRoundDone } from './playTimer.svelte'
   import { HINT_GAP_MS, wrongInputHint, type Action } from './wrongInput'
   import BackButton from './BackButton.svelte'
-  import { audio, currentProfile, go, speech, stats, store } from './state.svelte'
+  import { canForward, forward, noteWin } from './autoplay.svelte'
+  import { speakOn } from './speakOn'
+  import { t } from '../core/i18n/i18n'
+  import { audio, currentProfile, go, img, speech, stats, store } from './state.svelte'
 
   let { gameId, level }: { gameId: string; level: number } = $props()
   const game = $derived(gameById(gameId))
@@ -25,7 +28,9 @@
       audio.jingle('success')
       noteRoundDone()
       stats.track({ kind: 'done', game: gameId, level })
-      return { offerNextLevel: recordSuccess(store, p.id, gameId, level, g.levels.length).offerNextLevel }
+      const { offerNextLevel } = recordSuccess(store, p.id, gameId, level, g.levels.length)
+      // In a play mode the game moves on by itself, so no "harder?" question.
+      return { offerNextLevel: noteWin(gameId, level) ? false : offerNextLevel }
     },
     loadState: <T,>() => currentProfile()?.games[gameId]?.state as T | undefined,
     saveState(s) {
@@ -69,9 +74,19 @@
 />
 
 <BackButton to={{ name: 'levels', gameId }} />
+{#if game && canForward(gameId, level)}
+  <button class="forward" data-testid="forward" aria-label={t('ui.forward')} use:speakOn={['ui.forward']} onclick={() => forward(gameId, level)}>
+    <img src={img('27A1')} alt="" />
+  </button>
+{/if}
 {#if game && level <= game.levels.length}
   {@const Game = game.component}
   {#key level}
     <Game {level} {api} />
   {/key}
 {/if}
+
+<style>
+  .forward { position: absolute; top: 32px; right: 32px; width: 120px; height: 120px; border-radius: 50%; background: var(--brand); display: grid; place-items: center; z-index: 10; }
+  .forward img { width: 80px; height: 80px; }
+</style>

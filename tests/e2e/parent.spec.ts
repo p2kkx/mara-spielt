@@ -98,7 +98,7 @@ test.describe('consent', () => {
     await page.getByLabel('Name').fill('Mia')
     await page.getByLabel('1F984').click()
     await page.getByRole('button', { name: 'OK' }).click()
-    await expect(page.getByTestId('game-letter-hunt')).toBeVisible()
+    await expect(page.getByTestId('play-random')).toBeVisible()
     expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([])
     await page.reload()
     await expect(page.getByTestId('consent')).toBeVisible()

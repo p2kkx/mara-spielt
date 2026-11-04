@@ -1593,9 +1593,15 @@
  "timer.resume": "Die Pause ist vorbei, du darfst wieder spielen!",
  "timer.warn": "Gleich ist Schluss!",
  "ui.back": "Zurück",
+ "ui.favorite": "Lieblingsspiel",
+ "ui.favorite.off": "Kein Lieblingsspiel mehr.",
+ "ui.favorite.on": "Das ist jetzt ein Lieblingsspiel!",
+ "ui.forward": "Weiter",
  "ui.lock": "Für Eltern",
  "ui.new_profile": "Neu",
  "ui.page.next": "Nächste Seite",
  "ui.page.prev": "Vorherige Seite",
+ "ui.play": "Einfach spielen",
+ "ui.play.random": "Zufallsspiel",
  "ui.stars": "Deine Sterne"
 }

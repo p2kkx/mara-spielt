@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { createProfile } from './helpers'
+import { createProfile, toAllGames } from './helpers'
 
 /**
  * Records every speech clip (Web Audio buffer source longer than 0.1 s) on the audio timeline,
@@ -57,6 +57,7 @@ test('level 5: mashing keys never makes two voices sound at once', async ({ page
 test('navigating back and forth quickly never overlaps labels', async ({ page }) => {
   await instrument(page)
   await createProfile(page, 'Mia')
+  await toAllGames(page)
   for (let i = 0; i < 3; i++) {
     const tile = page.getByTestId('game-letter-hunt')
     await tile.hover(); await page.mouse.move(10, 10); await tile.hover()

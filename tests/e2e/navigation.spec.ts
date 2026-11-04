@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { accept, createProfile } from './helpers'
+import { accept, createProfile, toAllGames } from './helpers'
 
 test('start button leads to the profile screen', async ({ page }) => {
   await page.goto('')
@@ -10,7 +10,7 @@ test('start button leads to the profile screen', async ({ page }) => {
 
 test('create a profile, open a game and navigate back out', async ({ page }) => {
   await createProfile(page, 'Mia')
-  await expect(page.getByTestId('game-letter-hunt')).toBeVisible()
+  await toAllGames(page)
   await page.getByTestId('game-letter-hunt').click()
   await page.getByTestId('level-1').click()
   await expect(page.getByTestId('letter-hunt')).toBeVisible()
@@ -24,7 +24,7 @@ test('the profile is remembered after a reload', async ({ page }) => {
   await createProfile(page, 'Mia')
   await page.goto('')
   await page.getByRole('button', { name: 'Spielen' }).click()
-  await expect(page.getByTestId('game-letter-hunt')).toBeVisible()
+  await expect(page.getByTestId('play-random')).toBeVisible()
 })
 
 test('profile tile shows the entered name', async ({ page }) => {
@@ -56,6 +56,7 @@ for (const [w, h] of [[1280, 720], [1920, 1080]]) {
   test(`all game tiles on the home screen lie inside the stage at ${w}x${h}`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h })
     await createProfile(page, 'Mia')
+    await toAllGames(page)
     const stage = (await page.locator('.stage').boundingBox())!
     const tiles = page.locator('[data-testid^="game-"]')
     expect(await tiles.count()).toBeGreaterThanOrEqual(11)

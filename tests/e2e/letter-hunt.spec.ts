@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { createProfile } from './helpers'
+import { createProfile, toAllGames } from './helpers'
 
 const stars = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('mara-spielt.save')!).profiles[0].stars as number)
@@ -101,6 +101,7 @@ test('the spoken text is shown on screen as a caption', async ({ page }) => {
 
 test('captions also show for hover labels on the home screen', async ({ page }) => {
   await createProfile(page, 'Mia')
+  await toAllGames(page)
   const tile = page.getByTestId('game-letter-hunt')
   await tile.hover()
   const b = (await tile.boundingBox())!
