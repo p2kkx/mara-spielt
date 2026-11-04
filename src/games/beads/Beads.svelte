@@ -37,6 +37,13 @@
   let saveTimer: ReturnType<typeof setTimeout> | undefined
 
   const prog = $derived(template ? progress(board, template) : { right: 0, total: 0 })
+  /** The peg under the mouse holds a bead of another colour than the template asks for: the ring in the preview turns red. */
+  const wrongHere = $derived.by(() => {
+    if (!hover || !template) return false
+    const bead = board[hover.y]?.[hover.x]
+    const want = template.rows[hover.y][hover.x]
+    return !!bead && want !== '.' && bead !== want
+  })
 
   onMount(() => {
     if (!spec.template) {
@@ -139,7 +146,7 @@
   {#if spec.hint === 'preview' && template}
     <div class="preview" data-testid="preview" style:grid-template-columns="repeat({size}, {Math.floor(240 / size)}px)">
       {#each template.rows as row, y}
-        {#each [...row] as c, x}<span class:here={hover?.x === x && hover?.y === y} data-testid={hover?.x === x && hover?.y === y ? 'preview-here' : undefined} style:width="{Math.floor(240 / size)}px" style:height="{Math.floor(240 / size)}px" style:background={c === '.' ? 'transparent' : COLORS[c]}></span>{/each}
+        {#each [...row] as c, x}<span class:here={hover?.x === x && hover?.y === y} class:wrong={wrongHere && hover?.x === x && hover?.y === y} data-testid={hover?.x === x && hover?.y === y ? 'preview-here' : undefined} style:width="{Math.floor(240 / size)}px" style:height="{Math.floor(240 / size)}px" style:background={c === '.' ? 'transparent' : COLORS[c]}></span>{/each}
       {/each}
     </div>
   {/if}
@@ -187,6 +194,8 @@
   .preview span:not([style*='transparent'])::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2); }
   .preview span:not([style*='transparent'])::after { content: ''; position: absolute; inset: 36%; border-radius: 50%; background: rgba(255, 255, 255, 0.8); }
   .preview span.here { z-index: 1; transform: scale(1.8); outline: 3px solid var(--ink); box-shadow: 0 0 0 5px #fff; }
+  .preview span.here.wrong { outline-color: #e53935; box-shadow: 0 0 0 5px #ffd6d6, 0 0 12px 6px rgba(229, 57, 53, 0.7); animation: wrong 0.8s ease-in-out infinite; }
+  @keyframes wrong { 50% { box-shadow: 0 0 0 5px #ffb3b3, 0 0 18px 10px rgba(229, 57, 53, 0.9); } }
   .controls { position: absolute; left: 1320px; top: 180px; display: flex; flex-direction: column; gap: 24px; }
   .ctl { width: 130px; height: 130px; border-radius: 50%; background: var(--brand-soft); display: grid; place-items: center; }
   .ctl img { width: 80px; height: 80px; }
