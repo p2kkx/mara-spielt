@@ -134,10 +134,24 @@ export function progress(board: Board, t: Template): { right: number; total: num
   return { right: cells.filter((c) => board[c.y][c.x] === c.color).length, total: cells.length }
 }
 
-/** Finished when every peg of the template has the right bead (extra beads elsewhere do not matter). */
+/** Finished when the board shows exactly the template: every bead right, and no bead where the template has none. */
 export function isComplete(board: Board, t: Template): boolean {
   const p = progress(board, t)
-  return p.total > 0 && p.right === p.total
+  return p.total > 0 && p.right === p.total && beadCount(board) === p.total
+}
+
+export type Mistake = { x: number; y: number; kind: 'color' | 'place' | 'missing' }
+
+/** For the help button: one bead in the wrong colour, else one bead where none belongs, else one missing bead (top left first). */
+export function findMistake(board: Board, t: Template): Mistake | null {
+  const want = (x: number, y: number) => t.rows[y]?.[x] ?? '.'
+  const cells = board.flatMap((row, y) => row.map((bead, x) => ({ x, y, bead, want: want(x, y) })))
+  const color = cells.find((c) => c.bead && c.want !== '.' && c.bead !== c.want)
+  if (color) return { x: color.x, y: color.y, kind: 'color' }
+  const extra = cells.find((c) => c.bead && c.want === '.')
+  if (extra) return { x: extra.x, y: extra.y, kind: 'place' }
+  const missing = cells.find((c) => !c.bead && c.want !== '.')
+  return missing ? { x: missing.x, y: missing.y, kind: 'missing' } : null
 }
 
 export function nextTemplate(level: number, rng: () => number, previous?: number): number {

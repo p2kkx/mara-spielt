@@ -1,10 +1,11 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
   import { img } from '../../core/img'
+  import { speakOn } from '../../app/speakOn'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
-  import { LEVELS, TEMPLATES, beadCount, boardSize, fitRows, isValidBoard, cellsToFill, emptyBoard, isComplete, nextTemplate, paletteFor, place, progress, startSpeech, winSpeech, type Board, type Template } from './logic'
+  import { LEVELS, TEMPLATES, beadCount, boardSize, fitRows, isValidBoard, cellsToFill, emptyBoard, isComplete, findMistake, nextTemplate, paletteFor, place, progress, startSpeech, winSpeech, type Board, type Template } from './logic'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
@@ -28,6 +29,9 @@
   let ironed = $state(false)
   /** The peg under the mouse, shown in the preview too. */
   let hover = $state<{ x: number; y: number } | null>(null)
+  /** The peg the help button points at, for a few seconds. */
+  let helpAt = $state<{ x: number; y: number } | null>(null)
+  let helpTimer: ReturnType<typeof setTimeout> | undefined
   let celebrations = $state(0)
   let offer = $state(false)
   let busy = false
@@ -57,6 +61,7 @@
   })
   onDestroy(() => {
     alive = false
+    clearTimeout(helpTimer)
     if (saveTimer) { clearTimeout(saveTimer); save() }
   })
 
@@ -65,8 +70,20 @@
     if (!spec.template) api.saveState({ board })
   }
 
+  /** Help: point at one mistake and say what is wrong with it. */
+  function help() {
+    if (busy || offer || !template) return
+    const m = findMistake(board, template)
+    if (!m) return
+    helpAt = { x: m.x, y: m.y }
+    api.speak([`beads.help.${m.kind}`])
+    clearTimeout(helpTimer)
+    helpTimer = setTimeout(() => (helpAt = null), 3500)
+  }
+
   async function putBead(x: number, y: number) {
     if (busy || offer) return
+    if (helpAt?.x === x && helpAt?.y === y) helpAt = null
     board = place(board, x, y, color)
     api.jingle('pop')
     if (!spec.template) {
@@ -123,6 +140,7 @@
         {@const want = wants.get(`${x},${y}`)}
         <button
           class="peg"
+          class:helped={helpAt?.x === x && helpAt?.y === y}
           data-testid="peg-{x}-{y}"
           data-bead={bead ?? ''}
           data-want={spec.hint === 'marks' ? (want ?? '') : ''}
@@ -152,6 +170,10 @@
         {#each [...row] as c, x}<span class:here={hover?.x === x && hover?.y === y} class:wrong={wrongHere && hover?.x === x && hover?.y === y} data-testid={hover?.x === x && hover?.y === y ? 'preview-here' : undefined} style:width="{Math.floor(240 / size)}px" style:height="{Math.floor(240 / size)}px" style:background={c === '.' ? 'transparent' : COLORS[c]}></span>{/each}
       {/each}
     </div>
+  {/if}
+
+  {#if spec.template}
+    <button class="ctl help" data-testid="help" aria-label="Hilfe" onclick={help} use:speakOn={['beads.help']}><img src={img('2753')} alt="" /></button>
   {/if}
 
   {#if !spec.template}
@@ -203,4 +225,8 @@
   .ctl { width: 130px; height: 130px; border-radius: 50%; background: var(--brand-soft); display: grid; place-items: center; }
   .ctl img { width: 80px; height: 80px; }
   .done { background: #7ee08a; }
+  .help { position: absolute; left: 1360px; top: 500px; background: #fff3c4; }
+  /* The peg the help points at: a red pulsing ring. */
+  .peg.helped { z-index: 2; border-radius: 50%; box-shadow: 0 0 0 4px #e53935, 0 0 14px 6px rgba(229, 57, 53, 0.6); animation: helped 0.8s ease-in-out infinite; }
+  @keyframes helped { 50% { box-shadow: 0 0 0 6px #e53935, 0 0 22px 12px rgba(229, 57, 53, 0.8); } }
 </style>

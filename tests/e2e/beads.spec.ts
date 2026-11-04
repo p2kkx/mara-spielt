@@ -191,3 +191,39 @@ test('on the small and the big template level the pegs of the picture are alread
   await page.getByTestId(`peg-${id}`).click()
   await expect(page.locator('[data-testid^="tint-"]')).toHaveCount(before - 1)
 })
+
+test('a copy with an extra bead is not finished; the help points at the mistakes one by one', async ({ page }) => {
+  await openBeads(page, 1)
+  const all = await targets(page)
+  const empty = (await pegs(page).evaluateAll((els) => els.filter((e) => !e.getAttribute('data-want')).map((e) => e.getAttribute('data-testid')!)))[0]
+  // a wrong colour on the first template peg, and an extra bead on an empty peg
+  const wrong = all[0].color === 'P' ? 'B' : 'P'
+  await page.getByTestId(`swatch-${wrong}`).click()
+  await page.getByTestId(all[0].id).click()
+  await page.getByTestId(empty).click()
+  await page.getByTestId('help').click()
+  await expect(page.getByTestId('caption')).toContainText('falsche Farbe')
+  await expect(page.getByTestId(all[0].id)).toHaveClass(/helped/)
+  // fix the colour, then fill everything right: the extra bead still stops it
+  for (const t of all) {
+    await page.getByTestId(`swatch-${t.color}`).click()
+    await page.getByTestId(t.id).click()
+  }
+  await page.waitForTimeout(500)
+  expect(await stars(page)).toBe(0)
+  await page.getByTestId('help').click()
+  await expect(page.getByTestId('caption')).toContainText('keine Perle')
+  await expect(page.getByTestId(empty)).toHaveClass(/helped/)
+  // taking the extra bead off (same colour again) finishes the picture
+  await page.getByTestId(`swatch-${wrong}`).click()
+  await page.getByTestId(empty).click()
+  await expect.poll(() => stars(page)).toBe(1)
+})
+
+test('the help shows a missing bead when nothing is wrong', async ({ page }) => {
+  await openBeads(page, 1)
+  const [first] = await targets(page)
+  await page.getByTestId('help').click()
+  await expect(page.getByTestId('caption')).toContainText('fehlt')
+  await expect(page.getByTestId(first.id)).toHaveClass(/helped/)
+})

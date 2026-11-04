@@ -129,6 +129,7 @@
     ["sixnine.all.*", "task"],
     ["sixnine.this.*", "gentle"],
     ["sixnine.rhyme.*", "explaining"],
+    ["beads.help.*", "explaining"],
     ["timer.*", "calm"],
     ["input.*", "calm"]
   ]
