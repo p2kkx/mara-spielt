@@ -124,6 +124,10 @@
     ["cards.snap.fox", "sorry"],
     ["cards.foxturn", "explaining"],
     ["cards.end.snap", "explaining"],
+    ["sixnine.ask.*", "task"],
+    ["sixnine.all.*", "task"],
+    ["sixnine.this.*", "gentle"],
+    ["sixnine.rhyme.*", "explaining"],
     ["timer.*", "calm"],
     ["input.*", "calm"]
   ]
