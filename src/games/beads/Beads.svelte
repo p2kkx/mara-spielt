@@ -4,21 +4,27 @@
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
-  import { COLORS, LEVELS, TEMPLATES, beadCount, isValidBoard, cellsToFill, emptyBoard, isComplete, nextTemplate, place, progress, startSpeech, winSpeech, type Board } from './logic'
+  import { LEVELS, TEMPLATES, beadCount, boardSize, fitRows, isValidBoard, cellsToFill, emptyBoard, isComplete, nextTemplate, paletteFor, place, progress, startSpeech, winSpeech, type Board, type Template } from './logic'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
   const spec = untrack(() => LEVELS[level - 1])
-  const size = spec.size
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
-  /** Pegs are at least 64 px (a comfortable click target) on an 800 px board (the bigger levels have smaller pegs on purpose). */
-  const PEG = Math.floor(800 / size)
 
   let templateIndex = $state(untrack(() => (spec.template ? nextTemplate(level, api.rng) : 0)))
-  const template = $derived(spec.template ? TEMPLATES[level][templateIndex] : null)
+  const raw = $derived(spec.template ? TEMPLATES[level][templateIndex] : null)
+  /** An imported pattern may need a bigger board than the level's; the template sits in its middle. */
+  const size = $derived(boardSize(level, raw))
+  const template = $derived<Template | null>(raw ? { ...raw, rows: fitRows(raw.rows, size) } : null)
+  /** Pegs are at least 64 px (a comfortable click target) on an 800 px board (the bigger levels have smaller pegs on purpose). */
+  const PEG = $derived(Math.floor(800 / size))
+  const COLORS = $derived(paletteFor(raw))
+  /** Up to 12 colours in two columns; an imported pattern with more gets more, smaller swatches. */
+  const swatchCols = $derived(Object.keys(COLORS).length <= 12 ? 2 : Object.keys(COLORS).length <= 24 ? 3 : 4)
+  const swatch = $derived(Math.min(96, Math.floor((780 - 10 * (Math.ceil(Object.keys(COLORS).length / swatchCols) - 1)) / Math.ceil(Object.keys(COLORS).length / swatchCols)), Math.floor((250 - 10 * (swatchCols - 1)) / swatchCols)))
   const wants = $derived(new Map((template ? cellsToFill(template) : []).map((c) => [`${c.x},${c.y}`, c.color])))
-  let board = $state<Board>(emptyBoard(size))
-  let color = $state('P')
+  let board = $state<Board>(untrack(() => emptyBoard(size)))
+  let color = $state(untrack(() => Object.keys(COLORS)[0]))
   let ironed = $state(false)
   /** The peg under the mouse, shown in the preview too. */
   let hover = $state<{ x: number; y: number } | null>(null)
@@ -35,7 +41,7 @@
   onMount(() => {
     if (!spec.template) {
       const saved = api.loadState<{ board: Board }>()
-      if (isValidBoard(saved?.board, size)) board = saved.board
+      if (isValidBoard(saved?.board, size)) board = saved!.board
     }
     api.speak(startSpeech(level))
   })
@@ -79,6 +85,7 @@
   function nextRound() {
     templateIndex = nextTemplate(level, api.rng, templateIndex)
     board = emptyBoard(size)
+    if (!(color in COLORS)) color = Object.keys(COLORS)[0]
     api.speak(startSpeech(level))
   }
 
@@ -123,9 +130,9 @@
     {/each}
   </div>
 
-  <div class="palette">
+  <div class="palette" style:grid-template-columns="repeat({swatchCols}, {swatch}px)">
     {#each Object.entries(COLORS) as [code, hex] (code)}
-      <button class="swatch" class:selected={color === code} data-testid="swatch-{code}" aria-label={code} style:background={hex} onclick={() => (color = code)}></button>
+      <button class="swatch" class:selected={color === code} data-testid="swatch-{code}" aria-label={code} style:background={hex} style:width="{swatch}px" style:height="{swatch}px" onclick={() => (color = code)}></button>
     {/each}
   </div>
 
@@ -171,8 +178,8 @@
   .tint.white { opacity: 1; background: #f1f1f1 !important; border: 3px dashed #bbb; box-sizing: border-box; }
   /* Ironed: the beads grow until they touch, but stay round with their little hole, like the preview. */
   .ironed .bead { width: 100%; height: 100%; border-radius: 50%; border-color: rgba(0, 0, 0, 0.2); box-shadow: none; }
-  .palette { position: absolute; left: 1060px; top: 180px; display: grid; grid-template-columns: repeat(2, 96px); gap: 14px; }
-  .swatch { width: 96px; height: 96px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15); }
+  .palette { position: absolute; left: 1050px; top: 180px; display: grid; gap: 10px; }
+  .swatch { border-radius: 50%; border: 4px solid #fff; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15); }
   .swatch.selected { box-shadow: 0 0 0 7px var(--ink); }
   .preview { position: absolute; left: 1320px; top: 180px; display: grid; gap: 0; background: var(--card); color: var(--ink); border-radius: 12px; padding: 8px; box-shadow: 0 6px 0 var(--brand-soft); }
   /* Round beads that touch each other, like a real bead picture after ironing. */

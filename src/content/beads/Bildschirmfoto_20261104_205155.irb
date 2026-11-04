@@ -1,0 +1,48 @@
+IRB 1
+
+[meta]
+title = Bildschirmfoto_20261104_205155
+source = Bildschirmfoto_20261104_205155.png
+width = 17
+height = 26
+beads = 325
+colors = 4
+pitch_px = 21.6
+rotation_deg = 0.0
+created = 2026-11-04T20:27:33Z
+generator = beads.py
+
+[palette]
+# symbol  hex      count  name
+A  #292A2D  129  Anthracite
+B  #D90400  113  Red
+C  #ECECEC  51  White
+D  #1176C8  32  Blue
+
+[grid]
+.....AAAAAAA.....
+...AABBBBBBBAA...
+..ABBBBBBBBBBBA..
+..ABBBBBBBBBBBA..
+.ABAABBBBBBBAABA.
+.AACCABBBBBACCAA.
+.ACCCCABBBACCCCA.
+.ACCCCCABACCCCCA.
+.ACCCCCCACCCCCCA.
+.ACCCCCCACCCCCAA.
+..AACCCABACCCAA..
+..ABAAABBBAAABA..
+...ABBBBBBBBBA...
+....AABBBBBAA....
+...ABBAAAAABBA...
+..ABBBBBBBBBBBA..
+.ADDABAABAABADDA.
+ABBDADBAAABDADBBA
+ABBAADAABAADAABBA
+.AA.ABBBBBBBA.AA.
+....ADDDDDDDA....
+...ADDDDDDDDDA...
+...ADDDAAADDDA...
+...ABBA...ABBA...
+..ABBBA...ABBBA..
+..AAAAA...AAAAA..

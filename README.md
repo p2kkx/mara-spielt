@@ -17,7 +17,7 @@ Simple games and learning activities for children around 4 years old. German UI 
 | Schatten (3 levels) | shapes, dragging |
 | Traktor-Weg (4 levels: two maze levels, then a snake that moves one step per key press, and a very slowly creeping snake) | arrow keys |
 | Prickeln (4 levels; shapes, letters, digits and clock times) | precise clicking |
-| Bügelperlen (6 levels, boards 8x8 to 20x20; pictures, letters, digits, clocks) | precise clicking, copying a pattern |
+| Bügelperlen (6 levels, boards 8x8 to 20x20; pictures, letters, digits, clocks; patterns from `src/content/beads/*.irb` (format: `docs/irb-format.md`) join Große Vorlage and Großes Brett, with a board as big as the pattern and the pattern's own colours) | precise clicking, copying a pattern |
 | Links und Rechts (3 levels) | left and right, arrow keys |
 | Maus-Spiel (4 levels) | left and right mouse button, mouse wheel (long track, two notches per step) |
 | Uhr (4 levels, last one 1..24 h with a "Das ist 7 Uhr abends" tip; dial shows 13..24 inside) | reading the clock; drag the hands or turn them with the arrow keys |
