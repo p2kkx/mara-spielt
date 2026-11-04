@@ -42,8 +42,7 @@ test('level 2: dragging across the grid draws a line of notes', async ({ page })
 test('free play: the first loop of a melody with four notes gives one star, the same melody no second one', async ({ page }) => {
   await open(page, 1)
   for (let c = 0; c < 4; c++) await tapCell(page, c, c)
-  await page.getByTestId('play').click()
-  await expect(page.getByTestId('playhead')).toBeVisible()
+  await expect(page.getByTestId('playhead')).toBeVisible() // it plays from the start
   await expect.poll(() => stars(page), { timeout: 8000 }).toBe(1)
   await page.waitForTimeout(1500)
   expect(await stars(page)).toBe(1)
@@ -52,7 +51,6 @@ test('free play: the first loop of a melody with four notes gives one star, the 
 test('free play: fewer than four notes never give a star', async ({ page }) => {
   await open(page, 1)
   for (let c = 0; c < 3; c++) await tapCell(page, c, c)
-  await page.getByTestId('play').click()
   await page.waitForTimeout(2000)
   expect(await stars(page)).toBe(0)
 })
@@ -60,11 +58,8 @@ test('free play: fewer than four notes never give a star', async ({ page }) => {
 test('free play: at most one star per minute', async ({ page }) => {
   await openGame(page, 'melody', 1, '&stepMs=30')
   for (let c = 0; c < 4; c++) await tapCell(page, c, c)
-  await page.getByTestId('play').click()
   await expect.poll(() => stars(page), { timeout: 8000 }).toBe(1)
-  await page.getByTestId('play').click()
   for (let c = 4; c < 8; c++) await tapCell(page, c, 2)
-  await page.getByTestId('play').click()
   await page.waitForTimeout(2500)
   expect(await stars(page)).toBe(1)
 })
@@ -131,3 +126,18 @@ for (const level of [1, 2, 3]) {
     })
   }
 }
+
+for (const level of [1, 2]) {
+  test(`level ${level}: plays from the start, the play button stops it`, async ({ page }) => {
+    await open(page, level)
+    await expect(main(page)).toHaveAttribute('data-playing', 'true', { timeout: 5000 })
+    await page.getByTestId('play').click()
+    await expect(main(page)).toHaveAttribute('data-playing', 'false')
+  })
+}
+
+test('level 3 (play a tune) does not start by itself', async ({ page }) => {
+  await open(page, 3)
+  await page.waitForTimeout(2500)
+  await expect(main(page)).toHaveAttribute('data-playing', 'false')
+})

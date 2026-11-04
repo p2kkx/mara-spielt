@@ -35,7 +35,8 @@
   let holdTimer: ReturnType<typeof setTimeout> | undefined
   let runId = 0
 
-  onMount(() => api.speak(askSpeech(level)))
+  // Levels 1 and 2 play from the start (after the task is said): every tap is heard in the running loop.
+  onMount(() => { void api.speak(askSpeech(level)).then(() => { if (alive && level < 3 && !playing) startLoop() }) })
   onDestroy(() => { alive = false; clearTimeout(timer); clearTimeout(holdTimer) })
 
   const stepMs = () => baseMs * speed
@@ -47,7 +48,6 @@
     playing = true
     const my = ++runId
     let step = 0
-    let loops = 0
     const tick = () => {
       if (!alive || my !== runId) return
       playhead = step
@@ -56,8 +56,8 @@
       step++
       if (step === COLS) {
         step = 0
-        loops++
-        if (loops === 1 && level < 3 && shouldReward(notes, lastSig, lastStarAt, Date.now(), starGap)) {
+        // Checked after every loop, as the loop may run from the start with an empty grid; shouldReward never pays twice for one melody.
+        if (level < 3 && shouldReward(notes, lastSig, lastStarAt, Date.now(), starGap)) {
           lastSig = signature(notes)
           lastStarAt = Date.now()
           celebrations++
