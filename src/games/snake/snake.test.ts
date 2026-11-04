@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
-import { COLS, ROWS, facing, heading, newSnake, placeApple, speedMs, steer, step } from './snake'
+import { COLS, ROWS, canMove, facing, heading, newSnake, placeApple, speedMs, steer, step } from './snake'
 
 const rng = () => createRng(7)
 const snake = (body: [number, number][], apple: [number, number], eaten = 0) => ({ body: body.map(([x, y]) => ({ x, y })), apple: { x: apple[0], y: apple[1] }, eaten })
@@ -79,5 +79,15 @@ describe('snake', () => {
     expect(speedMs(0, 30)).toBeLessThan(speedMs(0, 0))
     expect(speedMs(0, 0) - speedMs(0, 50)).toBeLessThanOrEqual(150) // a minute of creeping: hardly noticeable
     expect(speedMs(0, 10000)).toBe(450)
+  })
+})
+
+describe('stuck', () => {
+  it('a snake that can still turn somewhere is not stuck; one boxed in by walls and its body is', () => {
+    const free = { body: [{ x: 3, y: 3 }], apple: { x: 0, y: 0 }, eaten: 0, facing: 'right' as const }
+    expect(canMove(free)).toBe(true)
+    // in the top left corner, its own body below and to the right: nowhere to go
+    const boxed = { body: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }, { x: 0, y: 2 }], apple: { x: 5, y: 5 }, eaten: 4, facing: 'up' as const }
+    expect(canMove(boxed)).toBe(false)
   })
 })

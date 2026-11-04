@@ -70,6 +70,7 @@ test('level 1 never ends by itself: a star every few apples, the same snake keep
   }
   await eat()
   await expect.poll(() => stars(page)).toBe(1)
+  await expect(page.locator('.wrap')).toHaveCount(0) // no win animation over the running snake
   await expect(main).toHaveAttribute('data-length', '2') // not started over
   await eat()
   await expect.poll(() => stars(page)).toBe(2)

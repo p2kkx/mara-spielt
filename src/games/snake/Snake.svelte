@@ -1,10 +1,9 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
   import { img } from '../../core/img'
-  import Celebration from '../shared/Celebration.svelte'
   import type { GameApi } from '../types'
   import { dirFromKey, type Dir } from '../dig/logic'
-  import { COLS, GOAL, ROWS, facing, newSnake, speedMs, steer, step } from './snake'
+  import { COLS, GOAL, ROWS, canMove, facing, newSnake, speedMs, steer, step } from './snake'
   import { praiseKey } from '../shared/praise'
 
   let { level, api, auto }: { level: number; api: GameApi; auto: boolean } = $props()
@@ -31,7 +30,6 @@
   const face = $derived({ right: 0, down: 90, left: 180, up: -90 }[facing(snake, dir)])
   let busy = false
   let bump = $state(false)
-  let celebrations = $state(0)
   let alive = true
   let timer: ReturnType<typeof setTimeout> | undefined
   let told = false
@@ -70,7 +68,8 @@
       api.jingle('gentle')
       // The creeping snake turns away from walls by itself, so this is its own body: it bit itself.
       if (auto) return void crash()
-      // Step by step: it stops and waits for the next arrow; nothing is lost, it never ends.
+      // Step by step: it stops and waits for the next arrow; it only ends when it cannot go anywhere any more.
+      if (!canMove(snake)) return void crash()
       if (fromKey) hint()
       return
     }
@@ -79,8 +78,7 @@
     if (r.result === 'moved') return
     api.jingle('pop')
     if (snake.eaten % base === 0) {
-      celebrations++
-      api.success() // a star for every few apples; the snake just goes on
+      api.success() // a star for every few apples; no win animation over the running snake, it just goes on
       api.speak([praiseKey(api.rng)])
     }
   }
@@ -92,7 +90,7 @@
     setTimeout(() => { told = false }, 6000)
   }
 
-  /** The creeping snake bit itself: a friendly message, then a new short snake. */
+  /** It cannot go on (bit itself, or stuck): praise for how far it came, then a new short snake. */
   async function crash() {
     busy = true
     crashed = true
@@ -164,9 +162,6 @@
     {/each}
   </div>
 
-  {#if celebrations > 0}
-    {#key celebrations}<Celebration />{/key}
-  {/if}
 </main>
 
 <style>
