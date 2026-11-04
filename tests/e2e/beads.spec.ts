@@ -145,7 +145,7 @@ test('hovering a peg marks the same cell in the preview', async ({ page }) => {
   await expect(page.getByTestId('preview-here')).toHaveCount(0)
 })
 
-test('a bead of the wrong colour makes the ring in the preview glow red, the right one does not', async ({ page }) => {
+test('the ring in the preview glows red for the wrong colour, already before the first bead', async ({ page }) => {
   await openBeads(page, 2)
   const tint = page.locator('[data-testid^="tint-"]').first()
   const [x, y] = (await tint.getAttribute('data-testid'))!.slice(5).split('-')
@@ -155,7 +155,14 @@ test('a bead of the wrong colour makes the ring in the preview glow red, the rig
   const right = swatches.find(([, c]) => c === want)![0]
   const peg = page.getByTestId(`peg-${x}-${y}`)
   await page.getByTestId(wrong).click()
+  await peg.hover() // still empty: the chosen colour is wrong
+  await expect(page.getByTestId('preview-here')).toHaveClass(/wrong/)
+  await page.getByTestId(right).click()
+  await peg.hover()
+  await expect(page.getByTestId('preview-here')).not.toHaveClass(/wrong/)
+  await page.getByTestId(wrong).click()
   await peg.click()
+  await page.getByTestId(right).click() // a wrong bead stays red even with the right colour chosen
   await peg.hover()
   await expect(page.getByTestId('preview-here')).toHaveClass(/wrong/)
   await page.getByTestId(right).click()
