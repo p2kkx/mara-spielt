@@ -5,6 +5,8 @@
 <!-- Visual only: the voice already speaks this text, so screen readers must not read it twice. -->
 {#if captionState.text}
   <div class="caption" aria-hidden="true" data-testid="caption">{captionState.text}</div>
+{:else if captionState.idle}
+  <div class="caption idle" aria-hidden="true" data-testid="caption-idle">{captionState.idle}</div>
 {/if}
 
 <style>

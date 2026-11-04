@@ -13,9 +13,10 @@
   /** Page 0: the big random Play button and the favourites. Then all games. */
   const pages = 1 + pageCount(games.length)
   const layout = tileLayout(Math.min(games.length, PAGE.size))
-  const FAV_MAX = 12
+  /** One row along the bottom edge. */
+  const FAV_MAX = 8
   const favs = $derived((app.save, (currentProfile()?.favorites ?? []).map(gameById).filter((g) => g !== undefined).slice(0, FAV_MAX)))
-  const FAV_SIZE = 180
+  const FAV_SIZE = 160
   onMount(stopAutoplay)
   const page = $derived(Math.min(homeNav.page, pages - 1))
   const turn = (d: number) => { homeNav.page = (page + d + pages) % pages }
@@ -92,10 +93,10 @@
   main { height: 100%; display: grid; place-items: center; }
   .tiles { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 60px; }
   .tiles :global(.tile img), .favs :global(.tile img) { width: var(--pic); height: var(--pic); }
-  .first { display: flex; flex-direction: column; align-items: center; gap: 44px; margin-top: 60px; }
-  .random { width: 320px; height: 320px; border-radius: 50%; background: var(--brand); box-shadow: 0 12px 0 var(--brand-soft); display: grid; place-items: center; animation: breathe 2.4s ease-in-out infinite; }
+  .first { position: absolute; inset: 0; }
+  .random { position: absolute; left: 640px; top: 340px; width: 320px; height: 320px; border-radius: 50%; background: var(--brand); box-shadow: 0 12px 0 var(--brand-soft); display: grid; place-items: center; animation: breathe 2.4s ease-in-out infinite; }
   .random img { width: 200px; height: 200px; }
-  .favs { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; max-width: 1250px; }
+  .favs { position: absolute; left: 0; right: 0; bottom: 92px; display: flex; justify-content: center; gap: 24px; }
   @keyframes breathe { 50% { transform: scale(1.05); } }
   .arrow { position: absolute; top: 460px; width: 110px; height: 110px; border-radius: 50%; background: var(--brand-soft); box-shadow: 0 8px 0 var(--brand); display: grid; place-items: center; }
   .arrow img { width: 70px; height: 70px; }
