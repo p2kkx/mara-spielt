@@ -3,7 +3,8 @@ import { DISCOVER_TRIES, pickRandom, roundWon, type Mode } from './autoplay'
 import { app, currentProfile, go } from './state.svelte'
 
 /** The running play mode (none when a single level was picked). Kept in memory only: a reload ends it. */
-export const autoplay = $state<{ mode: Mode | null; rounds: number; tries: number; last?: string }>({ mode: null, rounds: 0, tries: 0 })
+/** `restart` counts forward presses that start the same level afresh (the game is opened again). */
+export const autoplay = $state<{ mode: Mode | null; rounds: number; tries: number; restart: number; last?: string }>({ mode: null, rounds: 0, tries: 0, restart: 0 })
 
 /** Time for the win animation before the next game or level opens. */
 const ADVANCE_MS = 2600
@@ -37,16 +38,17 @@ export function stopAutoplay(): void {
   autoplay.rounds = 0
 }
 
-/** The forward arrow in a game: the next game in random play, otherwise the next level. */
+/**
+ * The forward arrow in a game. Random play: the next game. After Play (climbing): the next level.
+ * A level picked by hand (and the last level when climbing): the same level starts afresh, e.g. a new template.
+ */
 export function forward(gameId: string, level: number): void {
   if (autoplay.mode === 'random') return nextRandom()
   autoplay.rounds = 0
   autoplay.tries = 0
-  if (level < (gameById(gameId)?.levels.length ?? 0)) go({ name: 'game', gameId, level: level + 1 })
+  if (autoplay.mode === 'climb' && level < (gameById(gameId)?.levels.length ?? 0)) go({ name: 'game', gameId, level: level + 1 })
+  else autoplay.restart++
 }
-
-export const canForward = (gameId: string, level: number): boolean =>
-  autoplay.mode === 'random' || level < (gameById(gameId)?.levels.length ?? 0)
 
 /** A tap or key press in the game. In a play mode a discovery level is left after a few of them. */
 export function noteTry(gameId: string, level: number): void {

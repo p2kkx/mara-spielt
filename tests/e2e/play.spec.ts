@@ -47,12 +47,27 @@ test('Play in a game starts at level 1 and goes up after two won rounds, without
   await expect(page.getByTestId('offer')).toHaveCount(0)
 })
 
-test('the forward arrow goes one level up when a level was picked by hand, and is gone on the last level', async ({ page }) => {
+test('the forward arrow starts a level picked by hand afresh, staying in that level', async ({ page }) => {
   await createProfile(page, 'Mia')
-  await page.goto('#/game/numbers/6')
+  await page.goto('?seed=1#/game/beads/1')
+  await page.getByTestId('peg-0-0').click()
+  await expect(page.getByTestId('peg-0-0')).not.toHaveAttribute('data-bead', '')
   await page.getByTestId('forward').click()
-  await expect.poll(() => route(page)).toBe('#/game/numbers/7')
-  await expect(page.getByTestId('forward')).toHaveCount(0)
+  await expect.poll(() => route(page)).toBe('#/game/beads/1')
+  await expect(page.getByTestId('peg-0-0')).toHaveAttribute('data-bead', '') // a fresh board
+})
+
+test('after Play the forward arrow goes one level up, and on the last level starts it afresh', async ({ page }) => {
+  await createProfile(page, 'Mia')
+  await page.goto('?seed=1#/game/cards')
+  await page.getByTestId('play').click({ force: true })
+  await expect.poll(() => route(page)).toBe('#/game/cards/1')
+  await page.getByTestId('forward').click()
+  await expect.poll(() => route(page)).toBe('#/game/cards/2')
+  await page.getByTestId('forward').click()
+  await page.waitForTimeout(500)
+  expect(await route(page)).toBe('#/game/cards/2')
+  await expect(page.getByTestId('forward')).toBeVisible()
 })
 
 test('Play on a game with a discovery level leaves it by itself after three tries', async ({ page }) => {
