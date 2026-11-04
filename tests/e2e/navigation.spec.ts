@@ -84,3 +84,15 @@ test('bead levels: the two free-play levels come last, three tiles per row', asy
   expect(ys[3]).toBeGreaterThan(ys[0])
   await expect(tiles.nth(4)).toContainText('5')
 })
+
+test('the right-click menu is off, except in text fields', async ({ page }) => {
+  await page.goto('')
+  const blocked = (sel: string) => page.evaluate((s) => {
+    const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+    document.querySelector(s)!.dispatchEvent(ev)
+    return ev.defaultPrevented
+  }, sel)
+  expect(await blocked('body')).toBe(true)
+  await page.evaluate(() => document.body.appendChild(document.createElement('input')))
+  expect(await blocked('input')).toBe(false)
+})
