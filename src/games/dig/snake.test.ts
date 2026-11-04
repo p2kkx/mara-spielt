@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
-import { COLS, ROWS, heading, newSnake, placeApple, speedMs, step } from './snake'
+import { COLS, ROWS, facing, heading, newSnake, placeApple, speedMs, steer, step } from './snake'
 
 const rng = () => createRng(7)
 const snake = (body: [number, number][], apple: [number, number], eaten = 0) => ({ body: body.map(([x, y]) => ({ x, y })), apple: { x: apple[0], y: apple[1] }, eaten })
@@ -39,6 +39,33 @@ describe('snake', () => {
     expect(heading(s)).toBe('right')
     expect(step(s, 'left', rng()).result).toBe('ignored')
   })
+  it('a one-segment snake looks the way it last moved, not always right', () => {
+    let s = newSnake(rng())
+    expect(facing(s)).toBe('right')
+    expect(facing(s, 'up')).toBe('up') // the creeping snake looks where the child chose before its first step
+    for (const d of ['up', 'left', 'down'] as const) {
+      s = step(s, d, rng()).state
+      expect(s.body).toHaveLength(1)
+      expect(facing(s)).toBe(d)
+    }
+  })
+  it('turns away from a wall by itself, to the side with more room (away from its body)', () => {
+    // free field: going straight on stays straight on
+    expect(steer(snake([[3, 3]], [9, 9]), 'up')).toBe('up')
+    // at the top wall, right would be a free pocket closed in by its body: it turns left, into the open
+    const pocket = snake([[5, 0], [5, 1], [5, 2], [6, 2], [7, 2], [7, 1], [7, 0], [8, 0]], [9, 9])
+    expect(steer(pocket, 'up')).toBe('left')
+    expect(steer({ ...pocket, body: pocket.body.map((c) => ({ x: COLS - 1 - c.x, y: c.y })) }, 'up')).toBe('right')
+    // in a corner only one side is free
+    expect(steer(snake([[0, 0], [0, 1]], [9, 9]), 'up')).toBe('right')
+    // its own body ahead is not avoided: biting itself ends the run
+    const loop = snake([[2, 2], [3, 2], [3, 3], [2, 3], [1, 3]], [9, 9])
+    expect(steer(loop, 'down')).toBe('down')
+    // wall ahead and both sides taken: no way out, step reports it
+    const stuck = snake([[0, 2], [1, 2], [1, 1], [0, 1], [0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [2, 3], [1, 3], [0, 3], [0, 4]], [9, 9])
+    expect(steer(stuck, 'left')).toBe('left')
+    expect(step(stuck, 'left', rng()).result).toBe('blocked')
+  })
   it('puts apples only on free cells', () => {
     const body = Array.from({ length: COLS * ROWS - 1 }, (_, i) => ({ x: i % COLS, y: Math.floor(i / COLS) }))
     expect(placeApple(body, rng())).toEqual({ x: COLS - 1, y: ROWS - 1 })
@@ -47,5 +74,10 @@ describe('snake', () => {
     expect(speedMs(0)).toBeGreaterThanOrEqual(1200)
     expect(speedMs(3)).toBeLessThan(speedMs(0))
     expect(speedMs(50)).toBeGreaterThanOrEqual(450)
+  })
+  it('creeps a tiny bit faster with every step, very gently', () => {
+    expect(speedMs(0, 30)).toBeLessThan(speedMs(0, 0))
+    expect(speedMs(0, 0) - speedMs(0, 50)).toBeLessThanOrEqual(150) // a minute of creeping: hardly noticeable
+    expect(speedMs(0, 10000)).toBe(450)
   })
 })

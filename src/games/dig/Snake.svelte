@@ -5,7 +5,7 @@
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
   import { dirFromKey, type Dir } from './logic'
-  import { COLS, GOAL, ROWS, heading, newSnake, speedMs, step } from './snake'
+  import { COLS, GOAL, ROWS, facing, newSnake, speedMs, steer, step } from './snake'
   import { praiseKey } from '../shared/praise'
 
   let { level, api, auto }: { level: number; api: GameApi; auto: boolean } = $props()
@@ -33,7 +33,7 @@
   /** The creeping snake only moves once the child has chosen a direction, and waits when it cannot go on. */
   let dir = $state<Dir | null>(null)
   /** Which way the head looks (degrees, the drawing looks right). */
-  const face = $derived(({ right: 0, down: 90, left: 180, up: -90 } as Record<string, number>)[heading(snake) ?? dir ?? 'right'])
+  const face = $derived({ right: 0, down: 90, left: 180, up: -90 }[facing(snake, dir)])
   let busy = false
   let bump = $state(false)
   let celebrations = $state(0)
@@ -41,6 +41,8 @@
   let alive = true
   let timer: ReturnType<typeof setTimeout> | undefined
   let told = false
+  /** Steps of the creeping snake in this round: it speeds up very slowly with them. */
+  let steps = 0
 
   onMount(() => {
     api.speak([auto ? 'snake.start.auto' : 'snake.start.manual'])
@@ -50,12 +52,15 @@
 
   function schedule() {
     clearTimeout(timer)
-    timer = setTimeout(tick, speedMs(snake.eaten, baseMs))
+    timer = setTimeout(tick, speedMs(snake.eaten, steps, baseMs))
   }
 
   function tick() {
     if (!alive) return
-    if (dir && !busy && !offer) void move(dir)
+    if (dir && !busy && !offer) {
+      dir = steer(snake, dir) // turns away from a wall by itself
+      void move(dir)
+    }
     schedule()
   }
 
@@ -76,6 +81,7 @@
       return
     }
     snake = r.state
+    steps++
     if (r.result === 'moved') return
     api.jingle('pop')
     if (r.result === 'won') await win()
@@ -118,6 +124,7 @@
 
   function restart() {
     snake = newSnake(api.rng)
+    steps = 0
     dir = null
     busy = false
     api.speak([round === 1 ? (auto ? 'snake.start.auto' : 'snake.start.manual') : round === 2 ? 'snake.round2' : 'snake.endless'])
