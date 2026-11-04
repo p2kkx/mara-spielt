@@ -35,7 +35,7 @@ Simple games and learning activities for children around 4 years old. German UI 
 | Waben-Regen (3 levels: very slow with 3 colours, slow with 4, a bit faster with 5; arrow keys, buttons or a tap move and turn a falling column of 3 hexes, 3 equal colours in any hex line pop, a star per 10 hexes; no game over, a full field sinks away) | colours, arrow keys, free play |
 | Sechs oder Neun (3 levels: tap the 6 or the 9, find all of one kind among six cards, on tilted balls; a wrong tap lights the circle and a rhyme says where it belongs) | telling 6 and 9 apart |
 
-Home screen: at most 5×3 game tiles per page, arrows turn the page. Win screens use six different animations and 18 praise lines.
+Home screen: at most 5×3 game tiles per page, arrows turn the page. Win screens use twelve different animations (some silly: a hopping frog, a tumbling dog, a duck parade, dancing animals, a googly-eyed jelly star, leaping fish) and 18 praise lines.
 
 ## Requirements
 
@@ -54,7 +54,7 @@ Docker and git. Nothing else is installed on the host; all tooling runs in a con
 ./dev python3 scripts/generate_speech.py --locale de --moods   # speaking style per clip (src/locales/de/moods.json)
 ```
 
-Handy URLs while developing (add after `#`): `#/check-sounds` reviews all speech clips with J/N keys and prints a report; `#/check-sounds?only=ask.,hint.` reviews only some. Games accept `?seed=1` (repeatable randomness) in the query string, before the `#`. More: `?motif=letter-S` (pricking), `?today=2026-11-01` (calendar), `?hintMs=1500` (puzzle tip delay), and for the play timer `?timerSec=`, `warnSec=`, `graceSec=`, `freeGraceSec=`, `settleSec=`.
+Handy URLs while developing (add after `#`): `#/check-sounds` reviews all speech clips with J/N keys and prints a report; `#/check-sounds?only=ask.,hint.` reviews only some. Games accept `?seed=1` (repeatable randomness) in the query string, before the `#`. More: `?motif=letter-S` (pricking), `?today=2026-11-01` (calendar), `?hintMs=1500` (puzzle tip delay), `?celebration=jelly` (force one win animation: burst, rain, balloons, rings, pop, rocket, hop, tumble, ducks, dance, jelly, splash), and for the play timer `?timerSec=`, `warnSec=`, `graceSec=`, `freeGraceSec=`, `settleSec=`.
 
 ## Colours
 
