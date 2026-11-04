@@ -26,6 +26,37 @@ export const musicState = { muted: false }
 
 export interface NoteOptions { instrument?: Instrument; at?: number; dur?: number }
 
+/**
+ * A shared output for all notes: a soft limiter (many notes at once never clip) and a little room
+ * echo (a generated reverb), so the notes do not sound dry and electronic.
+ */
+let bus: { ctx: BaseAudioContext; input: AudioNode } | null = null
+function output(c: BaseAudioContext): AudioNode {
+  if (bus?.ctx === c) return bus.input
+  const input = c.createGain()
+  const limiter = c.createDynamicsCompressor()
+  limiter.threshold.value = -14
+  limiter.ratio.value = 6
+  input.connect(limiter)
+  limiter.connect(c.destination)
+  // Room: decaying noise as impulse response, mixed in quietly.
+  const len = Math.floor(c.sampleRate * 1.3)
+  const ir = c.createBuffer(2, len, c.sampleRate)
+  for (let ch = 0; ch < 2; ch++) {
+    const d = ir.getChannelData(ch)
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3
+  }
+  const room = c.createConvolver()
+  room.buffer = ir
+  const wet = c.createGain()
+  wet.gain.value = 0.22
+  input.connect(room)
+  room.connect(wet)
+  wet.connect(limiter)
+  bus = { ctx: c, input }
+  return input
+}
+
 /** Plays one note on the shared Web Audio context. Silent without Web Audio or when muted. */
 export function playNote(midi: number, { instrument = 'bell', at, dur = 0.5 }: NoteOptions = {}): void {
   if (musicState.muted) return
@@ -34,44 +65,78 @@ export function playNote(midi: number, { instrument = 'bell', at, dur = 0.5 }: N
     if (c.state === 'suspended') void c.resume()
     const t0 = at ?? c.currentTime
     const f = midiFreq(midi)
-    const g = c.createGain()
-    g.connect(c.destination)
-    const osc = (type: OscillatorType, freq: number, out: AudioNode) => {
+    const out = output(c)
+    /** One sine partial with its own loudness and decay: real instruments lose their high partials first. */
+    const partial = (freq: number, peak: number, decay: number, attack = 0.004, dest: AudioNode = out) => {
+      const g = c.createGain()
+      g.gain.setValueAtTime(0.0001, t0)
+      g.gain.exponentialRampToValueAtTime(peak, t0 + attack)
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + attack + decay)
+      g.connect(dest)
       const o = c.createOscillator()
-      o.type = type
+      o.type = 'sine'
       o.frequency.value = freq
-      o.connect(out)
+      o.connect(g)
+      o.start(t0)
+      o.stop(t0 + attack + decay + 0.05)
       return o
     }
-    let stop = t0 + dur
     if (instrument === 'bell') {
-      g.gain.setValueAtTime(0.0001, t0)
-      g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.005)
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.2)
-      const a = osc('sine', f, g), b = osc('sine', f * 2.76, g)
-      stop = t0 + 1.25
-      a.start(t0); b.start(t0); a.stop(stop); b.stop(stop)
+      // Music box / glockenspiel: clear fundamental, octave and a soft bright tine that fades fast.
+      partial(f, 0.24, 1.6)
+      partial(f * 2, 0.07, 0.8)
+      partial(f * 3, 0.03, 0.35)
+      partial(f * 5.4, 0.012, 0.12)
     } else if (instrument === 'flute') {
+      // Soft recorder: sine with a little second partial, gentle swell, vibrato that comes in late, airy noise at the start.
+      const g = c.createGain()
+      const end = t0 + Math.max(0.12, dur)
       g.gain.setValueAtTime(0.0001, t0)
-      g.gain.linearRampToValueAtTime(0.28, t0 + 0.06)
-      g.gain.setValueAtTime(0.28, t0 + Math.max(0.07, dur - 0.1))
-      g.gain.linearRampToValueAtTime(0.0001, t0 + dur + 0.08)
-      const o = osc('triangle', f, g)
-      stop = t0 + dur + 0.1
-      o.start(t0); o.stop(stop)
+      g.gain.linearRampToValueAtTime(0.2, t0 + 0.07)
+      g.gain.setValueAtTime(0.2, Math.max(t0 + 0.08, end - 0.08))
+      g.gain.linearRampToValueAtTime(0.0001, end + 0.06)
+      g.connect(out)
+      const vib = c.createOscillator()
+      const depth = c.createGain()
+      vib.frequency.value = 5.2
+      depth.gain.setValueAtTime(0, t0)
+      depth.gain.linearRampToValueAtTime(f * 0.006, t0 + 0.35)
+      vib.connect(depth)
+      for (const [mult, level] of [[1, 1], [2, 0.12], [3, 0.04]] as const) {
+        const o = c.createOscillator()
+        o.type = 'sine'
+        o.frequency.value = f * mult
+        depth.connect(o.frequency)
+        const lg = c.createGain()
+        lg.gain.value = level
+        o.connect(lg)
+        lg.connect(g)
+        o.start(t0)
+        o.stop(end + 0.1)
+      }
+      vib.start(t0)
+      vib.stop(end + 0.1)
+      const noise = c.createBuffer(1, Math.floor(c.sampleRate * 0.08), c.sampleRate)
+      const nd = noise.getChannelData(0)
+      for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * (1 - i / nd.length)
+      const n = c.createBufferSource()
+      n.buffer = noise
+      const bp = c.createBiquadFilter()
+      bp.type = 'bandpass'
+      bp.frequency.value = f * 2
+      const ng = c.createGain()
+      ng.gain.value = 0.05
+      n.connect(bp)
+      bp.connect(ng)
+      ng.connect(out)
+      n.start(t0)
     } else {
-      const lp = c.createBiquadFilter()
-      lp.type = 'lowpass'
-      lp.frequency.value = 1800
-      lp.connect(g)
-      g.gain.setValueAtTime(0.0001, t0)
-      g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.004)
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.28)
-      const o = osc('square', f, lp)
-      stop = t0 + 0.3
-      o.start(t0); o.stop(stop)
+      // Wooden xylophone / marimba: warm fundamental, the 4th partial (typical for tuned bars) dies away quickly.
+      partial(f, 0.3, 0.45, 0.003)
+      partial(f * 4, 0.06, 0.07, 0.002)
+      partial(f * 10, 0.015, 0.025, 0.001)
     }
-  } catch {
-    /* no Web Audio: the game still works without sound */
+  } catch (e) {
+    console.warn('[music] note not played', e) // no Web Audio: the game still works without sound
   }
 }

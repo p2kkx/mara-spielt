@@ -47,6 +47,9 @@ export const TUNES: Tune[] = [
   { id: 'entchen', notes: [0, 1, 2, 3, 4, 4, 5, 5, 5, 5, 4] },
   { id: 'haenschen', notes: [4, 2, 2, 3, 1, 1, 0, 1, 2, 3, 4, 4, 4] },
   { id: 'freude', notes: [2, 2, 3, 4, 4, 3, 2, 1, 0, 0, 1, 2, 2, 1, 1] },
+  { id: 'jakob', notes: [0, 1, 2, 0, 0, 1, 2, 0, 2, 3, 4, 2, 3, 4] },
+  { id: 'weihnachtsmann', notes: [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0] },
+  { id: 'fuchs', notes: [0, 1, 2, 3, 4, 4, 4, 4, 5, 3, 7, 5, 4] },
 ]
 /** The tune as faint cells: step i holds degree notes[i]. */
 export const tuneGhost = (t: Tune): Melody => Array.from({ length: COLS }, (_, i) => t.notes[i] ?? null)
