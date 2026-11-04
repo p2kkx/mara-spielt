@@ -15,7 +15,8 @@ Simple games and learning activities for children around 4 years old. German UI 
 | Memory (6 levels: pictures, letter and picture, big and small letter) | memory, letters |
 | Puzzle (7 levels: 4 to 12 rectangular pieces, 24/48/96 with puzzle shapes; the picture hides behind a ?) | dragging; identical pieces are interchangeable |
 | Schatten (3 levels) | shapes, dragging |
-| Traktor-Weg (4 levels: two maze levels, then a snake that moves one step per key press, and a very slowly creeping snake) | arrow keys |
+| Traktor-Weg (2 levels: a small and a big maze) | arrow keys |
+| Schlange (2 levels: one step per key press, or creeping by itself and getting faster very slowly; it never ends by itself, a star every five apples, the creeping one ends only when it bites itself) | arrow keys |
 | Prickeln (4 levels; shapes, letters, digits and clock times) | precise clicking |
 | Bügelperlen (6 levels, boards 8x8 to 20x20; pictures, letters, digits, clocks; patterns from `src/content/beads/*.irb` (format: `docs/irb-format.md`) join Große Vorlage and Großes Brett, with a board as big as the pattern and the pattern's own colours) | precise clicking, copying a pattern |
 | Links und Rechts (3 levels) | left and right, arrow keys |

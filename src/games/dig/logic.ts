@@ -26,8 +26,6 @@ export const LEVELS: LevelDef[] = [
 ]
 
 /** What each level of the game is: mazes, or the snake (one step per key press / slowly creeping). */
-export const LEVEL_KINDS = ['maze', 'maze', 'snake-manual', 'snake-auto'] as const
-
 const STEP: Record<Dir, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }
 
 export function parseMaze(rows: string[]): Maze {
