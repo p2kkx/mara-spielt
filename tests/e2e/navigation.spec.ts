@@ -70,7 +70,7 @@ for (const [w, h] of [[1280, 720], [1920, 1080]]) {
   })
 }
 
-test('bead levels: the two free-play levels come last, three tiles per row', async ({ page }) => {
+test('bead levels: the two free-play levels come last, all levels in one row at the bottom', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 })
   await createProfile(page, 'Mia')
   await page.goto('#/game/beads')
@@ -80,9 +80,8 @@ test('bead levels: the two free-play levels come last, three tiles per row', asy
   const labels = await tiles.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))
   expect(labels.slice(-2)).toEqual(['Frei Gestalten', 'Frei Gestalten Groß'])
   const ys = await tiles.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().y)))
-  expect(ys.slice(0, 3).every((y) => Math.abs(y - ys[0]) < 4)).toBe(true)
-  expect(ys.slice(3).every((y) => Math.abs(y - ys[3]) < 4)).toBe(true)
-  expect(ys[3]).toBeGreaterThan(ys[0])
+  expect(ys.every((y) => Math.abs(y - ys[0]) < 4)).toBe(true)
+  expect(ys[0]).toBeGreaterThan(700) // along the bottom edge, below the Play button
   await expect(tiles.nth(4)).toContainText('5')
 })
 

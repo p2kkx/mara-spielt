@@ -61,7 +61,8 @@ window.addEventListener('hashchange', () => {
 })
 
 /** The text being read aloud, shown on screen by <Captions />. */
-export const captionState = $state({ text: '' })
+/** `idle`: shown in the caption band while nothing is read aloud (e.g. the game's name on its level page). */
+export const captionState = $state({ text: '', idle: '' })
 // The texts are bundled into the app (generated next to the clips), so captions never depend on a fetch.
 const captionTexts: Record<string, string> = bundledTexts
 const captions = createCaptionController((t) => { captionState.text = t }, () => captionTexts)
