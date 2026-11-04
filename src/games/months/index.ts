@@ -14,5 +14,6 @@ export const months: GameModule = {
   ],
   isFree: (level) => level === 1,
   input: () => 'pointer',
+  isDiscover: (level) => level === 1,
   component: Months,
 }

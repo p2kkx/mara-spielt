@@ -13,5 +13,6 @@ export const planets: GameModule = {
   ],
   isFree: (level) => level === 1,
   input: () => 'pointer',
+  isDiscover: (level) => level === 1,
   component: Planets,
 }

@@ -55,3 +55,12 @@ test('the forward arrow goes one level up when a level was picked by hand, and i
   await expect.poll(() => route(page)).toBe('#/game/sixnine/3')
   await expect(page.getByTestId('forward')).toHaveCount(0)
 })
+
+test('Play on a game with a discovery level leaves it by itself after three tries', async ({ page }) => {
+  await createProfile(page, 'Mia')
+  await page.goto('?seed=1#/game/letter-hunt')
+  await page.getByTestId('play').click({ force: true })
+  await expect.poll(() => route(page)).toBe('#/game/letter-hunt/1')
+  for (const k of ['a', 'b', 'c']) { await page.keyboard.press(k); await page.waitForTimeout(300) }
+  await expect.poll(() => route(page), { timeout: 6000 }).toBe('#/game/letter-hunt/2')
+})

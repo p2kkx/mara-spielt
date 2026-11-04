@@ -24,6 +24,10 @@ describe('random play', () => {
     expect(playableLevels(game('a', 3, [2]), 3)).toEqual([1, 3])
     expect(pickRandom([game('free', 1, [1]), game('b', 2)], () => 1, createRng(1))?.gameId).toBe('b')
   })
+  it('skips discovery levels', () => {
+    expect(playableLevels({ ...game('a', 3), isDiscover: (l) => l === 1 }, 3)).toEqual([2, 3])
+    expect(pickRandom([{ ...game('d', 2), isDiscover: (l) => l === 1 }], () => 1, createRng(1))).toBeNull()
+  })
   it('never goes past the last level', () => {
     expect(playableLevels(game('a', 2), 9)).toEqual([1, 2])
   })

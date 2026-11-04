@@ -11,12 +11,15 @@ export const CLIMB_ROUNDS = 2
 /** How often random play picks an easier level than the highest one reached. */
 export const EASIER_CHANCE = 0.25
 
-export interface GameInfo { id: string; levels: unknown[]; isFree?: (level: number) => boolean }
+export interface GameInfo { id: string; levels: unknown[]; isFree?: (level: number) => boolean; isDiscover?: (level: number) => boolean }
 
-/** Levels random play may start: up to the highest reached, without free play (it has no rounds to count). */
+/** Tries (taps or key presses) before climbing leaves a discovery level. */
+export const DISCOVER_TRIES = 3
+
+/** Levels random play may start: up to the highest reached, without free play and discovery (they have no rounds to count). */
 export function playableLevels(g: GameInfo, highest: number): number[] {
   const top = Math.min(Math.max(1, highest), g.levels.length)
-  return Array.from({ length: top }, (_, i) => i + 1).filter((l) => !g.isFree?.(l))
+  return Array.from({ length: top }, (_, i) => i + 1).filter((l) => !g.isFree?.(l) && !g.isDiscover?.(l))
 }
 
 /** A random game (never the one just played) and its level: mostly the highest reached, sometimes an easier one. */

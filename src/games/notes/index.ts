@@ -12,5 +12,6 @@ export const notes: GameModule = {
     { id: 4, icon: '1F3B6', labelKey: 'level.notes.4' },
   ],
   isFree: (level) => level === 1,
+  isDiscover: (level) => level === 1,
   component: Notes,
 }
