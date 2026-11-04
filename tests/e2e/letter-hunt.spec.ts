@@ -23,10 +23,15 @@ test('level 2: a correct key gives one star and a new target', async ({ page }) 
   await expect(page.getByTestId('letter-hunt')).not.toHaveAttribute('data-target', t)
 })
 
-test('level 3: a wrong key changes no stars and makes the target key glow', async ({ page }) => {
+test('level 3: a wrong key changes no stars; the target key glows from the third wrong key', async ({ page }) => {
   await openGame(page, 3)
   const t = (await target(page))!
   await expect(page.getByTestId(`key-${t}`)).not.toHaveClass(/glow/)
+  for (let i = 0; i < 2; i++) {
+    await page.keyboard.press(t === 'Q' ? 'w' : 'q')
+    await page.waitForTimeout(300)
+    await expect(page.getByTestId(`key-${t}`)).not.toHaveClass(/glow/)
+  }
   await page.keyboard.press(t === 'Q' ? 'w' : 'q')
   await expect(page.getByTestId(`key-${t}`)).toHaveClass(/glow/)
   expect(await stars(page)).toBe(0)
