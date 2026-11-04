@@ -151,42 +151,55 @@ describe('fillRegion (buffer-reusing fill)', () => {
 })
 
 describe('fillSmart (exact fill, gap closing only against leaks)', () => {
-  const W = 80, H = 60, R = 6
+  const W = 110, H = 90, R = 6, O = 20 // O: margin around the boxes, so the outside has room of its own
   /** Two boxes side by side: a wide one and a narrow strip (6 cells wide, narrower than 2R). */
   function picture(gapInWide = 0) {
     const b = new Uint8Array(W * H)
     const rect = (x0: number, y0: number, x1: number, y1: number) => {
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x === x0 || x === x1 || y === y0 || y === y1) b[y * W + x] = 1
     }
-    rect(5, 5, 45, 50) // wide box, inside 6..44 x 6..49
-    rect(45, 5, 52, 50) // narrow strip, inside 46..51
-    for (let x = 20; x < 20 + gapInWide; x++) b[5 * W + x] = 0 // gap in the top wall of the wide box
+    rect(O + 5, O + 5, O + 45, O + 50) // wide box
+    rect(O + 45, O + 5, O + 52, O + 50) // narrow strip, 6 cells wide inside
+    for (let x = O + 20; x < O + 20 + gapInWide; x++) b[(O + 5) * W + x] = 0 // gap in the top wall of the wide box
     return b
   }
+  /** Coordinates relative to the boxes (the margin O is added). */
   const run = async (b: Uint8Array, x: number, y: number) => {
     const { fillSmart } = await import('./fill')
-    return fillSmart(b, dilate(b, W, H, 1), dilate(b, W, H, R), W, H, x, y, R)
+    return fillSmart(b, dilate(b, W, H, 1), dilate(b, W, H, R), W, H, x + O, y + O, R)
   }
+  const at = (res: { mask: Uint8Array }, x: number, y: number) => res.mask[(y + O) * W + x + O]
 
   it('fills a narrow strip exactly, instead of jumping to the neighbouring area', async () => {
     const res = (await run(picture(), 48, 30))!
-    expect(res.mask[30 * W + 48]).toBe(1)
-    expect(res.mask[10 * W + 46]).toBe(1) // the strip's corner
-    expect(res.mask[30 * W + 30]).toBe(0) // the wide box stays untouched
+    expect(at(res, 48, 30)).toBe(1)
+    expect(at(res, 46, 10)).toBe(1) // the strip's corner
+    expect(at(res, 30, 30)).toBe(0) // the wide box stays untouched
   })
 
   it('fills right into the corners of a closed area (no square leftovers)', async () => {
     const res = (await run(picture(), 25, 30))!
-    for (const [x, y] of [[6, 6], [44, 6], [6, 49], [44, 49]]) expect(res.mask[y * W + x], `${x},${y}`).toBe(1)
+    for (const [x, y] of [[6, 6], [44, 6], [6, 49], [44, 49]]) expect(at(res, x, y), `${x},${y}`).toBe(1)
   })
 
   it('still does not leak through a small gap in the outline', async () => {
     const res = (await run(picture(4), 25, 30))!
-    expect(res.mask[30 * W + 25]).toBe(1)
-    expect(res.mask[1 * W + 1]).toBe(0) // outside stays untouched
+    expect(at(res, 25, 30)).toBe(1)
+    expect(at(res, 25, -10)).toBe(0) // outside, above the gap, stays untouched
   })
 
   it('a click on a line fills nothing', async () => {
     expect(await run(picture(), 5, 30)).toBeNull()
+  })
+
+  it('an area with a gap AND a narrow arm: the arm is filled, the outside is not (like the hills below the castle)', async () => {
+    const b = picture(4)
+    // a narrow arm (4 cells wide, closed at its end) leading out of the wide box to the left
+    for (let x = O; x <= O + 5; x++) { b[(O + 20) * W + x] = 1; b[(O + 25) * W + x] = 1 }
+    for (let y = O + 21; y <= O + 24; y++) { b[y * W + O + 5] = 0; b[y * W + O] = 1 }
+    const res = (await run(b, 25, 30))!
+    expect(at(res, 2, 22)).toBe(1) // inside the arm
+    expect(at(res, 30, -10)).toBe(0) // outside, behind the gap
+    expect(at(res, 25, 30)).toBe(1)
   })
 })

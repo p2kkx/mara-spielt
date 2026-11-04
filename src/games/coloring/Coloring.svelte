@@ -19,7 +19,7 @@
   const COLORS = ['#ff5fa2', '#5ec8f2', '#ff4d4d', '#ff9f43', '#ffd84a', '#5fd068', '#2fa84f', '#a66bff', '#a86a3d', '#333333', '#ffffff', '#ffcba4']
   const BRUSHES = [16, 34, 60]
   /** Gaps in the outline up to 2×GAP pixels (of 1000) are closed when filling. */
-  const GAP = 10
+  const GAP = 4
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
   let catIdx = $state(0)
