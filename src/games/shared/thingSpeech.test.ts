@@ -28,9 +28,10 @@ describe('naming a finished picture', () => {
     expect(thingKey('clock-1-30')).toBe('thing.time.1.30')
     expect(thingKey('digital-9:15')).toBe('thing.time.9.15')
   })
-  it('every bead template and every pricking motif has a spoken name', () => {
+  it('every built-in bead template and every pricking motif has a spoken name', () => {
     void bigTemplates
-    const names = [...new Set(Object.values(TEMPLATES).flat().map((t) => t.name)), ...Object.keys(ALL_MOTIFS)]
+    // imported .irb patterns carry whatever title their file has; the game says only the praise for them
+    const names = [...new Set(Object.values(TEMPLATES).flat().filter((t) => t.kind !== 'imported').map((t) => t.name)), ...Object.keys(ALL_MOTIFS)]
     for (const n of names) expect(known(thingKey(n)!), `${n} -> ${thingKey(n)}`).toBe(true)
   })
   it('says the time like the child will read it', () => {

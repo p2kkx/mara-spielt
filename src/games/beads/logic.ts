@@ -2,10 +2,15 @@ import { thingKey } from '../shared/thingSpeech'
 import { praiseKey } from '../shared/praise'
 import bigTemplates from './templates.generated.json'
 import { DIGITAL_TIMES, clockTemplates, digitalTemplate, glyphTemplates } from './glyphs'
+import { parseIrb } from './irb'
 export type Cell = string | null
 export type Board = Cell[][]
-/** `kind`: 'picture' (default), 'glyph' (letters and digits) or 'time' (clocks); the game picks the kind first, so pictures are not drowned by 36 glyphs. */
-export interface Template { name: string; rows: string[]; kind?: 'picture' | 'glyph' | 'time' }
+/**
+ * `kind`: 'picture' (default), 'glyph' (letters and digits), 'time' (clocks) or 'imported' (.irb
+ * files); the game picks the kind first, so pictures are not drowned by 36 glyphs.
+ * `palette`: own colours (symbol -> hex) of an imported pattern; otherwise the codes are COLORS keys.
+ */
+export interface Template { name: string; rows: string[]; kind?: 'picture' | 'glyph' | 'time' | 'imported'; palette?: Record<string, string> }
 export interface LevelSpec { size: number; template: boolean; hint: 'marks' | 'preview' | 'none'; tint?: boolean }
 
 /** Bead colour codes (used in the template drawings) and their colours. */
@@ -55,6 +60,54 @@ for (const [level, size] of [[1, 8], [2, 12], [4, 16], [5, 20]] as const) TEMPLA
 for (const [level, size] of [[2, 12], [4, 16], [5, 20]] as const) TEMPLATES[level].push(...clockTemplates(size, level > 2))
 TEMPLATES[5].push(...DIGITAL_TIMES.map((t) => digitalTemplate(t, 20)))
 
+/** Bead patterns from `src/content/beads/*.irb` (IRB 1, see docs/irb-format.md), for the big template levels. */
+const irbFiles = import.meta.glob('../../content/beads/*.irb', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+export const IMPORTED: Template[] = Object.entries(irbFiles).sort(([a], [b]) => a.localeCompare(b)).flatMap(([path, text]) => {
+  try {
+    const p = parseIrb(text)
+    for (const w of p.warnings) console.warn(`[beads] ${path}: ${w}`)
+    const name = p.meta.title || path.split('/').pop()!.replace(/\.irb$/, '')
+    return [{ name, rows: p.grid, kind: 'imported' as const, palette: Object.fromEntries(p.palette.map((c) => [c.symbol, c.hex])) }]
+  } catch (e) {
+    console.warn(`[beads] ${path} skipped:`, e)
+    return []
+  }
+})
+for (const level of [2, 5]) TEMPLATES[level].push(...IMPORTED)
+
+/** The board for a template: the level's size, or bigger when the pattern needs it (square). */
+export const boardSize = (level: number, t: Template | null): number =>
+  Math.max(LEVELS[level - 1].size, ...(t ? [t.rows.length, ...t.rows.map((r) => r.length)] : []))
+
+/** The template's rows centred on a square board of `size`. */
+export function fitRows(rows: string[], size: number): string[] {
+  const w = Math.max(...rows.map((r) => r.length))
+  const left = Math.floor((size - w) / 2)
+  const top = Math.floor((size - rows.length) / 2)
+  const line = (r: string) => '.'.repeat(left) + r.padEnd(w, '.') + '.'.repeat(size - w - left)
+  return Array.from({ length: size }, (_, y) => (y >= top && y < top + rows.length ? line(rows[y - top]) : '.'.repeat(size)))
+}
+
+/** The palette is full with this many colours. */
+export const PALETTE_SIZE = 12
+const rgbOf = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+const near = (a: string, b: string) => { const [x, y] = [rgbOf(a), rgbOf(b)]; return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 60 }
+
+/**
+ * The colours to pick from (code -> hex). An imported pattern brings its own colours, which are
+ * always all there; when there are fewer than PALETTE_SIZE, standard colours that do not look the
+ * same fill it up (their codes get a `+` so they never clash with the pattern's symbols).
+ */
+export function paletteFor(t: Template | null): Record<string, string> {
+  if (!t?.palette) return COLORS
+  const out: Record<string, string> = { ...t.palette }
+  for (const [code, hex] of Object.entries(COLORS)) {
+    if (Object.keys(out).length >= PALETTE_SIZE) break
+    if (!Object.values(out).some((h) => near(h, hex))) out[`+${code}`] = hex
+  }
+  return out
+}
+
 export const emptyBoard = (size: number): Board => Array.from({ length: size }, () => Array<Cell>(size).fill(null))
 
 /** Puts a bead of `color` on the peg; the same colour again takes it off, another colour replaces it. */
@@ -95,4 +148,7 @@ export function nextTemplate(level: number, rng: () => number, previous?: number
 /* Texts only until the audio is approved. */
 export const startSpeech = (level: number): string[] => [LEVELS[level - 1].template ? 'beads.start' : 'beads.free']
 /** A praise clip, then (for a template) the name of the finished picture. */
-export const winSpeech = (rng: () => number, name?: string): string[] => [praiseKey(rng), ...(name ? [thingKey(name)!] : [])]
+export function winSpeech(rng: () => number, name?: string): string[] {
+  const named = name ? thingKey(name) : null // imported patterns have no spoken name
+  return [praiseKey(rng), ...(named ? [named] : [])]
+}

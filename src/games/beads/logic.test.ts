@@ -23,7 +23,7 @@ describe('levels and templates', () => {
       if (!level.template) continue
       const list = TEMPLATES[i + 1]
       expect(list.length).toBeGreaterThanOrEqual(2)
-      for (const t of list) {
+      for (const t of list.filter((t) => t.kind !== 'imported')) { // imported patterns: own sizes and colours, tested below
         expect(t.rows, t.name).toHaveLength(level.size)
         for (const row of t.rows) {
           expect(row).toHaveLength(level.size)
@@ -133,7 +133,7 @@ describe('letters, digits and times as templates', () => {
   it('picks a kind first so that pictures are not drowned by glyphs', () => {
     const kinds = new Set<string>()
     for (let seed = 1; seed < 80; seed++) kinds.add(TEMPLATES[2][nextTemplate(2, createRng(seed))].kind ?? 'picture')
-    expect(kinds).toEqual(new Set(['picture', 'glyph', 'time']))
+    expect(kinds).toEqual(new Set(['picture', 'glyph', 'time', 'imported']))
   })
 })
 
@@ -146,5 +146,39 @@ describe('saved boards', () => {
     expect(isValidBoard(ok.map((r, y) => (y === 0 ? r.map(() => 'nope') : r)), 8)).toBe(false)
     expect(isValidBoard(null, 8)).toBe(false)
     expect(isValidBoard('x', 8)).toBe(false)
+  })
+})
+
+describe('imported .irb patterns', async () => {
+  const { IMPORTED, PALETTE_SIZE, boardSize, fitRows, paletteFor } = await import('./logic')
+  it('loads every file from src/content/beads into the big template levels', () => {
+    expect(IMPORTED.length).toBeGreaterThanOrEqual(4)
+    for (const t of IMPORTED) {
+      expect(TEMPLATES[2]).toContain(t)
+      expect(TEMPLATES[5]).toContain(t)
+      expect(TEMPLATES[4]).not.toContain(t)
+    }
+  })
+  it('the board grows to the pattern, and the pattern sits in its middle', () => {
+    const t = IMPORTED.find((x) => x.rows.length === 26 && x.rows[0].length === 17)!
+    expect(boardSize(5, t)).toBe(26)
+    expect(boardSize(5, null)).toBe(20)
+    const rows = fitRows(t.rows, 26)
+    expect(rows).toHaveLength(26)
+    expect(rows.every((r) => r.length === 26)).toBe(true)
+    expect(rows[0]).toBe('....' + t.rows[0] + '.....')
+    expect(cellsToFill({ ...t, rows }).length).toBe(cellsToFill(t).length)
+  })
+  it('all pattern colours are in the palette, filled up with standard colours to a full palette', () => {
+    for (const t of IMPORTED) {
+      const pal = paletteFor(t)
+      for (const [sym, hex] of Object.entries(t.palette!)) expect(pal[sym]).toBe(hex)
+      expect(Object.keys(pal).length).toBe(Math.max(PALETTE_SIZE, Object.keys(t.palette!).length))
+      for (const row of t.rows) for (const c of row) if (c !== '.') expect(pal[c], c).toBeTruthy()
+    }
+  })
+  it('a pattern with more colours than the palette holds keeps them all', () => {
+    const palette = Object.fromEntries('ABCDEFGHIJKLMNO'.split('').map((s, i) => [s, `#${(i * 16).toString(16).padStart(2, '0')}2040`]))
+    expect(Object.keys(paletteFor({ name: 'x', rows: ['A'], kind: 'imported', palette })).length).toBe(15)
   })
 })

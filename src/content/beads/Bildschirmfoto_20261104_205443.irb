@@ -1,0 +1,59 @@
+IRB 1
+
+[meta]
+title = Bildschirmfoto_20261104_205443
+source = Bildschirmfoto_20261104_205443.png
+width = 25
+height = 30
+beads = 515
+colors = 11
+pitch_px = 17.57
+rotation_deg = 1.0
+created = 2026-11-04T20:27:34Z
+generator = beads.py
+
+[palette]
+# symbol  hex      count  name
+A  #481A4F  228  Dark purple
+B  #D8D8CF  135  Light gray
+C  #652965  69  Dark purple
+D  #BD858F  33  Dusty pink
+E  #E92D54  22  Red
+F  #161717  14  Black
+G  #FC2A54  5  Red
+H  #D09498  4  Dusty pink
+I  #76163E  2  Dark purple
+J  #C80D40  2  Burgundy
+K  #9C5874  1  Gray
+
+[grid]
+.......................FF
+......................DFF
+....................CCCC.
+CCCCCC............CCAAAC.
+CAAAACC.CCCCCCCCCDAAAAAC.
+CAAAAAACAAAAAAAAAAAAAAAC.
+DCAAAAAAAAAAAAAAAAAAAAAC.
+..CAAAAAAAEEEEEAAAAAAAAC.
+...CAAAAAEEGGGEEAAAAAAC..
+...DAAAAAEIEGEIEAAAAAD...
+...CAAAAAAEEGEEAAAAAAC...
+...CAAAAAAAEEEAAAAAAAC...
+...CAAAABBAAAAABBAAAAC...
+...CAAABBBBBABBBBBAAAC...
+...CAABFBBBBBBBBBFBAAC...
+...CAABFFBBBBBBBFFBAAC...
+....CABFFBBBBBBBFFBACD...
+....DCBBBBBBEBBBBBBCD....
+.....DABBBBBBBBBBBAD.....
+.....CAABBBBBBBBBAACD....
+.....CAAAAAAAAAAAAAACE...
+......DAAAAAAAAAAADDH....
+......DAAAAABAAAAAD......
+....DHDAAAABBBAAAAD......
+...CCCABAABBBBBAABAKCC...
+..CBBABBJBABBBABJBBABBC..
+..CBBBBBABABBBABABBBBBCH.
+..CBBBBBABBABABBABBBBBC..
+..HCAAAAABBAAABBAAABBCD..
+....DDDDDADDDDAADDDACD...
