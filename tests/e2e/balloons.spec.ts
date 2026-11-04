@@ -24,8 +24,10 @@ test('level 1: balloons appear, each click pops one, eight pops give a star', as
   await expect(balloons(page).nth(2)).toBeVisible({ timeout: 6000 })
   const first = balloons(page).first()
   const id = await first.getAttribute('data-testid')
+  const label = (await first.getAttribute('data-label'))!
   await pop(page, first)
   await expect(page.getByTestId(id!)).toHaveCount(0)
+  await expect(page.getByTestId('caption')).toHaveText(`${label}!`) // the popped letter is said
   for (let i = 0; i < 7; i++) {
     await expect(balloons(page).first()).toBeVisible({ timeout: 6000 })
     await pop(page, balloons(page).first())

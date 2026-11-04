@@ -50,3 +50,6 @@ const isDigit = (l: string) => DIGITS.includes(l)
 /* One clip per sentence; these keys exist in the rendered audio (ask.*) or as texts only (numask.*). */
 export const askSpeech = (label: string): string[] => [isDigit(label) ? `numask.${label}` : `ask.${label}`]
 export const hintSpeech = (label: string): string[] => ['hint.not_quite', isDigit(label) ? `numseek.${label}` : `seek.${label}`, 'hint.glow']
+
+/** Said when a balloon pops: just its letter or digit ("M!", "7!"). */
+export const popSpeech = (label: string): string[] => [isDigit(label) ? `numwin.${label}` : `thing.letter.${label}`]
