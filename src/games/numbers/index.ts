@@ -12,5 +12,6 @@ export const numbers: GameModule = {
     { id: 4, icon: '1F353', labelKey: 'level.numbers.4' },
   ],
   input: () => 'keyboard',
+  isDiscover: (level) => level === 1,
   component: Numbers,
 }

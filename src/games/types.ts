@@ -35,6 +35,8 @@ export interface GameModule {
   levels: LevelDef[]
   /** Free play has no rounds (e.g. free bead designs): the play timer stops it after a short grace period. */
   isFree?: (level: number) => boolean
+  /** Discovery levels (press or tap anything to hear about it) have no rounds either: random play skips them, climbing leaves them after a few tries. */
+  isDiscover?: (level: number) => boolean
   /** How the level is played; 'keyboard' or 'pointer' makes the app say so when the other device is used. Missing = both. */
   input?: (level: number) => Input
   component: Component<{ level: number; api: GameApi }>

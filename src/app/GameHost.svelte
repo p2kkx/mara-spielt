@@ -7,7 +7,7 @@
   import { noteRoundDone } from './playTimer.svelte'
   import { HINT_GAP_MS, wrongInputHint, type Action } from './wrongInput'
   import BackButton from './BackButton.svelte'
-  import { canForward, forward, noteWin } from './autoplay.svelte'
+  import { canForward, forward, noteTry, noteWin } from './autoplay.svelte'
   import { speakOn } from './speakOn'
   import { t } from '../core/i18n/i18n'
   import { audio, currentProfile, go, img, speech, stats, store } from './state.svelte'
@@ -59,7 +59,8 @@
 
   // Wrong device (keys in a mouse game, clicks in a keyboard game): say which one to use, not too often.
   let hintAt = -Infinity
-  function checkInput(a: Action) {
+  function checkInput(a: Action, nav = false) {
+    if (!nav && (a.kind === 'pointer' || /^(.|Arrow.*)$/.test(a.key))) noteTry(gameId, level)
     const key = wrongInputHint(game?.input?.(level) ?? 'both', a)
     if (!key || Date.now() - hintAt < HINT_GAP_MS) return
     hintAt = Date.now()
@@ -70,7 +71,10 @@
 <!-- A child mashing keys must not tab onto the back button and leave with Enter. -->
 <svelte:window
   onkeydown={(e) => { if (e.key === 'Tab') e.preventDefault(); else if (!e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) checkInput({ kind: 'key', key: e.key }) }}
-  onpointerdown={(e) => checkInput({ kind: 'pointer', onButton: !!(e.target as Element | null)?.closest?.('button, a') })}
+  onpointerdown={(e) => {
+    const el = e.target as Element | null
+    checkInput({ kind: 'pointer', onButton: !!el?.closest?.('button, a') }, !!el?.closest?.('.back, .forward'))
+  }}
 />
 
 <BackButton to={{ name: 'levels', gameId }} />
