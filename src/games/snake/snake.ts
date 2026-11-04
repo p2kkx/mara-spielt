@@ -104,3 +104,11 @@ export function steer(s: Snake, dir: Dir, cols = COLS, rows = ROWS): Dir {
  * very gently, with every step (2 ms each, so about a tenth of a second per minute), never too fast.
  */
 export const speedMs = (eaten: number, steps = 0, base = 1300): number => Math.max(450, base - 150 * eaten - 2 * steps)
+
+/** Whether the snake can still go anywhere (else it is stuck for good). */
+export function canMove(s: Snake, cols = COLS, rows = ROWS): boolean {
+  return (['up', 'down', 'left', 'right'] as Dir[]).some((d) => {
+    const r = step(s, d, () => 0, Infinity, cols, rows).result
+    return r !== 'blocked' && r !== 'ignored'
+  })
+}

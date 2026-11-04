@@ -364,7 +364,7 @@
   "snake.start.manual": "Friss alle Äpfel! Die Schlange geht bei jedem Tastendruck einen Schritt.",
   "snake.start.auto": "Friss alle Äpfel! Die Schlange kriecht ganz langsam. Wähle mit den Pfeiltasten, wohin.",
   "snake.hint": "Dreh dich in eine andere Richtung!",
-  "snake.over": "Ups, zusammengestoßen! Das war toll. Versuch es noch einmal!",
+  "snake.over": "Super, du bist weit gekommen! Gleich startet eine neue Schlange.",
   "game.counting.title": "Zählen",
   "level.counting.1": "Zählen bis fünf",
   "level.counting.2": "Zählen bis zehn",
