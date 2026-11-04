@@ -112,3 +112,11 @@ export function canMove(s: Snake, cols = COLS, rows = ROWS): boolean {
     return r !== 'blocked' && r !== 'ignored'
   })
 }
+
+/** Which way the tail tip points (degrees, the drawing points right): away from the segment before it. */
+export function tailAngle(s: Snake): number {
+  const n = s.body.length
+  if (n < 2) return 0
+  const [prev, tail] = [s.body[n - 2], s.body[n - 1]]
+  return tail.x > prev.x ? 0 : tail.x < prev.x ? 180 : tail.y > prev.y ? 90 : -90
+}

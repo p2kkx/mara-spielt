@@ -3,7 +3,7 @@
   import { img } from '../../core/img'
   import type { GameApi } from '../types'
   import { dirFromKey, type Dir } from '../dig/logic'
-  import { COLS, GOAL, ROWS, canMove, facing, newSnake, speedMs, steer, step } from './snake'
+  import { COLS, GOAL, ROWS, canMove, facing, newSnake, speedMs, steer, step, tailAngle } from './snake'
   import { praiseKey } from '../shared/praise'
 
   let { level, api, auto }: { level: number; api: GameApi; auto: boolean } = $props()
@@ -147,7 +147,8 @@
           <span class="eye top"></span><span class="eye bottom"></span><span class="tongue"></span>
         </div>
       {:else}
-        <span class="seg" class:alt={i % 2 === 0} class:tail={i === snake.body.length - 1} style:left="{c.x * CELL}px" style:top="{c.y * CELL}px"></span>
+        {@const isTail = i === snake.body.length - 1}
+        <span class="seg" class:alt={i % 2 === 0} class:tail={isTail} style:left="{c.x * CELL}px" style:top="{c.y * CELL}px" style:--tail="{isTail ? tailAngle(snake) : 0}deg" data-testid={isTail ? 'tail' : undefined}></span>
       {/if}
     {/each}
   </div>
@@ -170,7 +171,8 @@
   .apple { position: absolute; width: 90px; height: 90px; padding: 4px; box-sizing: border-box; }
   .seg { position: absolute; width: 90px; height: 90px; border-radius: 28%; background: #43b852; border: 5px solid #eaf7e4; box-sizing: border-box; transition: left 0.15s, top 0.15s; }
   .seg.alt { background: #2f9e44; }
-  .seg.tail { border-radius: 28% 60% 60% 28%; transform: scale(0.85); }
+  /* rounded and narrowing towards its tip, turned to point away from the body */
+  .seg.tail { border-radius: 28% 60% 60% 28%; transform: rotate(var(--tail)) scale(0.85); }
   .head { position: absolute; width: 90px; height: 90px; border-radius: 30% 48% 48% 30%; background: #1f8a3a; border: 4px solid #eaf7e4; box-sizing: border-box; z-index: 2; transition: left 0.15s, top 0.15s, transform 0.15s; }
   .head.bump { animation: bump 0.35s; }
   .head.crashed { background: #c9503c; }
