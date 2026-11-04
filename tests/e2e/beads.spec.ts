@@ -145,6 +145,25 @@ test('hovering a peg marks the same cell in the preview', async ({ page }) => {
   await expect(page.getByTestId('preview-here')).toHaveCount(0)
 })
 
+test('a bead of the wrong colour makes the ring in the preview glow red, the right one does not', async ({ page }) => {
+  await openBeads(page, 2)
+  const tint = page.locator('[data-testid^="tint-"]').first()
+  const [x, y] = (await tint.getAttribute('data-testid'))!.slice(5).split('-')
+  const want = await tint.evaluate((e) => getComputedStyle(e).backgroundColor)
+  const swatches = await page.locator('[data-testid^="swatch-"]').evaluateAll((els) => els.map((e) => [e.getAttribute('data-testid')!, getComputedStyle(e).backgroundColor]))
+  const wrong = swatches.find(([, c]) => c !== want)![0]
+  const right = swatches.find(([, c]) => c === want)![0]
+  const peg = page.getByTestId(`peg-${x}-${y}`)
+  await page.getByTestId(wrong).click()
+  await peg.click()
+  await peg.hover()
+  await expect(page.getByTestId('preview-here')).toHaveClass(/wrong/)
+  await page.getByTestId(right).click()
+  await peg.click() // another colour replaces the bead
+  await peg.hover()
+  await expect(page.getByTestId('preview-here')).not.toHaveClass(/wrong/)
+})
+
 test('on the small and the big template level the pegs of the picture are already tinted', async ({ page }) => {
   await createProfile(page, 'Mia')
   const open = async (level: number) => {
