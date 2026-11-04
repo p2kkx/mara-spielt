@@ -163,32 +163,91 @@ export function fillRegion(barrier: Uint8Array, closed: Uint8Array, w: number, h
   return { mask: out, box }
 }
 
-/** The exact fill reaches this many times the area of the gap-closing fill: it has leaked through a gap in the outline. */
-export const LEAK_RATIO = 1.5
-
-const area = (mask: Uint8Array, box: Box, w: number) => {
-  let n = 0
-  for (let y = box.y0; y <= box.y1; y++) for (let x = box.x0; x <= box.x1; x++) n += mask[y * w + x]
-  return n
-}
+let labelBuf: Int32Array | null = null
+let queueBuf: Int32Array | null = null
 
 /**
- * The fill the game uses. First an exact fill along the real lines (`tight` = the lines grown by 1,
- * so faint anti-aliased pixels do not open pinholes; the colour is then grown back by 1 up to the
- * lines): narrow areas, tips and corners are filled completely. Only when that fill runs out through
- * a gap in the outline (much larger than the gap-closing fill) does the gap-closing fill win.
+ * The fill the game uses ("watershed"). `tight` = the lines grown by 1 (no pinholes from
+ * anti-aliasing), `closed` = the lines grown by r (gaps up to 2r sealed).
+ * 1. The exact area around the click inside `tight` (it may run out through gaps in the outline).
+ * 2. Inside it, the pieces that stay open when the gaps are sealed are the cores (e.g. "hill" and
+ *    "meadow behind the gap").
+ * 3. Every pixel of the exact area belongs to the core it reaches first without crossing a line.
+ * The clicked core's pixels are filled: fills stop at gaps, yet narrow tips and corners are filled
+ * completely (no square leftovers). With one core or none, the exact area is filled as it is.
  */
 export function fillSmart(barrier: Uint8Array, tight: Uint8Array, closed: Uint8Array, w: number, h: number, x: number, y: number, r: number): { mask: Uint8Array; box: Box } | null {
   if (x < 0 || y < 0 || x >= w || y >= h || barrier[y * w + x]) return null
-  if (tight[y * w + x]) return fillRegion(barrier, closed, w, h, x, y, r) // right at a line: let the old fill snap
-  const viaClosed = fillRegion(barrier, closed, w, h, x, y, r)
-  const closedArea = viaClosed ? area(viaClosed.mask, viaClosed.box, w) : 0
-  const closedBox = viaClosed?.box
-  // fillRegion with r = 1 on `tight` is exactly "flood inside tight, grow back by 1, never onto a line".
-  // It reuses the same scratch buffers, so copy the gap-closing result first if it might win.
-  const keep = viaClosed && closedBox ? viaClosed.mask.slice() : null
-  const exact = fillRegion(barrier, tight, w, h, x, y, 1)
-  if (!exact) return viaClosed && keep && closedBox ? { mask: keep, box: closedBox } : null
-  if (keep && closedBox && area(exact.mask, exact.box, w) > LEAK_RATIO * closedArea) return { mask: keep, box: closedBox }
-  return exact
+  let sx = x, sy = y
+  if (tight[y * w + x]) {
+    // right at a line: use the nearest open pixel
+    let best = Infinity
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const nx = x + dx, ny = y + dy
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h || tight[ny * w + nx]) continue
+      if (dx * dx + dy * dy < best) { best = dx * dx + dy * dy; sx = nx; sy = ny }
+    }
+    if (best === Infinity) return null
+  }
+  // 1. exact area (fillRegion with r = 0 is a plain flood inside `tight`)
+  const exact = fillRegion(barrier, tight, w, h, sx, sy, 0)
+  if (!exact) return null
+  const { mask: area, box } = exact
+  const n = w * h
+  if (!labelBuf || labelBuf.length !== n) { labelBuf = new Int32Array(n); queueBuf = new Int32Array(n) }
+  const label = labelBuf, queue = queueBuf!
+  for (let yy = box.y0; yy <= box.y1; yy++) label.fill(0, yy * w + box.x0, yy * w + box.x1 + 1)
+  // 2. cores: connected pieces of the area outside the sealed lines
+  let cores = 0
+  let qEnd = 0
+  for (let yy = box.y0; yy <= box.y1; yy++) {
+    for (let xx = box.x0; xx <= box.x1; xx++) {
+      const i0 = yy * w + xx
+      if (!area[i0] || closed[i0] || label[i0]) continue
+      cores++
+      label[i0] = cores
+      let q = qEnd
+      queue[qEnd++] = i0
+      while (q < qEnd) {
+        const i = queue[q++]
+        const px = i % w
+        for (const j of [i - 1, i + 1, i - w, i + w]) {
+          if ((j === i - 1 && px === 0) || (j === i + 1 && px === w - 1) || j < 0 || j >= n) continue
+          if (area[j] && !closed[j] && !label[j]) { label[j] = cores; queue[qEnd++] = j }
+        }
+      }
+    }
+  }
+  const out = scratch(n, 3)
+  if (cores > 1) {
+    // 3. grow all cores at once through the rest of the area: first come, first served
+    let q = 0
+    while (q < qEnd) {
+      const i = queue[q++]
+      const px = i % w
+      for (const j of [i - 1, i + 1, i - w, i + w]) {
+        if ((j === i - 1 && px === 0) || (j === i + 1 && px === w - 1) || j < 0 || j >= n) continue
+        if (area[j] && !label[j]) { label[j] = label[i]; queue[qEnd++] = j }
+      }
+    }
+  }
+  const mine = cores > 1 ? label[sy * w + sx] : 0
+  // 4. the chosen pixels, grown by 1 up to the real lines (the band `tight` added)
+  const fb: Box = { x0: Math.max(0, box.x0 - 1), y0: Math.max(0, box.y0 - 1), x1: Math.min(w - 1, box.x1 + 1), y1: Math.min(h - 1, box.y1 + 1) }
+  const take = (i: number) => area[i] === 1 && (cores <= 1 || label[i] === mine)
+  for (let yy = fb.y0; yy <= fb.y1; yy++) {
+    for (let xx = fb.x0; xx <= fb.x1; xx++) {
+      const i = yy * w + xx
+      if (barrier[i]) continue
+      // 8 neighbours, so the corners are reached too
+      let hit = false
+      for (let dy = -1; dy <= 1 && !hit; dy++) for (let dx = -1; dx <= 1 && !hit; dx++) {
+        const nx = xx + dx, ny = yy + dy
+        if (nx >= 0 && ny >= 0 && nx < w && ny < h && take(ny * w + nx)) hit = true
+      }
+      if (hit) out[i] = 1
+    }
+  }
+  void r
+  return { mask: out, box: fb }
 }
