@@ -1575,6 +1575,7 @@
  "tiles.pair": "0869e4a6070218a0eac74b79243ce06bdbc60e02",
  "tiles.shuffle": "4bee82174bf6fa6c5e0ab4a8378cd507e8fed893",
  "timer.over": "b6d690f09b363974af3fa9a3173355e733828576",
+ "timer.resume": "758bc4597955dd0f7f6fb66bd7c3324407be59d1",
  "timer.warn": "375ebfcfcfbe04a13b314e7e849fb843108a5e6c",
  "ui.back": "7f1852bd7de05f74cdd7d7799c2735ba9af763ac",
  "ui.lock": "49188f3f4e730ba7eb688ffe34b2b683b64da693",

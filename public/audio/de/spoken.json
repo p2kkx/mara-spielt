@@ -1575,6 +1575,7 @@
  "tiles.pair": "Ein Paar!",
  "tiles.shuffle": "Hoppla, die Steine mischen sich neu!",
  "timer.over": "Das war schön! Jetzt machen wir eine Pause.",
+ "timer.resume": "Die Pause ist vorbei, du darfst wieder spielen!",
  "timer.warn": "Gleich ist Schluss!",
  "ui.back": "Zurück",
  "ui.lock": "Für Eltern",
