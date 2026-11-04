@@ -65,6 +65,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F3BB.svg` – violin
 - `1F3BC.svg` – musical score
 - `1F3C1.svg` – chequered flag
+- `1F3C6.svg` – trophy
 - `1F3DD.svg` – desert island
 - `1F3E0.svg` – house
 - `1F3F0.svg` – colouring picture
