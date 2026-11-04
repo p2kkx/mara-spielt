@@ -41,6 +41,8 @@
   let alive = true
 
   const picture = $derived(categories[catIdx].pictures[picIdx])
+  /** `?svg=dev/image.svg`: try out any black-on-white colouring page (e.g. a traced one) in place of the OpenMoji picture. Nothing is saved. */
+  const testSvg = api.param('svg')
 
   /** The paint layer is read back on every fill: ask the browser to keep it in memory, not on the GPU. */
   const paintCtx = () => paint.getContext('2d', { willReadFrequently: true })!
@@ -50,13 +52,25 @@
   async function loadPicture(restore?: string) {
     ready = false
     const hex = picture
-    const raster = await rasterizeSvg(img(hex), SIZE, (svg) => {
-      for (const el of [...svg.children]) if (el.tagName === 'g' && el.id !== 'line') el.remove()
-    })
+    const raster = testSvg
+      ? await rasterizeSvg(testSvg, SIZE)
+      : await rasterizeSvg(img(hex), SIZE, (svg) => {
+          for (const el of [...svg.children]) if (el.tagName === 'g' && el.id !== 'line') el.remove()
+        })
     if (!alive || hex !== picture) return
     const lctx = lines.getContext('2d', { willReadFrequently: true })!
     lctx.clearRect(0, 0, SIZE, SIZE)
     lctx.drawImage(raster, 0, 0)
+    if (testSvg) {
+      // Black on white: dark becomes the line, white becomes see-through.
+      const px = lctx.getImageData(0, 0, SIZE, SIZE)
+      for (let i = 0; i < px.data.length; i += 4) {
+        const lum = (px.data[i] + px.data[i + 1] + px.data[i + 2]) / 3
+        px.data[i] = px.data[i + 1] = px.data[i + 2] = 0
+        px.data[i + 3] = 255 - lum
+      }
+      lctx.putImageData(px, 0, 0)
+    }
     const a = lctx.getImageData(0, 0, SIZE, SIZE).data
     barrier = new Uint8Array(SIZE * SIZE)
     for (let i = 0; i < barrier.length; i++) barrier[i] = a[i * 4 + 3] >= 128 ? 1 : 0
@@ -76,7 +90,7 @@
   }
 
   onMount(() => {
-    const saved = api.loadState<{ cat: number; pic: number; png: string }>()
+    const saved = testSvg ? undefined : api.loadState<{ cat: number; pic: number; png: string }>()
     if (saved && categories[saved.cat]?.pictures[saved.pic]) {
       catIdx = saved.cat
       picIdx = saved.pic
@@ -99,7 +113,7 @@
 
   function save() {
     saveTimer = undefined
-    if (paint) api.saveState({ cat: catIdx, pic: picIdx, png: paint.toDataURL('image/png') })
+    if (paint && !testSvg) api.saveState({ cat: catIdx, pic: picIdx, png: paint.toDataURL('image/png') })
   }
   function scheduleSave() {
     clearTimeout(saveTimer)
