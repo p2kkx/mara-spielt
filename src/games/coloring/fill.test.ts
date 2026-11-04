@@ -192,6 +192,27 @@ describe('fillSmart (exact fill, gap closing only against leaks)', () => {
     expect(await run(picture(), 5, 30)).toBeNull()
   })
 
+  it('thin tips (narrower than 3 cells, like the points of fir branches) are filled to the end', async () => {
+    const b = picture()
+    // a tip, 2 cells wide and 8 long, out of the wide box's left wall
+    for (let x = -8; x <= 5; x++) { b[(21 + O) * W + x + O] = 1; b[(24 + O) * W + x + O] = 1 }
+    b[(22 + O) * W + O - 8] = 1; b[(23 + O) * W + O - 8] = 1
+    for (const y of [22, 23]) b[(y + O) * W + O + 5] = 0
+    const res = (await run(b, 25, 30))!
+    for (let x = -7; x <= 4; x++) expect(at(res, x, 22), `tip at ${x}`).toBe(1)
+  })
+
+  it('without gap closing (closed = tight), parts joined by narrow passages are one area (like the meadow between grass blades)', async () => {
+    const b = picture()
+    // a row of short posts across the wide box (like grass blades), 6 cells apart: narrower than 2R, but many of them
+    for (let x = 8; x <= 42; x += 7) for (let y = 26; y <= 30; y++) b[(y + O) * W + x + O] = 1
+    for (let x = 8; x <= 42; x += 7) for (let y = 26; y <= 30; y++) b[(y + O) * W + x + 1 + O] = 1
+    const { fillSmart } = await import('./fill')
+    const tight = dilate(b, W, H, 1)
+    const res = fillSmart(b, tight, tight, W, H, 25 + O, 12 + O, R)!
+    expect(at(res, 25, 45)).toBe(1) // below the posts: the same area
+  })
+
   it('an area with a gap AND a narrow arm: the arm is filled, the outside is not (like the hills below the castle)', async () => {
     const b = picture(4)
     // a narrow arm (4 cells wide, closed at its end) leading out of the wide box to the left

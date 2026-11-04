@@ -248,6 +248,47 @@ export function fillSmart(barrier: Uint8Array, tight: Uint8Array, closed: Uint8A
       if (hit) out[i] = 1
     }
   }
+  // 5. thin tips: a wedge narrower than 3 px (the point of a fir branch) is closed by `tight`, so the
+  // colour stops where it gets thin. Go on for a few pixels, but only through that thin band along
+  // the lines and through tiny cut-off bits, never into a real area of its own.
+  const tb: Box = { x0: Math.max(0, fb.x0 - TIP), y0: Math.max(0, fb.y0 - TIP), x1: Math.min(w - 1, fb.x1 + TIP), y1: Math.min(h - 1, fb.y1 + TIP) }
+  const small = scratch(n, 4) // 1 = tiny cut-off bit, 2 = part of a real area (tested on demand)
+  const isTiny = (j: number): boolean => {
+    if (small[j]) return small[j] === 1
+    // flood the open piece around j, stop as soon as it is clearly not tiny
+    const piece = [j]
+    small[j] = 3
+    for (let k = 0; k < piece.length && piece.length <= TINY; k++) {
+      const i = piece[k], px = i % w
+      for (const m of [i - 1, i + 1, i - w, i + w]) {
+        if ((m === i - 1 && px === 0) || (m === i + 1 && px === w - 1) || m < 0 || m >= n) continue
+        if (!tight[m] && !small[m]) { small[m] = 3; piece.push(m) }
+      }
+    }
+    const v = piece.length <= TINY ? 1 : 2
+    for (const i of piece) small[i] = v
+    return v === 1
+  }
+  let qa = 0, qb = 0
+  for (let yy = fb.y0; yy <= fb.y1; yy++) for (let xx = fb.x0; xx <= fb.x1; xx++) if (out[yy * w + xx]) queue[qb++] = yy * w + xx
+  for (let depth = 0; depth < TIP && qa < qb; depth++) {
+    const end = qb
+    for (; qa < end; qa++) {
+      const i = queue[qa], px = i % w
+      for (const j of [i - 1, i + 1, i - w, i + w]) {
+        if ((j === i - 1 && px === 0) || (j === i + 1 && px === w - 1) || j < 0 || j >= n) continue
+        if (out[j] || barrier[j]) continue
+        if (!tight[j] && !isTiny(j)) continue
+        out[j] = 1
+        queue[qb++] = j
+      }
+    }
+  }
   void r
-  return { mask: out, box: fb }
+  return { mask: out, box: tb }
 }
+
+/** How far the colour may run on into thin tips, in pixels (of 1000). */
+export const TIP = 16
+/** An open piece of at most this many pixels, cut off by the 1 px line growth, is a bit of a tip. */
+const TINY = 40
