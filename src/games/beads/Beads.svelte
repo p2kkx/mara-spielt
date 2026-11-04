@@ -37,12 +37,15 @@
   let saveTimer: ReturnType<typeof setTimeout> | undefined
 
   const prog = $derived(template ? progress(board, template) : { right: 0, total: 0 })
-  /** The peg under the mouse holds a bead of another colour than the template asks for: the ring in the preview turns red. */
+  /**
+   * The ring in the preview turns red when the peg under the mouse holds a bead of another colour
+   * than the template asks for, or (still empty) when the chosen colour is not the one it asks for.
+   */
   const wrongHere = $derived.by(() => {
     if (!hover || !template) return false
     const bead = board[hover.y]?.[hover.x]
     const want = template.rows[hover.y][hover.x]
-    return !!bead && want !== '.' && bead !== want
+    return want !== '.' && (bead ?? color) !== want
   })
 
   onMount(() => {
