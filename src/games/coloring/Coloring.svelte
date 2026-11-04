@@ -8,7 +8,7 @@
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
-  import { dilate, fillRegion } from './fill'
+  import { dilate, fillSmart } from './fill'
   import { isPngDataUrl } from './saved'
 
   let { level, api }: { level: number; api: GameApi } = $props()
@@ -35,6 +35,8 @@
   let wrap: HTMLDivElement
   let barrier: Uint8Array = new Uint8Array(SIZE * SIZE)
   let closed: Uint8Array = new Uint8Array(SIZE * SIZE)
+  /** The lines grown by 1 pixel: the exact fill, without pinholes from anti-aliasing. */
+  let tight: Uint8Array = new Uint8Array(SIZE * SIZE)
   let drawing = false
   let last = { x: 0, y: 0 }
   let saveTimer: ReturnType<typeof setTimeout> | undefined
@@ -75,6 +77,7 @@
     barrier = new Uint8Array(SIZE * SIZE)
     for (let i = 0; i < barrier.length; i++) barrier[i] = a[i * 4 + 3] >= 128 ? 1 : 0
     closed = dilate(barrier, SIZE, SIZE, GAP)
+    tight = dilate(barrier, SIZE, SIZE, 1)
     const pctx = paintCtx()
     pctx.fillStyle = '#ffffff'
     pctx.fillRect(0, 0, SIZE, SIZE)
@@ -126,7 +129,7 @@
   }
 
   function fillAt(p: { x: number; y: number }) {
-    const res = fillRegion(barrier, closed, SIZE, SIZE, p.x, p.y, GAP)
+    const res = fillSmart(barrier, tight, closed, SIZE, SIZE, p.x, p.y, GAP)
     if (!res) return
     const { mask, box } = res
     const bw = box.x1 - box.x0 + 1

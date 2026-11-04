@@ -162,3 +162,33 @@ export function fillRegion(barrier: Uint8Array, closed: Uint8Array, w: number, h
   }
   return { mask: out, box }
 }
+
+/** The exact fill reaches this many times the area of the gap-closing fill: it has leaked through a gap in the outline. */
+export const LEAK_RATIO = 1.5
+
+const area = (mask: Uint8Array, box: Box, w: number) => {
+  let n = 0
+  for (let y = box.y0; y <= box.y1; y++) for (let x = box.x0; x <= box.x1; x++) n += mask[y * w + x]
+  return n
+}
+
+/**
+ * The fill the game uses. First an exact fill along the real lines (`tight` = the lines grown by 1,
+ * so faint anti-aliased pixels do not open pinholes; the colour is then grown back by 1 up to the
+ * lines): narrow areas, tips and corners are filled completely. Only when that fill runs out through
+ * a gap in the outline (much larger than the gap-closing fill) does the gap-closing fill win.
+ */
+export function fillSmart(barrier: Uint8Array, tight: Uint8Array, closed: Uint8Array, w: number, h: number, x: number, y: number, r: number): { mask: Uint8Array; box: Box } | null {
+  if (x < 0 || y < 0 || x >= w || y >= h || barrier[y * w + x]) return null
+  if (tight[y * w + x]) return fillRegion(barrier, closed, w, h, x, y, r) // right at a line: let the old fill snap
+  const viaClosed = fillRegion(barrier, closed, w, h, x, y, r)
+  const closedArea = viaClosed ? area(viaClosed.mask, viaClosed.box, w) : 0
+  const closedBox = viaClosed?.box
+  // fillRegion with r = 1 on `tight` is exactly "flood inside tight, grow back by 1, never onto a line".
+  // It reuses the same scratch buffers, so copy the gap-closing result first if it might win.
+  const keep = viaClosed && closedBox ? viaClosed.mask.slice() : null
+  const exact = fillRegion(barrier, tight, w, h, x, y, 1)
+  if (!exact) return viaClosed && keep && closedBox ? { mask: keep, box: closedBox } : null
+  if (keep && closedBox && area(exact.mask, exact.box, w) > LEAK_RATIO * closedArea) return { mask: keep, box: closedBox }
+  return exact
+}

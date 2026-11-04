@@ -149,3 +149,44 @@ describe('fillRegion (buffer-reusing fill)', () => {
     }
   })
 })
+
+describe('fillSmart (exact fill, gap closing only against leaks)', () => {
+  const W = 80, H = 60, R = 6
+  /** Two boxes side by side: a wide one and a narrow strip (6 cells wide, narrower than 2R). */
+  function picture(gapInWide = 0) {
+    const b = new Uint8Array(W * H)
+    const rect = (x0: number, y0: number, x1: number, y1: number) => {
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x === x0 || x === x1 || y === y0 || y === y1) b[y * W + x] = 1
+    }
+    rect(5, 5, 45, 50) // wide box, inside 6..44 x 6..49
+    rect(45, 5, 52, 50) // narrow strip, inside 46..51
+    for (let x = 20; x < 20 + gapInWide; x++) b[5 * W + x] = 0 // gap in the top wall of the wide box
+    return b
+  }
+  const run = async (b: Uint8Array, x: number, y: number) => {
+    const { fillSmart } = await import('./fill')
+    return fillSmart(b, dilate(b, W, H, 1), dilate(b, W, H, R), W, H, x, y, R)
+  }
+
+  it('fills a narrow strip exactly, instead of jumping to the neighbouring area', async () => {
+    const res = (await run(picture(), 48, 30))!
+    expect(res.mask[30 * W + 48]).toBe(1)
+    expect(res.mask[10 * W + 46]).toBe(1) // the strip's corner
+    expect(res.mask[30 * W + 30]).toBe(0) // the wide box stays untouched
+  })
+
+  it('fills right into the corners of a closed area (no square leftovers)', async () => {
+    const res = (await run(picture(), 25, 30))!
+    for (const [x, y] of [[6, 6], [44, 6], [6, 49], [44, 49]]) expect(res.mask[y * W + x], `${x},${y}`).toBe(1)
+  })
+
+  it('still does not leak through a small gap in the outline', async () => {
+    const res = (await run(picture(4), 25, 30))!
+    expect(res.mask[30 * W + 25]).toBe(1)
+    expect(res.mask[1 * W + 1]).toBe(0) // outside stays untouched
+  })
+
+  it('a click on a line fills nothing', async () => {
+    expect(await run(picture(), 5, 30)).toBeNull()
+  })
+})
