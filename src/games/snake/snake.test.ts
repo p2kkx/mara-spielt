@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
-import { COLS, ROWS, canMove, facing, heading, newSnake, placeApple, speedMs, steer, step } from './snake'
+import { COLS, ROWS, canMove, tailAngle, facing, heading, newSnake, placeApple, speedMs, steer, step } from './snake'
 
 const rng = () => createRng(7)
 const snake = (body: [number, number][], apple: [number, number], eaten = 0) => ({ body: body.map(([x, y]) => ({ x, y })), apple: { x: apple[0], y: apple[1] }, eaten })
@@ -89,5 +89,15 @@ describe('stuck', () => {
     // in the top left corner, its own body below and to the right: nowhere to go
     const boxed = { body: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }, { x: 0, y: 2 }], apple: { x: 5, y: 5 }, eaten: 4, facing: 'up' as const }
     expect(canMove(boxed)).toBe(false)
+  })
+})
+
+describe('tail', () => {
+  it('the tail tip points away from the body', () => {
+    const angle = (prev: { x: number; y: number }, tail: { x: number; y: number }) => tailAngle({ body: [{ x: 9, y: 9 }, prev, tail], apple: { x: 0, y: 0 }, eaten: 0 })
+    expect(angle({ x: 3, y: 3 }, { x: 4, y: 3 })).toBe(0) // tail right of the body
+    expect(angle({ x: 3, y: 3 }, { x: 2, y: 3 })).toBe(180)
+    expect(angle({ x: 3, y: 3 }, { x: 3, y: 4 })).toBe(90)
+    expect(angle({ x: 3, y: 3 }, { x: 3, y: 2 })).toBe(-90)
   })
 })
