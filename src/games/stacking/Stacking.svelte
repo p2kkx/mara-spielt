@@ -82,6 +82,9 @@
   }
   async function tipOver(tip: { at: number; side: -1 | 1 }) {
     busy = true
+    // Let the dropped block land first (it jumps into place without a transition for one frame), then it tips.
+    await sleep(180)
+    if (!alive) return
     const pivot = tip.at < 0
       ? { x: tip.side > 0 ? BASE.x1 : BASE.x0, y: BASE.y }
       : { x: towerX[tip.at] + (tip.side * BLOCK.w) / 2, y: blockTop(tip.at) }
