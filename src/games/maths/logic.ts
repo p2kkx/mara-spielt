@@ -1,3 +1,4 @@
+import { SHOW_ANSWER_AFTER } from '../shared/hints'
 import { praiseKey } from '../shared/praise'
 
 export type Kind = 'add' | 'sub' | 'bond' | 'groups'
@@ -67,5 +68,7 @@ export function caption(t: Task): string {
 /** The picture sentence, then the sum as its own sentence (not for number bonds). */
 export const askSpeech = (t: Task): string[] =>
   t.kind === 'bond' ? ['maths.bond'] : [`maths.${t.kind}`, `sumask.${t.a}.${t.kind === 'add' ? 'plus' : t.kind === 'sub' ? 'minus' : 'mal'}.${t.b}`]
-export const hintSpeech = (t: Task): string[] => ['hint.not_quite', `answerhint.${t.answer}`, 'hint.glow']
+/** `misses`: wrong tries in this task so far, this one included. The answer is only told from the third on. */
+export const hintSpeech = (t: Task, misses: number): string[] =>
+  misses < SHOW_ANSWER_AFTER ? ['hint.not_quite', 'hint.try_again'] : ['hint.not_quite', `answerhint.${t.answer}`, 'hint.glow']
 export const winSpeech = (rng: () => number): string[] => [praiseKey(rng)]

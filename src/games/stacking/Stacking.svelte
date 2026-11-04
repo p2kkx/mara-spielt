@@ -19,7 +19,7 @@
   let stacked = $state<number[]>([])
   let step = $state(0)
   let glow = $state<number | string | null>(null)
-  let busy = false
+  let busy = $state(false)
   let celebrations = $state(0)
   let offer = $state(false)
   let alive = true

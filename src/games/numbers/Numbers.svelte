@@ -4,6 +4,7 @@
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
+  import { SHOW_ANSWER_AFTER } from '../shared/hints'
   import { askSpeech, countSpeech, evaluateDigit, gridFor, hintSpeech, introSpeech, nextNumber, normalizeDigit, pickCountable, poolFor, winSpeech } from './logic'
   import NumberRow from './NumberRow.svelte'
 
@@ -18,6 +19,7 @@
   let objects = $state<string | null>(null) // OpenMoji code of the things to count
   let count = $state(0)
   let glow = $state<string | null>(null)
+  let misses = 0
   let flash = $state<{ key: string; kind: 'correct' | 'wrong' } | null>(null)
   let celebrations = $state(0)
   let busy = $state(false)
@@ -42,7 +44,8 @@
     target = nextNumber(api.rng, target ?? undefined, poolFor(level))
     showObjects(target)
     shown = counting ? null : target
-    glow = level === 2 ? target : null
+    glow = null
+    misses = 0
     api.speak(counting ? countSpeech() : askSpeech(target))
   }
 
@@ -75,9 +78,10 @@
   }
 
   function wrong() {
+    misses++
     api.jingle('gentle')
-    glow = target
-    api.speak(hintSpeech(target!))
+    if (misses >= SHOW_ANSWER_AFTER) glow = target
+    api.speak(hintSpeech(target!, misses))
   }
 
   function onKey(e: KeyboardEvent) {

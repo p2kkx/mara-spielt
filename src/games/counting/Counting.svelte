@@ -23,7 +23,7 @@
   let glowPanel = $state<number | null>(null)
   let glowSlot = $state<number | null>(null)
   let pairing = $state(false)
-  let busy = false
+  let busy = $state(false)
   let celebrations = $state(0)
   let offer = $state(false)
   let alive = true

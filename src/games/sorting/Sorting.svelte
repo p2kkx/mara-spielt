@@ -16,7 +16,7 @@
   let round = $state<Round>(untrack(() => makeRound(level, api.rng, 0)))
   let placed = $state<Record<number, number>>({}) // thing id -> order of placing
   let glowBox = $state<string | null>(null)
-  let busy = false
+  let busy = $state(false)
   let celebrations = $state(0)
   let offer = $state(false)
   let alive = true

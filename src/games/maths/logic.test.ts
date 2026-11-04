@@ -27,7 +27,7 @@ describe('maths tasks', () => {
           const t = makeTask(level, rng, prev)
           valid(t, level)
           expect(t.id).not.toBe(prev)
-          for (const k of [...askSpeech(t), ...hintSpeech(t)]) expect(hasText(k), k).toBe(true)
+          for (const k of [...askSpeech(t), ...hintSpeech(t, 1), ...hintSpeech(t, 3)]) expect(hasText(k), k).toBe(true)
           prev = t.id
         }
       }

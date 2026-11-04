@@ -17,7 +17,7 @@ test('level 2: the shown number is found with the matching key', async ({ page }
   const t = (await target(page))!
   await expect(page.getByTestId('big-number')).toHaveText(t)
   await expect(page.getByTestId('caption')).toContainText('Finde die')
-  await expect(page.getByTestId(`key-${t}`)).toHaveClass(/glow/)
+  await expect(page.getByTestId(`key-${t}`)).not.toHaveClass(/glow/)
   await page.keyboard.press(t)
   await expect.poll(() => stars(page)).toBe(1)
   await expect(page.getByTestId('numbers')).not.toHaveAttribute('data-target', t)
@@ -30,6 +30,19 @@ test('a wrong key costs nothing and shows the gentle hint', async ({ page }) => 
   expect(await stars(page)).toBe(0)
   await expect(page.getByTestId('caption')).toContainText('Nicht ganz')
   expect(await target(page)).toBe(t)
+})
+
+test('the right key glows only after the third wrong key', async ({ page }) => {
+  await openNumbers(page, 2)
+  const t = (await target(page))!
+  const wrong = t === '9' ? '8' : '9'
+  for (let i = 0; i < 2; i++) {
+    await page.keyboard.press(wrong)
+    await page.waitForTimeout(300)
+    await expect(page.getByTestId(`key-${t}`)).not.toHaveClass(/glow/)
+  }
+  await page.keyboard.press(wrong)
+  await expect(page.getByTestId(`key-${t}`)).toHaveClass(/glow/)
 })
 
 test('level 3: count the objects (1 to 5) and press that number', async ({ page }) => {
