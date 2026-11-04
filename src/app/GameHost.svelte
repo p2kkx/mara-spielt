@@ -7,7 +7,7 @@
   import { noteRoundDone } from './playTimer.svelte'
   import { HINT_GAP_MS, wrongInputHint, type Action } from './wrongInput'
   import BackButton from './BackButton.svelte'
-  import { canForward, forward, noteTry, noteWin } from './autoplay.svelte'
+  import { autoplay, forward, noteTry, noteWin } from './autoplay.svelte'
   import { speakOn } from './speakOn'
   import { t } from '../core/i18n/i18n'
   import { audio, currentProfile, go, img, speech, stats, store } from './state.svelte'
@@ -78,14 +78,14 @@
 />
 
 <BackButton to={{ name: 'levels', gameId }} />
-{#if game && canForward(gameId, level)}
+{#if game}
   <button class="forward" data-testid="forward" aria-label={t('ui.forward')} use:speakOn={['ui.forward']} onclick={() => forward(gameId, level)}>
     <img src={img('27A1')} alt="" />
   </button>
 {/if}
 {#if game && level <= game.levels.length}
   {@const Game = game.component}
-  {#key level}
+  {#key `${level}:${autoplay.restart}`}
     <Game {level} {api} />
   {/key}
 {/if}
