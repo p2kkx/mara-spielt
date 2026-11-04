@@ -2,8 +2,12 @@
   import { onMount } from 'svelte'
   import { t } from '../core/i18n/i18n'
   import HoldLock from './HoldLock.svelte'
+  import { pauseEndLabel } from './playTimer'
   import { play, resetTimer, tick } from './playTimer.svelte'
-  import { img } from './state.svelte'
+  import { app, img } from './state.svelte'
+
+  const until = $derived(app.save.pauseUntil)
+  const end = $derived(until === undefined ? null : pauseEndLabel(until, Date.now()))
 
   onMount(() => {
     let last = Date.now()
@@ -27,6 +31,9 @@
 {#if play.phase === 'over'}
   <div class="pause" data-testid="pause">
     <img class="moon" src={img('1F319')} alt="" />
+    {#if end}
+      <p class="until" data-testid="pause-until">{t(end.tomorrow ? 'timer.pause.untilTomorrow' : 'timer.pause.until', { time: end.time })}</p>
+    {/if}
     <HoldLock testid="pause-lock" label={t('timer.pause.hold')} onunlock={resetTimer} />
     <p>{t('timer.pause.hold')}</p>
   </div>
@@ -38,5 +45,6 @@
   .pause { position: absolute; inset: 0; z-index: 90; background: var(--brand-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
   .moon { width: 260px; height: 260px; }
   p { font-size: 40px; margin: 0; }
+  .until { font-size: 56px; font-weight: 600; }
   @keyframes wobble { 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
 </style>

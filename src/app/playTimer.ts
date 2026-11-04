@@ -67,3 +67,17 @@ export function configFrom(minutes: number, param: (name: string) => string | nu
 }
 
 export const MINUTE_CHOICES = [0, 10, 15, 20, 30, 45, 60]
+
+export const PAUSE_CHOICES = [0, 30, 60, 120, 180, 240, 360, 720, 1440]
+
+/** Pause length from the parents' setting (minutes); `?pauseSec=` overrides it for tests. */
+export function pauseMsFrom(minutes: number, param: (name: string) => string | null): number {
+  return param('pauseSec') === null ? minutes * 60_000 : Number(param('pauseSec')) * 1000
+}
+
+/** "15:30" or "morgen 15:30": when a pause that ends at `until` is over, seen from `now`. */
+export function pauseEndLabel(until: number, now: number): { time: string; tomorrow: boolean } {
+  const end = new Date(until)
+  const time = `${end.getHours()}:${String(end.getMinutes()).padStart(2, '0')}`
+  return { time, tomorrow: end.toDateString() !== new Date(now).toDateString() }
+}

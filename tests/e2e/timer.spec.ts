@@ -52,3 +52,48 @@ test('a game without a limit never pauses', async ({ page }) => {
   await page.waitForTimeout(2500)
   await expect(page.getByTestId('pause')).toHaveCount(0)
 })
+
+test('the parent area sets the pause time', async ({ page }) => {
+  await createProfile(page, 'Mia')
+  await openParent(page)
+  await page.getByTestId('pause-120').click()
+  await expect(page.getByTestId('pause-120')).toHaveClass(/active/)
+  await expect(page.getByTestId('pause-120')).toHaveText('2 Std.')
+  const minutes = await page.evaluate(() => JSON.parse(localStorage.getItem('mara-spielt.save')!).settings.pauseMinutes)
+  expect(minutes).toBe(120)
+})
+
+test('a pause time keeps the pause screen up, also after a reload, and ends it by itself', async ({ page }) => {
+  test.setTimeout(60_000)
+  await createProfile(page, 'Mia')
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('mara-spielt.save')!)
+    save.settings.pauseMinutes = 30
+    localStorage.setItem('mara-spielt.save', JSON.stringify(save))
+  })
+  await page.goto('?timerSec=2&warnSec=1&pauseSec=8#/home')
+  await expect(page.getByTestId('pause')).toBeVisible({ timeout: 6000 })
+  await expect(page.getByTestId('pause-until')).toContainText('Pause bis')
+  await page.reload()
+  await expect(page.getByTestId('pause')).toBeVisible()
+  await expect(page.getByTestId('pause')).toHaveCount(0, { timeout: 12_000 })
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('mara-spielt.save')!).pauseUntil)).toBeUndefined()
+})
+
+test('a parent can skip the pause time', async ({ page }) => {
+  await createProfile(page, 'Mia')
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('mara-spielt.save')!)
+    save.settings.pauseMinutes = 1440
+    localStorage.setItem('mara-spielt.save', JSON.stringify(save))
+  })
+  await page.goto('?timerSec=1&warnSec=0#/home')
+  await expect(page.getByTestId('pause-until')).toBeVisible({ timeout: 6000 })
+  const box = (await page.getByTestId('pause-lock').boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(3200)
+  await page.mouse.up()
+  await expect(page.getByTestId('pause')).toHaveCount(0)
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('mara-spielt.save')!).pauseUntil)).toBeUndefined()
+})

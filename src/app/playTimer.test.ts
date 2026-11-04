@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULTS, advance, configFrom, newTimer, noteRound, phaseOf, type TimerConfig } from './playTimer'
+import { DEFAULTS, advance, configFrom, newTimer, noteRound, pauseEndLabel, pauseMsFrom, phaseOf, type TimerConfig } from './playTimer'
 
 const cfg: TimerConfig = { limitMs: 600_000, ...DEFAULTS }
 const run = (s = newTimer(), ms: number, ctx = { inGame: true, free: false }) => {
@@ -48,5 +48,18 @@ describe('play timer', () => {
   it('takes the config from minutes or from test parameters', () => {
     expect(configFrom(20, () => null).limitMs).toBe(1_200_000)
     expect(configFrom(0, (n) => (n === 'timerSec' ? '5' : null)).limitMs).toBe(5000)
+  })
+})
+
+describe('pause after the play time', () => {
+  it('takes the length from minutes or from a test parameter', () => {
+    expect(pauseMsFrom(0, () => null)).toBe(0)
+    expect(pauseMsFrom(120, () => null)).toBe(7_200_000)
+    expect(pauseMsFrom(30, (n) => (n === 'pauseSec' ? '4' : null))).toBe(4000)
+  })
+  it('names the end time, and says when it is tomorrow', () => {
+    const now = new Date(2026, 10, 4, 14, 0).getTime()
+    expect(pauseEndLabel(new Date(2026, 10, 4, 15, 5).getTime(), now)).toEqual({ time: '15:05', tomorrow: false })
+    expect(pauseEndLabel(new Date(2026, 10, 5, 2, 0).getTime(), now)).toEqual({ time: '2:00', tomorrow: true })
   })
 })

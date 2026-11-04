@@ -5,8 +5,8 @@
   import { MAX_FEEDBACK, feedbackWay, mailtoLink, postFeedback } from '../core/feedback'
   import { statsAvailable } from '../core/stats'
   import BackButton from './BackButton.svelte'
-  import { MINUTE_CHOICES } from './playTimer'
-  import { setPlayMinutes } from './playTimer.svelte'
+  import { MINUTE_CHOICES, PAUSE_CHOICES } from './playTimer'
+  import { setPauseMinutes, setPlayMinutes } from './playTimer.svelte'
   import { acceptConsent, app, go, img, revokeConsentAndDelete, store } from './state.svelte'
 
   let message = $state('')
@@ -97,6 +97,16 @@
       </button>
     {/each}
     <p class="note">{t('parent.timer.hint')}</p>
+  </section>
+
+  <section>
+    <h2>{t('parent.pause')}</h2>
+    {#each PAUSE_CHOICES as n}
+      <button data-testid="pause-{n}" class:active={(app.save.settings.pauseMinutes ?? 0) === n} onclick={() => setPauseMinutes(n)}>
+        {n === 0 ? t('parent.timer.off') : n < 60 ? t('parent.timer.minutes', { n: String(n) }) : t('parent.pause.hours', { n: String(n / 60) })}
+      </button>
+    {/each}
+    <p class="note">{t('parent.pause.hint')}</p>
   </section>
 
   <section>
