@@ -17,6 +17,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `0039-FE0F-20E3.svg` – keycap 9
 - `1F0CF.svg` – joker
 - `1F308.svg` – rainbow
+- `1F30A.svg` – water wave
 - `1F30B.svg` – volcano
 - `1F319.svg` – crescent moon
 - `1F31E.svg` – sun with face
@@ -78,10 +79,12 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F412.svg` – monkey
 - `1F413.svg` – Hahn
 - `1F414.svg` – chicken
+- `1F415.svg` – dog
 - `1F418.svg` – elephant
 - `1F419.svg` – colouring picture
 - `1F41D.svg` – honeybee
 - `1F41F.svg` – fish
+- `1F420.svg` – tropical fish
 - `1F422.svg` – colouring picture
 - `1F423.svg` – hatching chick
 - `1F425.svg` – front-facing baby chick
@@ -102,6 +105,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F43B.svg` – bear
 - `1F43B-200D-2744-FE0F.svg` – Eisbär
 - `1F43C.svg` – panda
+- `1F440.svg` – eyes
 - `1F442.svg` – ear
 - `1F443.svg` – nose
 - `1F446.svg` – backhand index pointing up
@@ -118,7 +122,10 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F47D.svg` – colouring picture
 - `1F48E.svg` – gem stone
 - `1F4A1.svg` – light bulb
+- `1F4A6.svg` – sweat droplets
 - `1F4A7.svg` – droplet
+- `1F4A8.svg` – dashing away
+- `1F4AB.svg` – dizzy
 - `1F4C5.svg` – calendar
 - `1F4C6.svg` – tear-off calendar
 - `1F4CC.svg` – pushpin
@@ -198,6 +205,7 @@ Files in `openmoji/` (named by Unicode hex code):
 - `1F980.svg` – colouring picture
 - `1F981.svg` – lion
 - `1F984.svg` – unicorn
+- `1F986.svg` – duck
 - `1F988.svg` – colouring picture
 - `1F989.svg` – owl
 - `1F98A.svg` – fox
