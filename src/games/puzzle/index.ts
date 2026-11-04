@@ -14,5 +14,6 @@ export const puzzle: GameModule = {
     { id: 6, icon: '1F680', labelKey: 'level.puzzle.6' },
     { id: 7, icon: '1F451', labelKey: 'level.puzzle.7' },
   ],
+  input: () => 'pointer',
   component: Puzzle,
 }

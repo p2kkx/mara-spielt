@@ -12,5 +12,6 @@ export const counting: GameModule = {
     { id: 4, icon: '1F4CF', labelKey: 'level.counting.4' },
     { id: 5, icon: '1F522', labelKey: 'level.counting.5' },
   ],
+  input: (level) => (level === 3 || level === 5 ? 'pointer' : 'both'),
   component: Counting,
 }

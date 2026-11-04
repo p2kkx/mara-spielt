@@ -35,5 +35,9 @@ export interface GameModule {
   levels: LevelDef[]
   /** Free play has no rounds (e.g. free bead designs): the play timer stops it after a short grace period. */
   isFree?: (level: number) => boolean
+  /** How the level is played; 'keyboard' or 'pointer' makes the app say so when the other device is used. Missing = both. */
+  input?: (level: number) => Input
   component: Component<{ level: number; api: GameApi }>
 }
+
+export type Input = 'keyboard' | 'pointer' | 'both'

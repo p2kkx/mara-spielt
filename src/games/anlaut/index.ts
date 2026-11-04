@@ -10,5 +10,6 @@ export const anlaut: GameModule = {
     { id: 2, icon: '1F34E', labelKey: 'level.anlaut.2' },
     { id: 3, icon: '1F680', labelKey: 'level.anlaut.3' },
   ],
+  input: () => 'pointer',
   component: Anlaut,
 }

@@ -10,5 +10,6 @@ export const guess: GameModule = {
     { id: 2, icon: '1F34E', labelKey: 'level.guess.2' },
     { id: 3, icon: '1F680', labelKey: 'level.guess.3' },
   ],
+  input: () => 'pointer',
   component: Guess,
 }

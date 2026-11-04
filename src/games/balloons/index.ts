@@ -10,5 +10,6 @@ export const balloons: GameModule = {
     { id: 2, icon: '1F3AF', labelKey: 'level.balloons.2' },
     { id: 3, icon: '1F680', labelKey: 'level.balloons.3' },
   ],
+  input: () => 'pointer',
   component: Balloons,
 }

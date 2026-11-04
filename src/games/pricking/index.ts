@@ -11,5 +11,6 @@ export const pricking: GameModule = {
     { id: 3, icon: '1F7E3', labelKey: 'level.pricking.3' },
     { id: 4, icon: '1F7E1', labelKey: 'level.pricking.4' },
   ],
+  input: () => 'pointer',
   component: Pricking,
 }

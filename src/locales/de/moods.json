@@ -124,6 +124,7 @@
     ["cards.snap.fox", "sorry"],
     ["cards.foxturn", "explaining"],
     ["cards.end.snap", "explaining"],
-    ["timer.*", "calm"]
+    ["timer.*", "calm"],
+    ["input.*", "calm"]
   ]
 }

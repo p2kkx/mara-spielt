@@ -621,6 +621,8 @@
  "hexfall.turn": "Farben drehen",
  "hint.glow": "Schau, es leuchtet!",
  "hint.not_quite": "Nicht ganz.",
+ "input.useKeyboard": "Bitte die Tastatur benutzen!",
+ "input.useMouse": "Bitte die Maus benutzen!",
  "intro.Affe": "A wie Affe.",
  "intro.Ananas": "A wie Ananas.",
  "intro.Apfel": "A wie Apfel.",

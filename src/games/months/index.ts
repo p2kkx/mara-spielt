@@ -13,5 +13,6 @@ export const months: GameModule = {
     { id: 5, icon: '1F342', labelKey: 'level.months.5' },
   ],
   isFree: (level) => level === 1,
+  input: () => 'pointer',
   component: Months,
 }

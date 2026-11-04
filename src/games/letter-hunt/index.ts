@@ -12,5 +12,6 @@ export const letterHunt: GameModule = {
     { id: 4, icon: '1F388', labelKey: 'level.letter-hunt.4' },
     { id: 5, icon: '1F520', labelKey: 'level.letter-hunt.5' },
   ],
+  input: () => 'keyboard',
   component: LetterHunt,
 }
