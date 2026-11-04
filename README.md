@@ -11,7 +11,7 @@ Simple games and learning activities for children around 4 years old. German UI 
 | Anfangslaut (3 levels) | first sound of a word |
 | Dinge raten (3 levels) | words, hover to hear them |
 | Ballons (3 levels) | mouse, letters and digits |
-| Ausmalen (2 levels) | mouse; fill and brush, 8 categories |
+| Ausmalen (1 level: a paint bucket and three brush sizes) | mouse; fill and brush, 8 categories |
 | Memory (6 levels: pictures, letter and picture, big and small letter) | memory, letters |
 | Puzzle (7 levels: 4 to 12 rectangular pieces, 24/48/96 with puzzle shapes; the picture hides behind a ?) | dragging; identical pieces are interchangeable |
 | Schatten (3 levels) | shapes, dragging |

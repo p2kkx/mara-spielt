@@ -14,8 +14,6 @@
   let { level, api }: { level: number; api: GameApi } = $props()
 
   const SIZE = 1000
-  /** Level 1 fills regions with one click, level 2 paints freely with a brush. */
-  const brushMode = untrack(() => level === 2)
   const COLORS = ['#ff5fa2', '#5ec8f2', '#ff4d4d', '#ff9f43', '#ffd84a', '#5fd068', '#2fa84f', '#a66bff', '#a86a3d', '#333333', '#ffffff', '#ffcba4']
   const BRUSHES = [16, 34, 60]
   /** Gaps in the outline up to 2×GAP pixels (of 1000) are closed when filling. */
@@ -25,7 +23,8 @@
   let catIdx = $state(0)
   let picIdx = $state(0)
   let color = $state(COLORS[1])
-  let brushSize = $state(BRUSHES[1])
+  /** The tool: the paint bucket fills a region with one click, a brush (its size) paints freely. */
+  let tool = $state<'fill' | number>('fill')
   let ready = $state(false)
   let actions = $state(0)
   let celebrations = $state(0)
@@ -159,7 +158,7 @@
     const ctx = paintCtx()
     ctx.strokeStyle = color
     ctx.fillStyle = color
-    ctx.lineWidth = brushSize
+    ctx.lineWidth = tool === 'fill' ? BRUSHES[1] : tool
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
     ctx.beginPath()
@@ -171,7 +170,7 @@
   function down(e: PointerEvent) {
     if (!ready || offer) return
     const p = pos(e)
-    if (!brushMode) return fillAt(p)
+    if (tool === 'fill') return fillAt(p)
     wrap.setPointerCapture(e.pointerId)
     drawing = true
     last = p
@@ -240,15 +239,16 @@
     {/each}
   </div>
 
-  {#if brushMode}
-    <div class="brushes">
-      {#each BRUSHES as s (s)}
-        <button class="brush" class:selected={brushSize === s} data-testid="brush-{s}" aria-label="Pinsel {s}" onclick={() => (brushSize = s)}>
-          <span style:width="{s * 0.8}px" style:height="{s * 0.8}px" style:background={color}></span>
-        </button>
-      {/each}
-    </div>
-  {/if}
+  <div class="brushes">
+    <button class="brush bucket" class:selected={tool === 'fill'} data-testid="tool-fill" aria-label="Farbeimer" onclick={() => (tool = 'fill')}>
+      <img src={img('1FAA3')} alt="" />
+    </button>
+    {#each BRUSHES as s (s)}
+      <button class="brush" class:selected={tool === s} data-testid="brush-{s}" aria-label="Pinsel {s}" onclick={() => (tool = s)}>
+        <span style:width="{s * 0.8}px" style:height="{s * 0.8}px" style:background={color}></span>
+      </button>
+    {/each}
+  </div>
 
   <div class="controls">
     <button class="ctl" data-testid="prev" aria-label={spokenText('coloring.previous')} onclick={() => step(-1)}><img src={img('2B05')} alt="" /></button>
@@ -280,6 +280,7 @@
   .brush { width: 64px; height: 64px; border-radius: 50%; background: var(--card); color: var(--ink); display: grid; place-items: center; box-shadow: 0 4px 0 var(--brand-soft); }
   .brush.selected { box-shadow: 0 0 0 5px var(--brand); }
   .brush span { border-radius: 50%; display: block; max-width: 56px; max-height: 56px; }
+  .brush.bucket img { width: 48px; height: 48px; }
   .controls { position: absolute; left: 1290px; top: 180px; display: flex; flex-direction: column; gap: 24px; }
   .ctl { width: 130px; height: 130px; border-radius: 50%; background: var(--brand-soft); display: grid; place-items: center; }
   .ctl img { width: 80px; height: 80px; }

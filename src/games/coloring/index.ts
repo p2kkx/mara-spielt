@@ -6,8 +6,7 @@ export const coloring: GameModule = {
   icon: '1F3A8',
   titleKey: 'game.coloring.title',
   levels: [
-    { id: 1, icon: '1F4A7', labelKey: 'level.coloring.1' },
-    { id: 2, icon: '1F58C', labelKey: 'level.coloring.2' },
+    { id: 1, icon: '1F3A8', labelKey: 'level.coloring.1' },
   ],
   input: () => 'pointer',
   component: Coloring,
