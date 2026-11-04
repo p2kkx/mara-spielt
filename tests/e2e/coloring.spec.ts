@@ -68,8 +68,10 @@ test('clicking the outline itself changes nothing', async ({ page }) => {
   expect(await pixel(page, spot![0], spot![1])).toEqual([255, 255, 255])
 })
 
-test('level 2: dragging paints a stroke', async ({ page }) => {
-  await openColoring(page, 2)
+test('the paint bucket is chosen at first; with a brush, dragging paints a stroke', async ({ page }) => {
+  await openColoring(page, 1)
+  await expect(page.getByTestId('tool-fill')).toHaveClass(/selected/)
+  await page.getByTestId('brush-34').click()
   await pick(page, '#ff5fa2')
   const b = (await page.getByTestId('canvas').boundingBox())!
   await page.mouse.move(b.x + b.width * 0.2, b.y + b.height * 0.5)
