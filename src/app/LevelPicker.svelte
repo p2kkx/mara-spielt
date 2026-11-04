@@ -13,6 +13,8 @@
 
   /** Up to 4 tiles in one row; 5 to 8 levels split into two even rows. */
   const perRow = (n: number) => (n <= 4 ? n : Math.ceil(n / 2))
+  /** Tile width plus gap (see .tile and .tiles below). */
+  const TILE_STEP = 230
 
   $effect(() => {
     if (!game) go({ name: 'home' })
@@ -36,16 +38,15 @@
 <BackButton to={{ name: 'home' }} />
 {#if game}
   <main>
-    <div class="head">
-      <button class="fav" class:on={isFav} data-testid="favorite" aria-label={t('ui.favorite')} aria-pressed={isFav} onclick={toggleFav} use:speakOn={['ui.favorite']}>
-        <img src={img('2764')} alt="" />
-      </button>
-      <img class="title" src={img(game.icon)} alt={t(game.titleKey)} />
-      <button class="play" data-testid="play" aria-label={t('ui.play')} onclick={() => startClimb(gameId)} use:speakOn={['ui.play']}>
-        <img src={img('25B6')} alt="" />
-      </button>
-    </div>
-    <div class="tiles" style:max-width="{perRow(game.levels.length) * 296}px">
+    <button class="fav" class:on={isFav} data-testid="favorite" aria-label={t('ui.favorite')} aria-pressed={isFav} onclick={toggleFav} use:speakOn={['ui.favorite']}>
+      <img src={img('2764')} alt="" />
+    </button>
+    <!-- The game's own picture with a play badge: "play this game". -->
+    <button class="play" data-testid="play" aria-label={t('ui.play')} onclick={() => startClimb(gameId)} use:speakOn={['ui.play']}>
+      <img class="pic" src={img(game.icon)} alt={t(game.titleKey)} />
+      <span class="badge"><img src={img('25B6')} alt="" /></span>
+    </button>
+    <div class="tiles" style:max-width="{perRow(game.levels.length) * TILE_STEP}px">
       {#each game.levels as l, i (l.id)}
         <button
           class="tile"
@@ -64,16 +65,17 @@
 {/if}
 
 <style>
-  main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; }
-  .head { display: flex; align-items: center; gap: 70px; }
-  .title { width: 200px; height: 200px; }
-  .play { width: 220px; height: 220px; border-radius: 50%; background: var(--brand); box-shadow: 0 10px 0 var(--brand-soft); display: grid; place-items: center; animation: breathe 2.4s ease-in-out infinite; }
-  .play img { width: 140px; height: 140px; }
-  .fav { width: 130px; height: 130px; border-radius: 50%; background: var(--card); box-shadow: 0 7px 0 var(--brand-soft); display: grid; place-items: center; }
-  .fav img { width: 84px; height: 84px; filter: grayscale(1); opacity: 0.35; transition: filter 0.3s, opacity 0.3s, transform 0.3s; }
+  main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 56px; padding-top: 150px; box-sizing: border-box; }
+  /* The heart sits in the top right corner, in line with the back arrow. */
+  .fav { position: absolute; top: 32px; right: 32px; width: 120px; height: 120px; border-radius: 50%; background: var(--card); box-shadow: 0 7px 0 var(--brand-soft); display: grid; place-items: center; z-index: 10; }
+  .fav img { width: 78px; height: 78px; filter: grayscale(1); opacity: 0.35; transition: filter 0.3s, opacity 0.3s, transform 0.3s; }
   .fav.on img { filter: none; opacity: 1; transform: scale(1.12); }
+  .play { position: relative; flex: none; width: 280px; height: 280px; border-radius: 50%; background: var(--card); border: 10px solid var(--brand); box-shadow: 0 10px 0 var(--brand-soft); display: grid; place-items: center; animation: breathe 2.4s ease-in-out infinite; }
+  .play .pic { width: 170px; height: 170px; }
+  .badge { position: absolute; right: -6px; bottom: -6px; width: 104px; height: 104px; border-radius: 50%; background: var(--brand); display: grid; place-items: center; box-shadow: 0 6px 0 var(--brand-soft); }
+  .badge img { width: 66px; height: 66px; }
   @keyframes breathe { 50% { transform: scale(1.06); } }
-  .tiles { display: flex; flex-wrap: wrap; gap: 36px; justify-content: center; }
-  .tile { width: 260px; height: 260px; }
-  .tile img { width: 150px; height: 150px; }
+  .tiles { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; }
+  .tile { width: 200px; height: 200px; }
+  .tile img { width: 115px; height: 115px; }
 </style>
