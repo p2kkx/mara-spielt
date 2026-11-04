@@ -1,7 +1,8 @@
 import type { Dir } from './logic'
 
 export interface Cell { x: number; y: number }
-export interface Snake { body: Cell[]; apple: Cell; eaten: number }
+/** `facing`: the last direction it moved in; a one-segment snake has no neck to read it from. */
+export interface Snake { body: Cell[]; apple: Cell; eaten: number; facing?: Dir }
 export type SnakeResult = 'moved' | 'ate' | 'won' | 'blocked' | 'ignored'
 
 export const COLS = 12
@@ -35,22 +36,71 @@ export function heading(s: Snake): Dir | null {
 }
 
 /**
+ * Which way the head looks. Until the first apple the snake is a single segment, so `heading` is null;
+ * then it is the last step (or the direction the child chose for the creeping snake), not always right.
+ */
+export const facing = (s: Snake, chosen: Dir | null = null): Dir => heading(s) ?? chosen ?? s.facing ?? 'right'
+
+const next = (s: Snake, d: Dir): Cell => ({ x: s.body[0].x + STEP[d].x, y: s.body[0].y + STEP[d].y })
+const outside = (c: Cell, cols: number, rows: number) => c.x < 0 || c.y < 0 || c.x >= cols || c.y >= rows
+/** Cells the head cannot enter: the tail moves away unless the snake grows, so its cell is free. */
+const solid = (s: Snake, head: Cell) => (same(head, s.apple) ? s.body : s.body.slice(0, -1))
+
+/**
  * One step. Turning straight back is ignored (a snake cannot do that). Walls and the snake's own body
  * block the step, nothing else happens: no game over, the child just turns another way.
  */
 export function step(s: Snake, dir: Dir, rng: () => number, goal = GOAL, cols = COLS, rows = ROWS): { state: Snake; result: SnakeResult } {
   if (heading(s) === OPPOSITE[dir]) return { state: s, result: 'ignored' }
-  const head = { x: s.body[0].x + STEP[dir].x, y: s.body[0].y + STEP[dir].y }
+  const head = next(s, dir)
   const eats = same(head, s.apple)
-  // the tail moves away unless the snake grows, so its cell is free
-  const solid = eats ? s.body : s.body.slice(0, -1)
-  if (head.x < 0 || head.y < 0 || head.x >= cols || head.y >= rows || solid.some((c) => same(c, head))) return { state: s, result: 'blocked' }
-  const body = [head, ...(eats ? s.body : s.body.slice(0, -1))]
-  if (!eats) return { state: { ...s, body }, result: 'moved' }
+  if (outside(head, cols, rows) || solid(s, head).some((c) => same(c, head))) return { state: s, result: 'blocked' }
+  const body = [head, ...solid(s, head)]
+  if (!eats) return { state: { ...s, body, facing: dir }, result: 'moved' }
   const eaten = s.eaten + 1
-  if (eaten >= goal) return { state: { body, apple: s.apple, eaten }, result: 'won' }
-  return { state: { body, apple: placeApple(body, rng, cols, rows), eaten }, result: 'ate' }
+  if (eaten >= goal) return { state: { body, apple: s.apple, eaten, facing: dir }, result: 'won' }
+  return { state: { body, apple: placeApple(body, rng, cols, rows), eaten, facing: dir }, result: 'ate' }
 }
 
-/** Milliseconds per step of the creeping snake: very slow at first, a little faster with every apple. */
-export const speedMs = (eaten: number, base = 1300): number => Math.max(450, base - 150 * eaten)
+/** How many free cells the snake could still reach from `from` (its body minus the tail is in the way). */
+function room(s: Snake, from: Cell, cols: number, rows: number): number {
+  const seen = new Set([...solid(s, from), from].map((c) => c.y * cols + c.x))
+  const todo = [from]
+  let n = 0
+  while (todo.length) {
+    const c = todo.pop()!
+    n++
+    for (const d of Object.values(STEP)) {
+      const nb = { x: c.x + d.x, y: c.y + d.y }
+      if (outside(nb, cols, rows) || seen.has(nb.y * cols + nb.x)) continue
+      seen.add(nb.y * cols + nb.x)
+      todo.push(nb)
+    }
+  }
+  return n
+}
+
+/**
+ * The creeping snake never runs into a wall when it can turn: in front of a wall it turns to the side
+ * with the most room (so away from its own body). Its own body is not avoided, biting itself ends the run.
+ * If both sides are taken it keeps `dir` and `step` reports the crash.
+ */
+export function steer(s: Snake, dir: Dir, cols = COLS, rows = ROWS): Dir {
+  if (!outside(next(s, dir), cols, rows)) return dir
+  const turns = (dir === 'up' || dir === 'down' ? ['left', 'right'] : ['up', 'down']) as Dir[]
+  let best = dir
+  let most = 0
+  for (const d of turns) {
+    const c = next(s, d)
+    if (outside(c, cols, rows) || solid(s, c).some((b) => same(b, c))) continue
+    const r = room(s, c, cols, rows)
+    if (r > most) { best = d; most = r }
+  }
+  return best
+}
+
+/**
+ * Milliseconds per step of the creeping snake: very slow at first, a little faster with every apple and,
+ * very gently, with every step (2 ms each, so about a tenth of a second per minute), never too fast.
+ */
+export const speedMs = (eaten: number, steps = 0, base = 1300): number => Math.max(450, base - 150 * eaten - 2 * steps)

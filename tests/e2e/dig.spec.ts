@@ -117,7 +117,7 @@ test('level 3: a wall stops the snake without any penalty and it can turn away',
   expect((await head(page))[0]).toBeGreaterThan(2)
 })
 
-test('level 4: the snake starts standing still and creeps once an arrow was pressed', async ({ page }) => {
+test('level 4: the snake starts standing still, creeps once an arrow was pressed and turns away from the wall', async ({ page }) => {
   await createProfile(page, 'Mia')
   await page.goto('?seed=1&apples=5&snakeMs=120#/game/dig/4')
   await expect(page.getByTestId('dig')).toHaveAttribute('data-snake', 'auto')
@@ -127,8 +127,10 @@ test('level 4: the snake starts standing still and creeps once an arrow was pres
   expect(await head(page)).toEqual([x0, y0])
   await page.keyboard.press('ArrowUp')
   await expect.poll(async () => (await head(page))[1], { timeout: 4000 }).toBe(0)
+  // at the wall it turns by itself and creeps on along it
+  await expect.poll(async () => (await head(page))[0], { timeout: 4000 }).not.toBe(x0)
+  expect((await head(page))[1]).toBe(0)
   expect(await stars(page)).toBe(0)
-  await expect(page.getByTestId('dig')).toHaveAttribute('data-dir', '') // stopped at the wall and waits
 })
 
 test('the real speed of level 4 is slow: one step takes over a second', async ({ page }) => {
@@ -175,6 +177,11 @@ test('the snake looks like a snake: a head with eyes and a body of segments', as
   await createProfile(page, 'Mia')
   await page.goto('?seed=1#/game/dig/3')
   await expect(page.locator('.head .eye')).toHaveCount(2)
+  // before the first apple it is one segment, and still its head turns the way it goes
+  await page.keyboard.press('ArrowUp')
+  await expect(page.getByTestId('vehicle')).toHaveAttribute('style', /rotate\(-90deg\)/)
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.getByTestId('vehicle')).toHaveAttribute('style', /rotate\(180deg\)/)
 })
 
 test('the tractor and the flag fill their cell (not just a few pixels)', async ({ page }) => {
