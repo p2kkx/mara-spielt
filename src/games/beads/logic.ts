@@ -17,6 +17,9 @@ export interface LevelSpec { size: number; template: boolean; hint: 'marks' | 'p
 export const COLORS: Record<string, string> = {
   P: '#ff5fa2', B: '#5ec8f2', R: '#ff4d4d', O: '#ff9f43', Y: '#ffd84a', G: '#5fd068',
   D: '#2fa84f', V: '#a66bff', N: '#a86a3d', K: '#333333', W: '#ffffff', S: '#ffcba4',
+  // more colours to pick from (the built-in templates use only the twelve above)
+  I: '#ffc4dd', H: '#a8202e', Q: '#e0a800', J: '#c6ef4b', T: '#1fb8a6', M: '#a8e6cf',
+  C: '#a0e2ff', F: '#2552a8', L: '#d4b5ff', E: '#f1e0c5', A: '#9e9e9e', U: '#dcdcdc',
 }
 
 /** 1: copy a small template (the pegs are marked). 2: copy a bigger one from a preview. 3: free design. */
@@ -89,7 +92,7 @@ export function fitRows(rows: string[], size: number): string[] {
 }
 
 /** The palette is full with this many colours. */
-export const PALETTE_SIZE = 12
+export const PALETTE_SIZE = 24
 const rgbOf = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 const near = (a: string, b: string) => { const [x, y] = [rgbOf(a), rgbOf(b)]; return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 60 }
 

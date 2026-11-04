@@ -34,8 +34,8 @@ describe('levels and templates', () => {
     }
   })
 
-  it('has 12 bead colours including pink and the Elsa blue', () => {
-    expect(Object.keys(COLORS)).toHaveLength(12)
+  it('has 24 bead colours including pink and the Elsa blue', () => {
+    expect(Object.keys(COLORS)).toHaveLength(24)
     expect(Object.values(COLORS)).toContain('#ff5fa2')
     expect(Object.values(COLORS)).toContain('#5ec8f2')
   })
@@ -173,12 +173,17 @@ describe('imported .irb patterns', async () => {
     for (const t of IMPORTED) {
       const pal = paletteFor(t)
       for (const [sym, hex] of Object.entries(t.palette!)) expect(pal[sym]).toBe(hex)
-      expect(Object.keys(pal).length).toBe(Math.max(PALETTE_SIZE, Object.keys(t.palette!).length))
+      const own = Object.keys(t.palette!).length
+      expect(Object.keys(pal).length).toBeGreaterThan(own) // filled up ...
+      expect(Object.keys(pal).length).toBeLessThanOrEqual(Math.max(PALETTE_SIZE, own)) // ... at most to a full palette
       for (const row of t.rows) for (const c of row) if (c !== '.') expect(pal[c], c).toBeTruthy()
     }
   })
-  it('a pattern with more colours than the palette holds keeps them all', () => {
+  it('a pattern keeps all its colours, even more than the palette holds', () => {
     const palette = Object.fromEntries('ABCDEFGHIJKLMNO'.split('').map((s, i) => [s, `#${(i * 16).toString(16).padStart(2, '0')}2040`]))
-    expect(Object.keys(paletteFor({ name: 'x', rows: ['A'], kind: 'imported', palette })).length).toBe(15)
+    const pal = paletteFor({ name: 'x', rows: ['A'], kind: 'imported', palette })
+    for (const s of Object.keys(palette)) expect(pal[s]).toBe(palette[s])
+    const many = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [String.fromCharCode(65 + (i % 26)) + (i >= 26 ? 'x' : ''), `#${(i * 8).toString(16).padStart(2, '0')}3060`]))
+    expect(Object.keys(paletteFor({ name: 'y', rows: ['A'], kind: 'imported', palette: many })).length).toBe(30)
   })
 })

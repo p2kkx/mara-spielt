@@ -19,9 +19,9 @@
   /** Pegs are at least 64 px (a comfortable click target) on an 800 px board (the bigger levels have smaller pegs on purpose). */
   const PEG = $derived(Math.floor(800 / size))
   const COLORS = $derived(paletteFor(raw))
-  /** Up to 12 colours in two columns; an imported pattern with more gets more, smaller swatches. */
-  const swatchCols = $derived(Object.keys(COLORS).length <= 12 ? 2 : Object.keys(COLORS).length <= 24 ? 3 : 4)
-  const swatch = $derived(Math.min(96, Math.floor((780 - 10 * (Math.ceil(Object.keys(COLORS).length / swatchCols) - 1)) / Math.ceil(Object.keys(COLORS).length / swatchCols)), Math.floor((250 - 10 * (swatchCols - 1)) / swatchCols)))
+  /** Three columns of swatches; more colours (an imported pattern can bring up to 62) get a fourth column and smaller swatches. */
+  const swatchCols = $derived(Object.keys(COLORS).length <= 24 ? 3 : 4)
+  const swatch = $derived(Math.min(72, Math.floor((780 - 10 * (Math.ceil(Object.keys(COLORS).length / swatchCols) - 1)) / Math.ceil(Object.keys(COLORS).length / swatchCols)), Math.floor((250 - 10 * (swatchCols - 1)) / swatchCols)))
   const wants = $derived(new Map((template ? cellsToFill(template) : []).map((c) => [`${c.x},${c.y}`, c.color])))
   let board = $state<Board>(untrack(() => emptyBoard(size)))
   let color = $state(untrack(() => Object.keys(COLORS)[0]))
