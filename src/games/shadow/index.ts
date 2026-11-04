@@ -10,5 +10,6 @@ export const shadow: GameModule = {
     { id: 2, icon: '1F34E', labelKey: 'level.shadow.2' },
     { id: 3, icon: '1F680', labelKey: 'level.shadow.3' },
   ],
+  input: () => 'pointer',
   component: Shadow,
 }

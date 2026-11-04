@@ -12,5 +12,6 @@ export const sorting: GameModule = {
     { id: 4, icon: '1F522', labelKey: 'level.sorting.4' },
     { id: 5, icon: '1F7E5', labelKey: 'level.sorting.5' },
   ],
+  input: () => 'pointer',
   component: Sorting,
 }

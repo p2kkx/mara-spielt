@@ -11,5 +11,6 @@ export const mouse: GameModule = {
     { id: 3, icon: '2194', labelKey: 'level.mouse.3' },
     { id: 4, icon: '1F504', labelKey: 'level.mouse.4' },
   ],
+  input: () => 'pointer',
   component: Mouse,
 }

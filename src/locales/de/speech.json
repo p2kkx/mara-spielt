@@ -184,6 +184,8 @@
   "calendar.weekday.6": "Tippe alle Sonntage an!",
   "timer.warn": "Gleich ist Schluss!",
   "timer.over": "Das war schön! Jetzt machen wir eine Pause.",
+  "input.useKeyboard": "Bitte die Tastatur benutzen!",
+  "input.useMouse": "Bitte die Maus benutzen!",
   "timer.resume": "Die Pause ist vorbei, du darfst wieder spielen!",
   "level.clock.4": "Ganzer Tag",
   "clock.ask.13.0": "Stell die Uhr auf dreizehn Uhr.",

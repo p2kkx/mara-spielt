@@ -10,5 +10,6 @@ export const tiles: GameModule = {
     { id: 2, icon: '0032-FE0F-20E3', labelKey: 'level.tiles.2' },
     { id: 3, icon: '0033-FE0F-20E3', labelKey: 'level.tiles.3' },
   ],
+  input: () => 'pointer',
   component: Tiles,
 }

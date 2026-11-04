@@ -11,5 +11,6 @@ export const melody: GameModule = {
     { id: 3, icon: '1F3BC', labelKey: 'level.melody.3' },
   ],
   isFree: (level) => level < 3,
+  input: () => 'pointer',
   component: Melody,
 }

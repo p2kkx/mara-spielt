@@ -10,5 +10,6 @@ export const cards: GameModule = {
     { id: 2, icon: '1F426', labelKey: 'level.cards.2' },
     { id: 3, icon: '1F534', labelKey: 'level.cards.3' },
   ],
+  input: (level) => (level === 1 ? 'both' : 'pointer'),
   component: Cards,
 }

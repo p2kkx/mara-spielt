@@ -11,5 +11,6 @@ export const stacking: GameModule = {
     { id: 3, icon: '1F418', labelKey: 'level.stacking.3' },
     { id: 4, icon: '1F7E6', labelKey: 'level.stacking.4' },
   ],
+  input: () => 'pointer',
   component: Stacking,
 }

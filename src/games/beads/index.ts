@@ -16,5 +16,6 @@ export const beads: GameModule = {
     { id: 6, icon: '1F984', labelKey: 'level.beads.6' },
   ],
   isFree: (level) => !LEVELS[level - 1].template,
+  input: () => 'pointer',
   component: Beads,
 }

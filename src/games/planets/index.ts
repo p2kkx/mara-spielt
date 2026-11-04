@@ -12,5 +12,6 @@ export const planets: GameModule = {
     { id: 4, icon: '1F418', labelKey: 'level.planets.4' },
   ],
   isFree: (level) => level === 1,
+  input: () => 'pointer',
   component: Planets,
 }
