@@ -20,7 +20,7 @@
   let shown = $state<number | null>(null) // level 1: the month that was tapped last
   let placed = $state<number[]>([]) // levels 4 and 5: months already placed, in order
   let glow = $state<string | null>(null)
-  let busy = false
+  let busy = $state(false)
   let celebrations = $state(0)
   let offer = $state(false)
   let alive = true

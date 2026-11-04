@@ -5,6 +5,7 @@
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import NumberPad from '../shared/NumberPad.svelte'
+  import { SHOW_ANSWER_AFTER } from '../shared/hints'
   import type { GameApi } from '../types'
   import { askSpeech, caption, hintSpeech, makeTask, winSpeech, type Task } from './logic'
 
@@ -16,7 +17,8 @@
   let moved = $state(false)
   let aided = $state(0)
   let glowPad = $state<number | null>(null)
-  let busy = false
+  let misses = 0
+  let busy = $state(false)
   let celebrations = $state(0)
   let offer = $state(false)
   let alive = true
@@ -26,7 +28,7 @@
   const slot = (i: number) => ({ x: 330 + (i % 5) * 150, y: 230 + Math.floor(i / 5) * 160 })
 
   async function begin() {
-    moved = false; aided = 0; glowPad = null
+    moved = false; aided = 0; glowPad = null; misses = 0
     api.speak(askSpeech(task))
     await sleep(900)
     if (alive) moved = true
@@ -53,7 +55,12 @@
   function pick(n: number) {
     if (busy || offer) return
     if (n === task.answer) { glowPad = null; api.jingle('pop'); void solved() }
-    else { api.jingle('gentle'); glowPad = task.answer; api.speak(hintSpeech(task)) }
+    else {
+      misses++
+      api.jingle('gentle')
+      if (misses >= SHOW_ANSWER_AFTER) glowPad = task.answer
+      api.speak(hintSpeech(task, misses))
+    }
   }
 
   function aid() {

@@ -23,10 +23,15 @@ for (const level of [1, 2, 3, 4, 5]) {
     await page.getByTestId(`pad-${await answer(page)}`).click()
     await expect.poll(() => stars(page)).toBe(1)
   })
-  test(`level ${level}: a wrong answer gives no star and glows the right tile`, async ({ page }) => {
+  test(`level ${level}: wrong answers give no star, the right tile glows from the third one`, async ({ page }) => {
     await open(page, level)
     const a = await answer(page)
     const wrong = a === 1 ? 2 : 1
+    for (let i = 0; i < 2; i++) {
+      await page.getByTestId(`pad-${wrong}`).click()
+      await expect(page.getByTestId('caption')).toContainText('Versuch es noch einmal')
+      await expect(page.getByTestId(`pad-${a}`)).not.toHaveClass(/glow/)
+    }
     await page.getByTestId(`pad-${wrong}`).click()
     await expect(page.getByTestId(`pad-${a}`)).toHaveClass(/glow/)
     expect(await stars(page)).toBe(0)

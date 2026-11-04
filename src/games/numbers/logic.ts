@@ -1,3 +1,4 @@
+import { SHOW_ANSWER_AFTER } from '../shared/hints'
 import { praiseKey } from '../shared/praise'
 export type KeyResult = 'correct' | 'wrong' | 'ignored'
 type KeyEventLike = { key: string; repeat: boolean }
@@ -42,5 +43,7 @@ export function gridFor(n: number): { cols: number; rows: number } {
 export const introSpeech = (d: string): string[] => [`numintro.${d}`]
 export const askSpeech = (d: string): string[] => [`numask.${d}`]
 export const countSpeech = (): string[] => ['count.ask']
-export const hintSpeech = (d: string): string[] => ['hint.not_quite', `numseek.${d}`, 'hint.glow']
+/** `misses`: wrong keys for this number so far, this one included. The key glows only from the third on. */
+export const hintSpeech = (d: string, misses: number): string[] =>
+  misses < SHOW_ANSWER_AFTER ? ['hint.not_quite', `numseek.${d}`] : ['hint.not_quite', `numseek.${d}`, 'hint.glow']
 export const winSpeech = (d: string, rng: () => number): string[] => [praiseKey(rng), `numwin.${d}`]

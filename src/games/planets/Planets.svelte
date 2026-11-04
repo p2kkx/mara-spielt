@@ -21,7 +21,7 @@
   let picked = $state<string | null>(null)
   let placed = $state<string[]>([])
   let glow = $state<string | null>(null)
-  let busy = false
+  let busy = $state(false)
   let celebrations = $state(0)
   let offer = $state(false)
   let alive = true
