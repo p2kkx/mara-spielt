@@ -12,4 +12,8 @@ export function installGuards(hasProfile: () => boolean): void {
     if (e.key === 'Backspace' && !typing) e.preventDefault()
     if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r')) e.preventDefault()
   })
+  // No right-click menu (it leads to "Back", "Reload", "Save as"); text fields keep it for pasting.
+  window.addEventListener('contextmenu', (e) => {
+    if (!(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) e.preventDefault()
+  })
 }
