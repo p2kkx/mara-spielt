@@ -87,12 +87,13 @@ test('a parent can skip the pause time', async ({ page }) => {
     save.settings.pauseMinutes = 1440
     localStorage.setItem('mara-spielt.save', JSON.stringify(save))
   })
-  await page.goto('?timerSec=1&warnSec=0#/home')
-  await expect(page.getByTestId('pause-until')).toBeVisible({ timeout: 6000 })
+  // 4 s of play: long enough that the play time cannot run out again before the check below
+  await page.goto('?timerSec=4&warnSec=0#/home')
+  await expect(page.getByTestId('pause-until')).toBeVisible({ timeout: 10_000 })
   const box = (await page.getByTestId('pause-lock').boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
-  await page.waitForTimeout(3200)
+  await page.waitForTimeout(3800) // the lock opens after 3 s; a busy machine fires that a little late
   await page.mouse.up()
   await expect(page.getByTestId('pause')).toHaveCount(0)
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('mara-spielt.save')!).pauseUntil)).toBeUndefined()
