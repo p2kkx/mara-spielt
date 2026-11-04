@@ -77,9 +77,11 @@ export function draggable(node: HTMLElement, opts: DragOptions) {
     start = null
     const accepted = o.onDrop(hit, centre, delta) === true
     if (accepted) {
+      // Jump to the new place without sliding; afterwards the piece's own CSS transitions work again.
       node.style.transition = 'none'
       node.style.transform = ''
       node.style.zIndex = ''
+      requestAnimationFrame(() => { void node.offsetWidth; node.style.transition = '' })
     } else {
       node.style.transition = 'transform 0.25s ease-out'
       node.style.transform = ''

@@ -7,7 +7,7 @@
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import { draggable, dropZone } from '../shared/drag'
   import type { GameApi } from '../types'
-  import { askKey, hintSpeech, makeRound, nextRing, winSpeech, type ColorName, type Round } from './logic'
+  import { askKey, hintSpeech, makeRound, nextRing, topple, winSpeech, type ColorName, type Round } from './logic'
 
   let { level, api }: { level: number; api: GameApi } = $props()
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -18,6 +18,10 @@
   /** Tower: block indices in stacking order. Rings: ring sizes on the peg. Line: item index -> slot. Pattern: how many answers are in. */
   let stacked = $state<number[]>([])
   let step = $state(0)
+  /** Tower: the centre x of each stacked block, bottom first (where it was let go). */
+  let towerX = $state<number[]>([])
+  /** Tower: the part from block `from` up tips over, turning around `pivot`. */
+  let falling = $state<{ from: number; side: -1 | 1; pivot: { x: number; y: number } } | null>(null)
   let glow = $state<number | string | null>(null)
   let busy = $state(false)
   let celebrations = $state(0)
@@ -25,7 +29,7 @@
   let alive = true
 
   function begin() {
-    stacked = []; step = 0; glow = null
+    stacked = []; towerX = []; falling = null; step = 0; glow = null
     api.speak([askKey(level)])
   }
   onMount(begin)
@@ -59,12 +63,36 @@
   const slotX = (k: number, n: number) => 800 - (n * 250 - 20) / 2 + k * 250
   const lineHome = (i: number, n: number) => ({ x: 800 + (i - (n - 1) / 2) * 290, y: 340 })
 
-  function dropBlock(i: number, zone: string | null): boolean {
+  const BLOCK = { w: 220, h: 92 }
+  const BASE = { x0: 560, x1: 1040, y: 880 }
+  const blockTop = (k: number) => BASE.y - (k + 1) * BLOCK.h
+  /** The block lands where it was let go (sideways); then the tower either stands or tips over like real blocks. */
+  function dropBlock(i: number, zone: string | null, at: { x: number }): boolean {
     if (busy || zone !== 'tower' || round.kind !== 'tower') return false
     stacked = [...stacked, i]
-    api.jingle('pop')
-    if (stacked.length === round.colors.length) void solved()
+    towerX = [...towerX, Math.min(1140 - BLOCK.w / 2, Math.max(460 + BLOCK.w / 2, at.x))]
+    const tip = topple(towerX, BLOCK.w, BASE)
+    if (!tip) {
+      api.jingle('pop')
+      if (stacked.length === round.colors.length) void solved()
+      return true
+    }
+    void tipOver(tip)
     return true
+  }
+  async function tipOver(tip: { at: number; side: -1 | 1 }) {
+    busy = true
+    const pivot = tip.at < 0
+      ? { x: tip.side > 0 ? BASE.x1 : BASE.x0, y: BASE.y }
+      : { x: towerX[tip.at] + (tip.side * BLOCK.w) / 2, y: blockTop(tip.at) }
+    falling = { from: tip.at + 1, side: tip.side, pivot }
+    api.jingle('gentle')
+    api.speak(['stacking.tower.fall'])
+    await sleep(1300)
+    if (!alive) return
+    // Everything goes back to the sides: build again.
+    stacked = []; towerX = []; falling = null
+    busy = false
   }
   function dropRing(size: number, zone: string | null): boolean {
     const r = round
@@ -116,15 +144,21 @@
     <div class="base" style:left="560px" style:top="880px" style:width="480px"></div>
     {#each round.colors as c, i (i)}
       {@const k = stacked.indexOf(i)}
+      {@const left = k >= 0 ? towerX[k] - BLOCK.w / 2 : blockHome(i).x}
+      {@const top = k >= 0 ? blockTop(k) : blockHome(i).y}
+      {@const fall = falling !== null && k >= falling.from}
       <div
         class="block"
         class:placed={k >= 0}
-        style:left="{k >= 0 ? 690 + (k % 2 ? 6 : -6) : blockHome(i).x}px"
-        style:top="{k >= 0 ? 880 - (k + 1) * 92 : blockHome(i).y}px"
+        class:falling={fall}
+        style:left="{left}px"
+        style:top="{top}px"
+        style:transform-origin={fall ? `${falling!.pivot.x - left}px ${falling!.pivot.y - top}px` : null}
+        style:transform={fall ? `translateY(${BASE.y - falling!.pivot.y}px) rotate(${falling!.side * 95}deg)` : null}
         style:background={HEX[c]}
         data-testid="item-{i}"
         data-placed={k >= 0}
-        use:draggable={{ onDrop: (z) => dropBlock(i, z), disabled: k >= 0 || busy }}
+        use:draggable={{ onDrop: (z, centre) => dropBlock(i, z, centre), disabled: k >= 0 || busy }}
       ></div>
     {/each}
   {:else if round.kind === 'rings'}
@@ -204,6 +238,7 @@
   .ring { position: absolute; height: 64px; border-radius: 32px; cursor: grab; box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.15), 0 4px 0 rgba(0, 0, 0, 0.12); display: grid; place-items: center; transition: left 0.25s, top 0.25s; }
   .ring span { width: 40%; height: 14px; border-radius: 7px; background: rgba(255, 255, 255, 0.45); }
   .block.placed, .ring.placed, .thing.placed { cursor: default; pointer-events: none; }
+  .block.falling { transition: transform 1s cubic-bezier(0.55, 0, 0.9, 0.6); }
   .ring.glow { animation: pulse 0.9s ease-in-out infinite; outline: 6px solid #ffe38a; }
   .slot { position: absolute; width: 230px; height: 240px; border-radius: 28px; background: rgba(255, 255, 255, 0.6); box-shadow: inset 0 -8px 0 var(--brand-soft); }
   .slot.glow { background: #ffe38a; animation: pulse 0.9s ease-in-out infinite; }
