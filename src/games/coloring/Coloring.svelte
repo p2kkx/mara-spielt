@@ -76,8 +76,10 @@
     const a = lctx.getImageData(0, 0, SIZE, SIZE).data
     barrier = new Uint8Array(SIZE * SIZE)
     for (let i = 0; i < barrier.length; i++) barrier[i] = a[i * 4 + 3] >= 128 ? 1 : 0
-    closed = dilate(barrier, SIZE, SIZE, GAP)
     tight = dilate(barrier, SIZE, SIZE, 1)
+    // A finely drawn page (?svg=) has closed lines; guessing gaps there splits areas at every narrow
+    // place (between grass blades). So it is filled exactly along its lines. OpenMoji line art has open strokes.
+    closed = testSvg ? tight : dilate(barrier, SIZE, SIZE, GAP)
     const pctx = paintCtx()
     pctx.fillStyle = '#ffffff'
     pctx.fillRect(0, 0, SIZE, SIZE)
