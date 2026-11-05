@@ -147,3 +147,30 @@ describe('one voice at a time, by construction', () => {
     expect(clips.active).toBe(0)
   })
 })
+
+describe('asking for the clip that is already playing', () => {
+  it('does not restart it', async () => {
+    const { clips, audio } = make(fakeClips('manual'))
+    void audio.speak(['ui.back'])
+    await tick()
+    void audio.speak(['ui.back'])
+    await tick()
+    expect(clips.started).toEqual(['/b/audio/de/ui.back.ogg'])
+    expect(clips.active).toBe(1)
+  })
+
+  it('still switches to a different clip, and can replay once it has finished', async () => {
+    const { clips, audio } = make(fakeClips('manual'))
+    void audio.speak(['ui.back'])
+    await tick()
+    void audio.speak(['ui.next'])
+    await tick()
+    expect(clips.started).toHaveLength(2)
+    clips.finishOne()
+    await tick()
+    void audio.speak(['ui.next'])
+    await tick()
+    expect(clips.started).toHaveLength(3)
+  })
+})
+
