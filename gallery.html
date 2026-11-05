@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mara spielt content gallery</title>
+    <style>
+      body { font: 15px/1.4 system-ui, sans-serif; margin: 0; background: #f4f4f6; color: #222; }
+      header { padding: 12px 24px; background: #fff; border-bottom: 1px solid #ddd; }
+      h1 { margin: 0 0 4px; font-size: 20px; }
+      header p { margin: 0; color: #666; }
+      nav { display: flex; gap: 4px; padding: 12px 24px 0; }
+      nav button { padding: 8px 16px; border: 1px solid #ccc; border-bottom: 0; border-radius: 6px 6px 0 0; background: #e8e8ec; cursor: pointer; font: inherit; }
+      nav button.active { background: #fff; font-weight: 600; }
+      section { margin: 0 24px 24px; padding: 16px; background: #fff; border: 1px solid #ccc; border-radius: 0 6px 6px 6px; }
+      .bar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 12px; }
+      .count { font-weight: 600; }
+      .note { color: #666; margin: 0 0 12px; }
+      .msg { margin: 0 0 12px; padding: 8px 12px; border-radius: 6px; background: #fff3cd; white-space: pre-line; }
+      .drop { display: flex; gap: 8px; align-items: center; padding: 6px 10px; border: 2px dashed #bbb; border-radius: 6px; color: #555; }
+      .drop.over { border-color: #3b82f6; background: #eef5ff; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+      .card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; }
+      .card .thumb { width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; background: #fff; border: 1px solid #eee; }
+      .card .thumb > * { max-width: 100%; max-height: 100%; }
+      .card.off .thumb { opacity: 0.3; filter: grayscale(1); }
+      .card.off { background: #eee; }
+      .label { font-size: 12px; text-align: center; word-break: break-all; }
+      .row { display: flex; gap: 6px; }
+      .row button { font: inherit; font-size: 13px; padding: 3px 8px; cursor: pointer; }
+      .row .toggle.on { background: #d1f2d6; border: 1px solid #5fb36c; border-radius: 4px; }
+      .row .toggle.off { background: #f3d1d1; border: 1px solid #c77; border-radius: 4px; }
+      .row .delete { color: #a00; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Content gallery</h1>
+      <p>Local only (dev server). Switch pictures on or off, delete added ones, add new ones. Letters, digits and clocks are always on.</p>
+    </header>
+    <nav id="tabs"></nav>
+    <main id="main"></main>
+    <script type="module" src="/src/dev/gallery.ts"></script>
+  </body>
+</html>
