@@ -125,9 +125,9 @@ export function sliceSignature(data: Uint8ClampedArray, imgW: number, imgH: numb
 
 export const isComplete = (placed: boolean[]): boolean => placed.length > 0 && placed.every(Boolean)
 
-/** After a finished puzzle: a praise clip, then the sentence clip "M wie Maus." */
-export function completionSpeech(word: string, rng: () => number): string[] {
-  return [praiseKey(rng), `intro.${word}`]
+/** After a finished puzzle: a praise clip, then the sentence clip "M wie Maus." (only for a picture with a word). */
+export function completionSpeech(word: string | undefined, rng: () => number): string[] {
+  return word ? [praiseKey(rng), `intro.${word}`] : [praiseKey(rng)]
 }
 
 /**

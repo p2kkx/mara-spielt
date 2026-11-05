@@ -1,13 +1,12 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
-  import { LETTERS, findExampleByImage, pickExample, type Example } from '../../content/letters'
-  import { img } from '../../core/img'
-  import { rasterizeSvg } from '../../core/svgImage'
+  import { rasterizeImage, rasterizeSvg } from '../../core/svgImage'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
   import { t } from '../../core/i18n/i18n'
   import { draggable } from '../shared/drag'
+  import { findPicture, pickPicture, type PuzzlePicture } from './pictures'
   import { BOARD, LEVELS, PREVIEW, hintFor, jigsawPath, tabMargin, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect } from './logic'
 
   let { level, api }: { level: number; api: GameApi } = $props()
@@ -26,14 +25,13 @@
   /** `slot` is the board slot the piece sits in (not always its own: identical pieces are interchangeable). */
   interface Piece { i: number; x: number; y: number; slot: number | null }
 
-  // `?picture=<OpenMoji code>` fixes the first picture (for tests and debugging).
+  // `?picture=<OpenMoji code or own/file>` fixes the first picture (for tests and debugging).
   let forced = untrack(() => api.param('picture'))
 
-  function newRound(): { picture: Example; pieces: Piece[] } {
-    const fixed = forced ? findExampleByImage(forced) : undefined
+  function newRound(previous?: string): { picture: PuzzlePicture; pieces: Piece[] } {
+    const fixed = forced ? findPicture(forced) : undefined
     forced = null
-    const letter = LETTERS[Math.floor(api.rng() * LETTERS.length)]
-    const picture = fixed ?? pickExample(letter, api.rng)
+    const picture = fixed ?? pickPicture(api.rng, previous)
     const spots = scatter(spec, api.rng)
     return { picture, pieces: spots.map((p, i) => ({ i, x: p.x, y: p.y, slot: null })) }
   }
@@ -69,7 +67,7 @@
   async function findIdenticalPieces() {
     ready = false
     const shown = picture
-    const canvas = await rasterizeSvg(img(shown.image), BOARD.w)
+    const canvas = shown.id.startsWith('own/') ? await rasterizeImage(shown.url, BOARD.w, 'cover') : await rasterizeSvg(shown.url, BOARD.w)
     if (!alive || shown !== picture) return
     const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data
     const signatures = Array.from({ length: count }, (_, slot) => {
@@ -124,7 +122,7 @@
   }
 
   function restart() {
-    const r = newRound()
+    const r = newRound(picture.id)
     picture = r.picture
     pieces = r.pieces
     order = Array.from({ length: count }, (_, i) => i)
@@ -140,7 +138,7 @@
 <main data-testid="puzzle" data-level={level} data-ready={ready}>
   <div class="board" style:left="{BOARD.x}px" style:top="{BOARD.y}px" style:width="{BOARD.w}px" style:height="{BOARD.h}px">
     {#if spec.ghost}
-      <img class="ghost" data-testid="ghost" src={img(picture.image)} alt="" />
+      <img class="ghost" data-testid="ghost" src={picture.url} alt="" />
     {/if}
   </div>
   <button
@@ -156,7 +154,7 @@
     onclick={() => (showPreview = !showPreview)}
   >
     {#if showPreview}
-      <img data-testid="preview" src={img(picture.image)} alt="" />
+      <img data-testid="preview" src={picture.url} alt="" />
     {:else}
       <span>?</span>
     {/if}
@@ -187,7 +185,7 @@
         class="face"
         role="presentation"
         style:clip-path={spec.jigsaw ? shapes[p.i] : undefined}
-        style:background-image="url({img(picture.image)})"
+        style:background-image="url({picture.url})"
         style:background-size="{BOARD.w}px {BOARD.h}px"
         style:background-position={slice(p.i)}
         use:draggable={{ onStart: () => start(p.i), onDrop: (_z, _c, d) => drop(p.i, d), disabled: p.slot !== null || offer }}

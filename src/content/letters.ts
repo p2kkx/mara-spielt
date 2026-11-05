@@ -23,12 +23,3 @@ export function pickExample(letter: string, rng: () => number, avoid?: string): 
   const pool = all.length > 1 ? all.filter((e) => e.word !== avoid) : all
   return pool[Math.floor(rng() * pool.length)]
 }
-
-/** The example (word + image) for an OpenMoji code, if any letter uses it. Used by tests via `?picture=`. */
-export function findExampleByImage(image: string): Example | undefined {
-  for (const letter of LETTERS) {
-    const hit = getLetter(letter).examples.find((e) => e.image === image)
-    if (hit) return hit
-  }
-  return undefined
-}

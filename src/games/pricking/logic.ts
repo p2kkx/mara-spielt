@@ -1,4 +1,5 @@
 import { thingKey } from '../shared/thingSpeech'
+import { filterOn } from '../../content/gallery'
 import { praiseKey } from '../shared/praise'
 import { glyphMotifs } from './glyphs'
 
@@ -210,7 +211,8 @@ export function nextMotif(rng: () => number, previous?: string): string {
   const names = Object.keys(ALL_MOTIFS).filter((n) => n !== previous)
   const kinds = [...new Set(names.map(motifKind))]
   const kind = kinds[Math.floor(rng() * kinds.length)]
-  const pool = names.filter((n) => motifKind(n) === kind)
+  const ofKind = names.filter((n) => motifKind(n) === kind)
+  const pool = kind === 'shape' ? filterOn('pricking', ofKind, (n) => n) : ofKind // only shapes can be switched off
   return pool[Math.floor(rng() * pool.length)]
 }
 
