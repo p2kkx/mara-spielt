@@ -1,0 +1,19 @@
+# Builds the game and publishes it on GitLab Pages.
+# The Vite base is /mara-spielt/, which matches https://longman3.gitlab.io/mara-spielt/
+pages:
+  image: node:22
+  cache:
+    key:
+      files: [package-lock.json]
+    paths: [.npm/]
+  script:
+    - npm ci --cache .npm --prefer-offline
+    - npm test
+    - npm run build
+  pages:
+    publish: dist
+  artifacts:
+    paths: [dist]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == "feat/plan-1"
