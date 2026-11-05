@@ -56,8 +56,14 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     pictures = json.loads((ROOT / "scripts" / "puzzle_pictures.json").read_text())
     lines = ["# Puzzle pictures", "", "Photos from [Wikimedia Commons](https://commons.wikimedia.org/), cropped to squares.", ""]
+    used: set[str] = set()
     for p in pictures:
-        name = slug(p["title"])
+        name = base = slug(p["title"])
+        n = 1
+        while name in used:  # two long titles can share their first 48 characters
+            n += 1
+            name = f"{base}-{n}"
+        used.add(name)
         meta = info(p["title"])
         if not OK.match(meta["license"]):
             print("skip (licence)", p["title"], meta["license"])
