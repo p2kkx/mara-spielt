@@ -6,8 +6,19 @@
   import { play, resetTimer, tick } from './playTimer.svelte'
   import { app, img } from './state.svelte'
 
+  const WARN_SHOWN_MS = 5000
+
   const until = $derived(app.save.pauseUntil)
   const end = $derived(until === undefined ? null : pauseEndLabel(until, Date.now()))
+
+  // The hourglass only flashes up for a moment each time the warning or the grace time starts.
+  let showWarn = $state(false)
+  $effect(() => {
+    if (play.phase !== 'warning' && play.phase !== 'grace') { showWarn = false; return }
+    showWarn = true
+    const id = setTimeout(() => { showWarn = false }, WARN_SHOWN_MS)
+    return () => clearTimeout(id)
+  })
 
   onMount(() => {
     let last = Date.now()
@@ -24,7 +35,7 @@
   })
 </script>
 
-{#if play.phase === 'warning' || play.phase === 'grace'}
+{#if showWarn}
   <div class="warn" data-testid="timer-warning" aria-hidden="true"><img src={img('23F3')} alt="" /></div>
 {/if}
 
