@@ -1,3 +1,4 @@
+import { filterOn } from '../../content/gallery'
 import { thingKey } from '../shared/thingSpeech'
 import { praiseKey } from '../shared/praise'
 import bigTemplates from './templates.generated.json'
@@ -158,8 +159,12 @@ export function nextTemplate(level: number, rng: () => number, previous?: number
   const all = TEMPLATES[level]
   const kinds = [...new Set(all.map((t) => t.kind ?? 'picture'))]
   const kind = kinds[Math.floor(rng() * kinds.length)]
-  const choices = all.map((_, i) => i).filter((i) => i !== previous && (all[i].kind ?? 'picture') === kind)
-  return choices[Math.floor(rng() * choices.length)]
+  const ofKind = all.map((_, i) => i).filter((i) => (all[i].kind ?? 'picture') === kind)
+  // Pictures and imported patterns can be switched off in the gallery; glyphs and clocks always stay on.
+  const on = kind === 'picture' || kind === 'imported' ? filterOn('beads', ofKind, (i) => all[i].name) : ofKind
+  const choices = on.filter((i) => i !== previous)
+  const pool = choices.length > 0 ? choices : on
+  return pool[Math.floor(rng() * pool.length)]
 }
 
 /* Texts only until the audio is approved. */
