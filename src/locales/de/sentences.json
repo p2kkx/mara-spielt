@@ -1,0 +1,890 @@
+{
+  "templates": {
+    "intro": "{name} wie {word}.",
+    "ask": "Finde das {name}.",
+    "ask_small": "Finde das kleine {name}.",
+    "pair": "{word}! Das passt!",
+    "seek": "Such das {name}.",
+    "numask": "Finde die {name}.",
+    "numintro": "Das ist die {name}.",
+    "numseek": "Such die {name}.",
+    "numwin": "{name}!",
+    "anlaut": "Was fängt mit {name} an?",
+    "say": "{word}.",
+    "calask": "Tippe auf den {name} Tag des Monats.",
+    "calafter": "Tippe auf den Tag nach dem {name} des Monats.",
+    "calbefore": "Tippe auf den Tag vor dem {name} des Monats.",
+    "calwd": "Welcher Wochentag ist am {name} des Monats?",
+    "thingletter": "{name}!",
+    "calweek": "Tippe auf den Tag eine Woche nach dem {name} des Monats.",
+    "calweekbefore": "Tippe auf den Tag eine Woche vor dem {name} des Monats.",
+    "calbetween": "Tippe auf den Tag zwischen dem {name} und dem {name2}.",
+    "calrange": "Tippe auf alle Tage vom {name} bis zum {name2}."
+  },
+  "praise": [
+    "Super!",
+    "Toll gemacht!",
+    "Richtig!",
+    "Klasse!",
+    "Prima!",
+    "Wow, genau!",
+    "Fantastisch!",
+    "Spitze!",
+    "Bravo!",
+    "Ganz genau!",
+    "Hurra!",
+    "Perfekt!",
+    "Echt stark!",
+    "Das hast du super gemacht!",
+    "Einfach großartig!",
+    "Juhu, richtig!",
+    "Du bist ein Profi!",
+    "Das kannst du aber gut!"
+  ],
+  "numbers": {
+    "0": "Null",
+    "1": "Eins",
+    "2": "Zwei",
+    "3": "Drei",
+    "4": "Vier",
+    "5": "Fünf",
+    "6": "Sechs",
+    "7": "Sieben",
+    "8": "Acht",
+    "9": "Neun",
+    "10": "Zehn"
+  },
+  "calnumbers": {
+    "1": "ersten",
+    "2": "zweiten",
+    "3": "dritten",
+    "4": "vierten",
+    "5": "fünften",
+    "6": "sechsten",
+    "7": "siebten",
+    "8": "achten",
+    "9": "neunten",
+    "10": "zehnten",
+    "11": "elften",
+    "12": "zwölften",
+    "13": "dreizehnten",
+    "14": "vierzehnten",
+    "15": "fünfzehnten",
+    "16": "sechzehnten",
+    "17": "siebzehnten",
+    "18": "achtzehnten",
+    "19": "neunzehnten",
+    "20": "zwanzigsten",
+    "21": "einundzwanzigsten",
+    "22": "zweiundzwanzigsten",
+    "23": "dreiundzwanzigsten",
+    "24": "vierundzwanzigsten",
+    "25": "fünfundzwanzigsten",
+    "26": "sechsundzwanzigsten",
+    "27": "siebenundzwanzigsten",
+    "28": "achtundzwanzigsten",
+    "29": "neunundzwanzigsten",
+    "30": "dreißigsten",
+    "31": "einunddreißigsten"
+  },
+  "times": {
+    "1.0": [
+      "1 Uhr!",
+      "Ein Uhr!"
+    ],
+    "1.15": [
+      "1 Uhr 15!",
+      "Ein Uhr fünfzehn!"
+    ],
+    "1.30": [
+      "1 Uhr 30!",
+      "Ein Uhr dreißig!"
+    ],
+    "1.45": [
+      "1 Uhr 45!",
+      "Ein Uhr fünfundvierzig!"
+    ],
+    "2.0": [
+      "2 Uhr!",
+      "Zwei Uhr!"
+    ],
+    "2.15": [
+      "2 Uhr 15!",
+      "Zwei Uhr fünfzehn!"
+    ],
+    "2.30": [
+      "2 Uhr 30!",
+      "Zwei Uhr dreißig!"
+    ],
+    "2.45": [
+      "2 Uhr 45!",
+      "Zwei Uhr fünfundvierzig!"
+    ],
+    "3.0": [
+      "3 Uhr!",
+      "Drei Uhr!"
+    ],
+    "3.15": [
+      "3 Uhr 15!",
+      "Drei Uhr fünfzehn!"
+    ],
+    "3.30": [
+      "3 Uhr 30!",
+      "Drei Uhr dreißig!"
+    ],
+    "3.45": [
+      "3 Uhr 45!",
+      "Drei Uhr fünfundvierzig!"
+    ],
+    "4.0": [
+      "4 Uhr!",
+      "Vier Uhr!"
+    ],
+    "4.15": [
+      "4 Uhr 15!",
+      "Vier Uhr fünfzehn!"
+    ],
+    "4.30": [
+      "4 Uhr 30!",
+      "Vier Uhr dreißig!"
+    ],
+    "4.45": [
+      "4 Uhr 45!",
+      "Vier Uhr fünfundvierzig!"
+    ],
+    "5.0": [
+      "5 Uhr!",
+      "Fünf Uhr!"
+    ],
+    "5.15": [
+      "5 Uhr 15!",
+      "Fünf Uhr fünfzehn!"
+    ],
+    "5.30": [
+      "5 Uhr 30!",
+      "Fünf Uhr dreißig!"
+    ],
+    "5.45": [
+      "5 Uhr 45!",
+      "Fünf Uhr fünfundvierzig!"
+    ],
+    "6.0": [
+      "6 Uhr!",
+      "Sechs Uhr!"
+    ],
+    "6.15": [
+      "6 Uhr 15!",
+      "Sechs Uhr fünfzehn!"
+    ],
+    "6.30": [
+      "6 Uhr 30!",
+      "Sechs Uhr dreißig!"
+    ],
+    "6.45": [
+      "6 Uhr 45!",
+      "Sechs Uhr fünfundvierzig!"
+    ],
+    "7.0": [
+      "7 Uhr!",
+      "Sieben Uhr!"
+    ],
+    "7.15": [
+      "7 Uhr 15!",
+      "Sieben Uhr fünfzehn!"
+    ],
+    "7.30": [
+      "7 Uhr 30!",
+      "Sieben Uhr dreißig!"
+    ],
+    "7.45": [
+      "7 Uhr 45!",
+      "Sieben Uhr fünfundvierzig!"
+    ],
+    "8.0": [
+      "8 Uhr!",
+      "Acht Uhr!"
+    ],
+    "8.15": [
+      "8 Uhr 15!",
+      "Acht Uhr fünfzehn!"
+    ],
+    "8.30": [
+      "8 Uhr 30!",
+      "Acht Uhr dreißig!"
+    ],
+    "8.45": [
+      "8 Uhr 45!",
+      "Acht Uhr fünfundvierzig!"
+    ],
+    "9.0": [
+      "9 Uhr!",
+      "Neun Uhr!"
+    ],
+    "9.15": [
+      "9 Uhr 15!",
+      "Neun Uhr fünfzehn!"
+    ],
+    "9.30": [
+      "9 Uhr 30!",
+      "Neun Uhr dreißig!"
+    ],
+    "9.45": [
+      "9 Uhr 45!",
+      "Neun Uhr fünfundvierzig!"
+    ],
+    "10.0": [
+      "10 Uhr!",
+      "Zehn Uhr!"
+    ],
+    "10.15": [
+      "10 Uhr 15!",
+      "Zehn Uhr fünfzehn!"
+    ],
+    "10.30": [
+      "10 Uhr 30!",
+      "Zehn Uhr dreißig!"
+    ],
+    "10.45": [
+      "10 Uhr 45!",
+      "Zehn Uhr fünfundvierzig!"
+    ],
+    "11.0": [
+      "11 Uhr!",
+      "Elf Uhr!"
+    ],
+    "11.15": [
+      "11 Uhr 15!",
+      "Elf Uhr fünfzehn!"
+    ],
+    "11.30": [
+      "11 Uhr 30!",
+      "Elf Uhr dreißig!"
+    ],
+    "11.45": [
+      "11 Uhr 45!",
+      "Elf Uhr fünfundvierzig!"
+    ],
+    "12.0": [
+      "12 Uhr!",
+      "Zwölf Uhr!"
+    ],
+    "12.15": [
+      "12 Uhr 15!",
+      "Zwölf Uhr fünfzehn!"
+    ],
+    "12.30": [
+      "12 Uhr 30!",
+      "Zwölf Uhr dreißig!"
+    ],
+    "12.45": [
+      "12 Uhr 45!",
+      "Zwölf Uhr fünfundvierzig!"
+    ]
+  },
+  "numtemplates": {
+    "counthint": "Das sind {name}.",
+    "gaphint": "Es fehlt die {name}.",
+    "answerhint": "Richtig ist {name}."
+  },
+  "lists": {
+    "countask": {
+      "template": "Wie viele {name} sind das?",
+      "items": {
+        "1F34E": "Äpfel",
+        "26BD": "Bälle",
+        "1F41F": "Fische",
+        "1F337": "Blumen",
+        "2B50": "Sterne",
+        "1F697": "Autos",
+        "2764": "Herzen",
+        "1F353": "Erdbeeren",
+        "1F388": "Ballons"
+      }
+    },
+    "sumask": {
+      "template": "{name} sind wie viele?",
+      "items": {
+        "1.plus.1": [
+          "1 + 1",
+          "eins plus eins"
+        ],
+        "1.plus.2": [
+          "1 + 2",
+          "eins plus zwei"
+        ],
+        "1.plus.3": [
+          "1 + 3",
+          "eins plus drei"
+        ],
+        "1.plus.4": [
+          "1 + 4",
+          "eins plus vier"
+        ],
+        "1.plus.5": [
+          "1 + 5",
+          "eins plus fünf"
+        ],
+        "1.plus.6": [
+          "1 + 6",
+          "eins plus sechs"
+        ],
+        "1.plus.7": [
+          "1 + 7",
+          "eins plus sieben"
+        ],
+        "1.plus.8": [
+          "1 + 8",
+          "eins plus acht"
+        ],
+        "1.plus.9": [
+          "1 + 9",
+          "eins plus neun"
+        ],
+        "2.plus.1": [
+          "2 + 1",
+          "zwei plus eins"
+        ],
+        "2.plus.2": [
+          "2 + 2",
+          "zwei plus zwei"
+        ],
+        "2.plus.3": [
+          "2 + 3",
+          "zwei plus drei"
+        ],
+        "2.plus.4": [
+          "2 + 4",
+          "zwei plus vier"
+        ],
+        "2.plus.5": [
+          "2 + 5",
+          "zwei plus fünf"
+        ],
+        "2.plus.6": [
+          "2 + 6",
+          "zwei plus sechs"
+        ],
+        "2.plus.7": [
+          "2 + 7",
+          "zwei plus sieben"
+        ],
+        "2.plus.8": [
+          "2 + 8",
+          "zwei plus acht"
+        ],
+        "3.plus.1": [
+          "3 + 1",
+          "drei plus eins"
+        ],
+        "3.plus.2": [
+          "3 + 2",
+          "drei plus zwei"
+        ],
+        "3.plus.3": [
+          "3 + 3",
+          "drei plus drei"
+        ],
+        "3.plus.4": [
+          "3 + 4",
+          "drei plus vier"
+        ],
+        "3.plus.5": [
+          "3 + 5",
+          "drei plus fünf"
+        ],
+        "3.plus.6": [
+          "3 + 6",
+          "drei plus sechs"
+        ],
+        "3.plus.7": [
+          "3 + 7",
+          "drei plus sieben"
+        ],
+        "4.plus.1": [
+          "4 + 1",
+          "vier plus eins"
+        ],
+        "4.plus.2": [
+          "4 + 2",
+          "vier plus zwei"
+        ],
+        "4.plus.3": [
+          "4 + 3",
+          "vier plus drei"
+        ],
+        "4.plus.4": [
+          "4 + 4",
+          "vier plus vier"
+        ],
+        "4.plus.5": [
+          "4 + 5",
+          "vier plus fünf"
+        ],
+        "4.plus.6": [
+          "4 + 6",
+          "vier plus sechs"
+        ],
+        "5.plus.1": [
+          "5 + 1",
+          "fünf plus eins"
+        ],
+        "5.plus.2": [
+          "5 + 2",
+          "fünf plus zwei"
+        ],
+        "5.plus.3": [
+          "5 + 3",
+          "fünf plus drei"
+        ],
+        "5.plus.4": [
+          "5 + 4",
+          "fünf plus vier"
+        ],
+        "5.plus.5": [
+          "5 + 5",
+          "fünf plus fünf"
+        ],
+        "6.plus.1": [
+          "6 + 1",
+          "sechs plus eins"
+        ],
+        "6.plus.2": [
+          "6 + 2",
+          "sechs plus zwei"
+        ],
+        "6.plus.3": [
+          "6 + 3",
+          "sechs plus drei"
+        ],
+        "6.plus.4": [
+          "6 + 4",
+          "sechs plus vier"
+        ],
+        "7.plus.1": [
+          "7 + 1",
+          "sieben plus eins"
+        ],
+        "7.plus.2": [
+          "7 + 2",
+          "sieben plus zwei"
+        ],
+        "7.plus.3": [
+          "7 + 3",
+          "sieben plus drei"
+        ],
+        "8.plus.1": [
+          "8 + 1",
+          "acht plus eins"
+        ],
+        "8.plus.2": [
+          "8 + 2",
+          "acht plus zwei"
+        ],
+        "9.plus.1": [
+          "9 + 1",
+          "neun plus eins"
+        ],
+        "2.minus.1": [
+          "2 − 1",
+          "zwei minus eins"
+        ],
+        "2.minus.2": [
+          "2 − 2",
+          "zwei minus zwei"
+        ],
+        "3.minus.1": [
+          "3 − 1",
+          "drei minus eins"
+        ],
+        "3.minus.2": [
+          "3 − 2",
+          "drei minus zwei"
+        ],
+        "3.minus.3": [
+          "3 − 3",
+          "drei minus drei"
+        ],
+        "4.minus.1": [
+          "4 − 1",
+          "vier minus eins"
+        ],
+        "4.minus.2": [
+          "4 − 2",
+          "vier minus zwei"
+        ],
+        "4.minus.3": [
+          "4 − 3",
+          "vier minus drei"
+        ],
+        "4.minus.4": [
+          "4 − 4",
+          "vier minus vier"
+        ],
+        "5.minus.1": [
+          "5 − 1",
+          "fünf minus eins"
+        ],
+        "5.minus.2": [
+          "5 − 2",
+          "fünf minus zwei"
+        ],
+        "5.minus.3": [
+          "5 − 3",
+          "fünf minus drei"
+        ],
+        "5.minus.4": [
+          "5 − 4",
+          "fünf minus vier"
+        ],
+        "5.minus.5": [
+          "5 − 5",
+          "fünf minus fünf"
+        ],
+        "6.minus.1": [
+          "6 − 1",
+          "sechs minus eins"
+        ],
+        "6.minus.2": [
+          "6 − 2",
+          "sechs minus zwei"
+        ],
+        "6.minus.3": [
+          "6 − 3",
+          "sechs minus drei"
+        ],
+        "6.minus.4": [
+          "6 − 4",
+          "sechs minus vier"
+        ],
+        "6.minus.5": [
+          "6 − 5",
+          "sechs minus fünf"
+        ],
+        "6.minus.6": [
+          "6 − 6",
+          "sechs minus sechs"
+        ],
+        "7.minus.1": [
+          "7 − 1",
+          "sieben minus eins"
+        ],
+        "7.minus.2": [
+          "7 − 2",
+          "sieben minus zwei"
+        ],
+        "7.minus.3": [
+          "7 − 3",
+          "sieben minus drei"
+        ],
+        "7.minus.4": [
+          "7 − 4",
+          "sieben minus vier"
+        ],
+        "7.minus.5": [
+          "7 − 5",
+          "sieben minus fünf"
+        ],
+        "7.minus.6": [
+          "7 − 6",
+          "sieben minus sechs"
+        ],
+        "7.minus.7": [
+          "7 − 7",
+          "sieben minus sieben"
+        ],
+        "8.minus.1": [
+          "8 − 1",
+          "acht minus eins"
+        ],
+        "8.minus.2": [
+          "8 − 2",
+          "acht minus zwei"
+        ],
+        "8.minus.3": [
+          "8 − 3",
+          "acht minus drei"
+        ],
+        "8.minus.4": [
+          "8 − 4",
+          "acht minus vier"
+        ],
+        "8.minus.5": [
+          "8 − 5",
+          "acht minus fünf"
+        ],
+        "8.minus.6": [
+          "8 − 6",
+          "acht minus sechs"
+        ],
+        "8.minus.7": [
+          "8 − 7",
+          "acht minus sieben"
+        ],
+        "8.minus.8": [
+          "8 − 8",
+          "acht minus acht"
+        ],
+        "9.minus.1": [
+          "9 − 1",
+          "neun minus eins"
+        ],
+        "9.minus.2": [
+          "9 − 2",
+          "neun minus zwei"
+        ],
+        "9.minus.3": [
+          "9 − 3",
+          "neun minus drei"
+        ],
+        "9.minus.4": [
+          "9 − 4",
+          "neun minus vier"
+        ],
+        "9.minus.5": [
+          "9 − 5",
+          "neun minus fünf"
+        ],
+        "9.minus.6": [
+          "9 − 6",
+          "neun minus sechs"
+        ],
+        "9.minus.7": [
+          "9 − 7",
+          "neun minus sieben"
+        ],
+        "9.minus.8": [
+          "9 − 8",
+          "neun minus acht"
+        ],
+        "9.minus.9": [
+          "9 − 9",
+          "neun minus neun"
+        ],
+        "10.minus.1": [
+          "10 − 1",
+          "zehn minus eins"
+        ],
+        "10.minus.2": [
+          "10 − 2",
+          "zehn minus zwei"
+        ],
+        "10.minus.3": [
+          "10 − 3",
+          "zehn minus drei"
+        ],
+        "10.minus.4": [
+          "10 − 4",
+          "zehn minus vier"
+        ],
+        "10.minus.5": [
+          "10 − 5",
+          "zehn minus fünf"
+        ],
+        "10.minus.6": [
+          "10 − 6",
+          "zehn minus sechs"
+        ],
+        "10.minus.7": [
+          "10 − 7",
+          "zehn minus sieben"
+        ],
+        "10.minus.8": [
+          "10 − 8",
+          "zehn minus acht"
+        ],
+        "10.minus.9": [
+          "10 − 9",
+          "zehn minus neun"
+        ],
+        "10.minus.10": [
+          "10 − 10",
+          "zehn minus zehn"
+        ],
+        "2.mal.2": [
+          "2 × 2",
+          "zwei mal zwei"
+        ],
+        "2.mal.3": [
+          "2 × 3",
+          "zwei mal drei"
+        ],
+        "3.mal.2": [
+          "3 × 2",
+          "drei mal zwei"
+        ],
+        "3.mal.3": [
+          "3 × 3",
+          "drei mal drei"
+        ]
+      }
+    },
+    "months.info": {
+      "template": "{name}",
+      "items": {
+        "0": "Der Januar. Im Januar ist Winter.",
+        "1": "Der Februar. Im Februar ist Winter.",
+        "2": "Der März. Im März ist Frühling.",
+        "3": "Der April. Im April ist Frühling.",
+        "4": "Der Mai. Im Mai ist Frühling.",
+        "5": "Der Juni. Im Juni ist Sommer.",
+        "6": "Der Juli. Im Juli ist Sommer.",
+        "7": "Der August. Im August ist Sommer.",
+        "8": "Der September. Im September ist Herbst.",
+        "9": "Der Oktober. Im Oktober ist Herbst.",
+        "10": "Der November. Im November ist Herbst.",
+        "11": "Der Dezember. Im Dezember ist Winter."
+      }
+    },
+    "months.now": {
+      "template": "{name}",
+      "items": {
+        "0": "Jetzt ist Januar.",
+        "1": "Jetzt ist Februar.",
+        "2": "Jetzt ist März.",
+        "3": "Jetzt ist April.",
+        "4": "Jetzt ist Mai.",
+        "5": "Jetzt ist Juni.",
+        "6": "Jetzt ist Juli.",
+        "7": "Jetzt ist August.",
+        "8": "Jetzt ist September.",
+        "9": "Jetzt ist Oktober.",
+        "10": "Jetzt ist November.",
+        "11": "Jetzt ist Dezember."
+      }
+    },
+    "months.find": {
+      "template": "{name}",
+      "items": {
+        "0": "Tippe auf den Januar.",
+        "1": "Tippe auf den Februar.",
+        "2": "Tippe auf den März.",
+        "3": "Tippe auf den April.",
+        "4": "Tippe auf den Mai.",
+        "5": "Tippe auf den Juni.",
+        "6": "Tippe auf den Juli.",
+        "7": "Tippe auf den August.",
+        "8": "Tippe auf den September.",
+        "9": "Tippe auf den Oktober.",
+        "10": "Tippe auf den November.",
+        "11": "Tippe auf den Dezember."
+      }
+    },
+    "months.after": {
+      "template": "{name}",
+      "items": {
+        "0": "Welcher Monat kommt nach dem Januar?",
+        "1": "Welcher Monat kommt nach dem Februar?",
+        "2": "Welcher Monat kommt nach dem März?",
+        "3": "Welcher Monat kommt nach dem April?",
+        "4": "Welcher Monat kommt nach dem Mai?",
+        "5": "Welcher Monat kommt nach dem Juni?",
+        "6": "Welcher Monat kommt nach dem Juli?",
+        "7": "Welcher Monat kommt nach dem August?",
+        "8": "Welcher Monat kommt nach dem September?",
+        "9": "Welcher Monat kommt nach dem Oktober?",
+        "10": "Welcher Monat kommt nach dem November?",
+        "11": "Welcher Monat kommt nach dem Dezember?"
+      }
+    },
+    "months.before": {
+      "template": "{name}",
+      "items": {
+        "0": "Welcher Monat kommt vor dem Januar?",
+        "1": "Welcher Monat kommt vor dem Februar?",
+        "2": "Welcher Monat kommt vor dem März?",
+        "3": "Welcher Monat kommt vor dem April?",
+        "4": "Welcher Monat kommt vor dem Mai?",
+        "5": "Welcher Monat kommt vor dem Juni?",
+        "6": "Welcher Monat kommt vor dem Juli?",
+        "7": "Welcher Monat kommt vor dem August?",
+        "8": "Welcher Monat kommt vor dem September?",
+        "9": "Welcher Monat kommt vor dem Oktober?",
+        "10": "Welcher Monat kommt vor dem November?",
+        "11": "Welcher Monat kommt vor dem Dezember?"
+      }
+    },
+    "months.name": {
+      "template": "{name}",
+      "items": {
+        "0": "Januar.",
+        "1": "Februar.",
+        "2": "März.",
+        "3": "April.",
+        "4": "Mai.",
+        "5": "Juni.",
+        "6": "Juli.",
+        "7": "August.",
+        "8": "September.",
+        "9": "Oktober.",
+        "10": "November.",
+        "11": "Dezember."
+      }
+    },
+    "notes.ask": {
+      "template": "Spiel das {name}.",
+      "items": {
+        "C": [
+          "C",
+          "Zeh"
+        ],
+        "D": [
+          "D",
+          "De"
+        ],
+        "E": [
+          "E",
+          "E"
+        ],
+        "F": [
+          "F",
+          "Eff"
+        ],
+        "G": [
+          "G",
+          "Ge"
+        ],
+        "A": [
+          "A",
+          "A"
+        ],
+        "H": [
+          "H",
+          "Ha"
+        ]
+      }
+    },
+    "notes.say": {
+      "template": "{name}.",
+      "items": {
+        "C": [
+          "C",
+          "Zeh"
+        ],
+        "D": [
+          "D",
+          "De"
+        ],
+        "E": [
+          "E",
+          "E"
+        ],
+        "F": [
+          "F",
+          "Eff"
+        ],
+        "G": [
+          "G",
+          "Ge"
+        ],
+        "A": [
+          "A",
+          "A"
+        ],
+        "H": [
+          "H",
+          "Ha"
+        ]
+      }
+    }
+  }
+}

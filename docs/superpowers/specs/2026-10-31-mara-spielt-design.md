@@ -55,7 +55,7 @@ The three goals carry equal weight:
 | Language | TypeScript (strict) | Safe refactoring as games grow |
 | UI | Svelte 5 | Small runtime, easy component-level animation |
 | Drawing games | Canvas 2D for painting and fill; SVG for outlines and line art | Flood fill needs pixels; outlines scale crisply |
-| Audio | Pre-generated speech clips plus Web Audio for jingles; Web Speech API as fallback | Browser voices vary wildly and are often missing on Linux |
+| Audio | Pre-generated speech clips plus Web Audio for jingles. No browser (Web Speech) fallback voice: a missing or blocked clip is silent | Browser voices vary wildly and are often missing on Linux |
 | TTS generation | **Piper TTS** (open, offline, German voice e.g. `de_DE-thorsten-medium`), run by a build-time script | Consistent quality, works offline, no API keys |
 | Storage | `localStorage` (versioned JSON) | No backend; enough for profiles and progress |
 | Tests | Vitest for logic, Playwright smoke tests for each game | |
@@ -118,7 +118,7 @@ The `api` passed to each game provides `speak`, `jingle`, `awardStar`, `saveProg
   - Example words must start with the letter's **plain sound**. Avoid "Ei", "Eule", "Schaf" and "Chamäleon" for E, S and C. For C, Q, X and Y use the best available words such as "Clown", "Qualle", "Xylofon" and "Yak", and accept that these are imperfect.
 - **Keyboard:** input is matched by the typed **character** (`KeyboardEvent.key`), not by key position, so it works on any layout. The on-screen keyboard shows the **German QWERTZ** layout.
   - *Future (not in the first build):* with more languages, the on-screen layout becomes a parent setting that defaults to the most common layout for that language (e.g. QWERTY for English, AZERTY for French). The code keeps layouts as data (`content/keyboard-layouts/`) to prepare for this.
-- **Hints are composed:** sentences like "Das war das M. Das A ist hier." are joined at runtime from short clips ("Das war das" + "M" + …) through a queued audio player. Generated audio files are committed to the repo, so CI does not need Piper.
+- **Whole sentences per clip; separate sentences may be separate clips (rule refined 2026-11-01):** a split is allowed only at a sentence boundary, never inside a sentence. Stitched fragments sounded choppy, so every sentence is one pre-rendered clip; a sentence that repeats across many outputs ("Schau, es leuchtet!" = `hint.glow`) is its own clip and is chained as a second key, e.g. `speak(['answerhint.5', 'hint.glow'])`. Prefer short one-sentence templates chained as several keys over multi-sentence templates. Templates live in `locales/<lang>/sentences.json`; clips exist per letter (`ask`, `ask_small`, `hint`, `balloon`) and per example word (`intro`, `win` with built-in praise). Hints therefore name the target letter, not the wrongly pressed one. Isolated letter sounds ("Mmmh") are not part of the sentences because Piper renders them as letter names; they are evaluated separately in a sound lab. Generated audio files are committed to the repo, so CI does not need Piper.
 - **Accidentally leaving (best effort):** auto-save after every action, a `beforeunload` confirm, `preventDefault` on keys that navigate the page (Backspace, F5 where allowed) and an optional fullscreen button. OS shortcuts like Alt+F4 can't be blocked, so this is accepted.
 
 ## 6. Games
@@ -156,12 +156,16 @@ All games share these behaviours:
 - **Look:** soft rounded shapes, big friendly icons, gentle motion and a high-contrast focus. Uses a single rounded, legible font that the build hosts itself.
 - **Start:** the profile picker shows avatar tiles. After that comes the **home screen**: a grid of large game tiles. Hovering a tile speaks its name; clicking opens the game's level picker (levels shown as 1–4 stars or sizes, not text).
 - **Viewport fit:** every game renders inside a stage that scales to fill the window with no scrolling. Click targets are at least about 64 px. An optional fullscreen button is included.
+- **One voice at a time (architectural rule):** all speech goes through a single speaker (module-level state shared by every audio instance). Starting any clip first stops the current one, and a generation counter stops stale sequences from continuing. Labels speak on real pointer movement or keyboard focus only, never on a pointer that merely appears under a stationary mouse, and a click stops the label. Clips play through Web Audio, so `stop()` is immediate.
+- **Captions (user requirement):** every spoken text is also shown on screen at a fixed, readable place (top band next to the back button), as a pill that stays at least long enough to read, even when a clip is missing. The shown text uses the proper spelling ("Em"), while the voice may get a phonetic respelling ("Emm"). Screen readers ignore the caption (the voice already speaks it).
+- **Audio rollout rule (user decision):** audio for new games is not rendered until the existing audio is approved. New games add their texts first (shown as captions, silent), and the clips are rendered in one pass at the end (`generate_speech.py --texts-only` refreshes only the texts).
 - **Sound:** speech plus soft jingles. A mute toggle is in the parent area. Background music is off by default (Claude's call).
 
 ## 9. Profiles, save, export
 
 - There are no accounts. Multiple profiles can exist per browser, each with a **name** (typed by an adult, display-only, never spoken) and an **avatar** picture.
 - Each profile saves: stars, stickers, unlocked items, the highest level reached per game, resumable game state (colouring, beads, puzzle) and the gallery.
+- **Consent (added by the user):** on first visit a parent is asked whether data may be saved in the browser. Only functional storage is used (profiles, progress, settings, and the consent flag itself). **Agreeing** is remembered and not asked again. **Declining** still allows playing, but everything stays in memory and nothing is written; the question comes back on the next visit. The parent area can **revoke** consent, which deletes all saved data, and can grant it later.
 - **Export/Import:** the parent area downloads a JSON file and can import it on another device. The file carries a schema version so it can be migrated.
 - **Parent area:** reached by holding a lock button for 3 seconds. It contains the theme, sound, language (later), profile management, export/import, the fullscreen option and image credits.
 

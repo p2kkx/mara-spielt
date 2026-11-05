@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Audio-Test</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  section { border: 1px solid #ccc; border-radius: .6rem; padding: .8rem 1rem; margin-bottom: 1rem; }
+  button { font-size: 1.1rem; padding: .4rem 1rem; }
+  code { background: #eee; padding: 0 .3rem; }
+</style>
+</head>
+<body>
+<h1>Audio-Test (Erwachsene)</h1>
+<p>Dieselbe Datei auf vier Arten abgespielt. Sag, bei welchen die Doppel-Stimme auftritt.</p>
+
+<section>
+  <h2>A) Nur ein Player-Element</h2>
+  <audio controls src="../audio-lab/thorsten-high/satz.ogg"></audio>
+</section>
+
+<section>
+  <h2>B) Knopf → <code>new Audio().play()</code> (so spielt die Seite)</h2>
+  <button id="b">▶ Abspielen</button>
+</section>
+
+<section>
+  <h2>C) Knopf → Web Audio (<code>decodeAudioData</code>)</h2>
+  <button id="c">▶ Abspielen</button>
+</section>
+
+<section>
+  <h2>D) Satz aus 5 Einzel-Clips der echten Sprachausgabe nacheinander</h2>
+  <button id="d">▶ „Das ist das Em. Mmm wie Maus.“</button>
+</section>
+
+<script>
+  const url = '../audio-lab/thorsten-high/satz.ogg'
+  document.getElementById('b').onclick = () => new Audio(url).play()
+
+  document.getElementById('c').onclick = async () => {
+    const ctx = new AudioContext()
+    const buf = await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer())
+    const src = ctx.createBufferSource()
+    src.buffer = buf
+    src.connect(ctx.destination)
+    src.start()
+  }
+
+  document.getElementById('d').onclick = async () => {
+    for (const k of ['phrase.this_is_the', 'letter.M.name', 'letter.M.sound', 'phrase.as_in', 'word.Maus']) {
+      const a = new Audio(`../audio/de/${k}.ogg`)
+      await new Promise((resolve) => { a.onended = resolve; a.onerror = resolve; a.play().catch(resolve) })
+    }
+  }
+</script>
+</body>
+</html>

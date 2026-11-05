@@ -1,0 +1,47 @@
+:root {
+  --ink: #3b2f4a;
+  /* surfaces (cards, tiles, captions) and text drawn straight on the stage background */
+  --card: #fff;
+  --on-bg: var(--ink);
+  --radius: 48px;
+  font-family: 'Fredoka', system-ui, sans-serif;
+}
+:root[data-theme='pink'] {
+  --brand: #ff5fa2;
+  --brand-soft: #ffd6e8;
+  --bg: #fff5fa;
+}
+:root[data-theme='blue'] {
+  --brand: #5ec8f2;
+  --brand-soft: #cfefff;
+  --bg: #f3fbff;
+}
+/* Dark colours: the background goes dark, cards stay light so pictures, letters and captions keep high contrast. */
+:root[data-dark='true'] {
+  --bg: #241d31;
+  --frame: #15111d;
+  --card: #f1ebf6;
+  --on-bg: #f6f1fb;
+  color-scheme: dark;
+}
+html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); }
+button { font: inherit; color: var(--ink); border: 0; cursor: pointer; }
+button:focus-visible { outline: 8px solid var(--ink); outline-offset: 4px; }
+
+.tile {
+  width: 320px;
+  height: 320px;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 10px 0 var(--brand);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 36px;
+  transition: transform 0.12s;
+}
+.tile:hover, .tile:focus-visible { transform: scale(1.06); }
+.tile img { width: 190px; height: 190px; }
+.glow { box-shadow: 0 0 0 10px #ffd84a, 0 10px 0 var(--brand); }

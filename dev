@@ -1,0 +1,11 @@
+#!/bin/sh
+# Run any command inside the dev container, e.g. ./dev npm test
+#   ./dev serve    start the dev server on http://localhost:5173/mara-spielt/
+#   ./dev          open a shell
+export UID="$(id -u)" GID="$(id -g)"
+if [ "$#" -eq 0 ]; then set -- bash; fi
+if [ "$1" = serve ]; then
+  shift
+  exec docker compose --progress quiet run --rm --service-ports dev npm run dev -- "$@"
+fi
+exec docker compose --progress quiet run --rm dev "$@"

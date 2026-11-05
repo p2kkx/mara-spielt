@@ -1,0 +1,266 @@
+# Image attribution
+
+Pictures are from [OpenMoji](https://openmoji.org/) – the open-source emoji and icon project.
+License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
+Files in `openmoji/` (named by Unicode hex code):
+
+- `0030-FE0F-20E3.svg` – keycap 0
+- `0031-FE0F-20E3.svg` – keycap 1
+- `0032-FE0F-20E3.svg` – keycap 2
+- `0033-FE0F-20E3.svg` – keycap 3
+- `0034-FE0F-20E3.svg` – keycap 4
+- `0035-FE0F-20E3.svg` – keycap 5
+- `0036-FE0F-20E3.svg` – keycap 6
+- `0037-FE0F-20E3.svg` – keycap 7
+- `0038-FE0F-20E3.svg` – keycap 8
+- `0039-FE0F-20E3.svg` – keycap 9
+- `1F0CF.svg` – joker
+- `1F308.svg` – rainbow
+- `1F30A.svg` – water wave
+- `1F30B.svg` – volcano
+- `1F319.svg` – crescent moon
+- `1F31E.svg` – sun with face
+- `1F31F.svg` – colouring picture
+- `1F331.svg` – seedling
+- `1F333.svg` – deciduous tree
+- `1F337.svg` – tulip
+- `1F338.svg` – cherry blossom
+- `1F339.svg` – rose
+- `1F33B.svg` – sunflower
+- `1F33D.svg` – Mais
+- `1F33E.svg` – sheaf of rice
+- `1F342.svg` – fallen leaf
+- `1F344.svg` – mushroom
+- `1F345.svg` – tomato
+- `1F347.svg` – Trauben
+- `1F348.svg` – melon
+- `1F349.svg` – watermelon
+- `1F34A.svg` – tangerine
+- `1F34B.svg` – lemon
+- `1F34C.svg` – banana
+- `1F34D.svg` – pineapple
+- `1F34E.svg` – red apple
+- `1F350.svg` – Birne
+- `1F352.svg` – Kirsche
+- `1F353.svg` – strawberry
+- `1F355.svg` – pizza
+- `1F35D.svg` – spaghetti
+- `1F35E.svg` – Brot
+- `1F366.svg` – colouring picture
+- `1F36A.svg` – cookie
+- `1F370.svg` – cake
+- `1F375.svg` – teacup
+- `1F381.svg` – gift
+- `1F382.svg` – birthday cake
+- `1F388.svg` – balloon
+- `1F3A8.svg` – artist palette
+- `1F3A9.svg` – Hut
+- `1F3AF.svg` – bullseye
+- `1F3B4.svg` – flower playing cards
+- `1F3B5.svg` – musical note
+- `1F3B6.svg` – musical notes
+- `1F3B8.svg` – guitar
+- `1F3B9.svg` – musical keyboard
+- `1F3BB.svg` – violin
+- `1F3BC.svg` – musical score
+- `1F3C1.svg` – chequered flag
+- `1F3C6.svg` – trophy
+- `1F3DD.svg` – desert island
+- `1F3E0.svg` – house
+- `1F3F0.svg` – colouring picture
+- `1F404.svg` – colouring category
+- `1F405.svg` – tiger
+- `1F407.svg` – rabbit
+- `1F409.svg` – dragon
+- `1F40A.svg` – Krokodil
+- `1F40C.svg` – snail
+- `1F40D.svg` – snake
+- `1F411.svg` – colouring picture
+- `1F412.svg` – monkey
+- `1F413.svg` – Hahn
+- `1F414.svg` – chicken
+- `1F415.svg` – dog
+- `1F418.svg` – elephant
+- `1F419.svg` – colouring picture
+- `1F41D.svg` – honeybee
+- `1F41F.svg` – fish
+- `1F420.svg` – tropical fish
+- `1F422.svg` – colouring picture
+- `1F423.svg` – hatching chick
+- `1F425.svg` – front-facing baby chick
+- `1F426.svg` – bird
+- `1F427.svg` – penguin
+- `1F42B.svg` – Kamel
+- `1F42C.svg` – colouring picture
+- `1F42D.svg` – mouse face
+- `1F42E.svg` – cow face
+- `1F430.svg` – rabbit face
+- `1F431.svg` – cat face
+- `1F433.svg` – spouting whale
+- `1F434.svg` – colouring picture
+- `1F436.svg` – dog face
+- `1F437.svg` – colouring picture
+- `1F438.svg` – frog
+- `1F43A.svg` – wolf
+- `1F43B.svg` – bear
+- `1F43B-200D-2744-FE0F.svg` – Eisbär
+- `1F43C.svg` – panda
+- `1F440.svg` – eyes
+- `1F442.svg` – ear
+- `1F443.svg` – nose
+- `1F446.svg` – backhand index pointing up
+- `1F448.svg` – backhand index pointing left
+- `1F449.svg` – backhand index pointing right
+- `1F451.svg` – crown
+- `1F453.svg` – Brille
+- `1F456.svg` – jeans
+- `1F465.svg` – busts in silhouette
+- `1F466.svg` – boy
+- `1F475.svg` – old woman
+- `1F478.svg` – princess
+- `1F47C.svg` – baby angel
+- `1F47D.svg` – colouring picture
+- `1F48E.svg` – gem stone
+- `1F4A1.svg` – light bulb
+- `1F4A6.svg` – sweat droplets
+- `1F4A7.svg` – droplet
+- `1F4A8.svg` – dashing away
+- `1F4AB.svg` – dizzy
+- `1F4C5.svg` – calendar
+- `1F4C6.svg` – tear-off calendar
+- `1F4CC.svg` – pushpin
+- `1F4CF.svg` – straight ruler
+- `1F4D6.svg` – Buch
+- `1F4E6.svg` – package
+- `1F4F1.svg` – Telefon
+- `1F4FF.svg` – prayer beads
+- `1F501.svg` – repeat button
+- `1F504.svg` – counterclockwise arrows
+- `1F50A.svg` – speaker high volume
+- `1F50D.svg` – magnifying glass
+- `1F511.svg` – Schlüssel
+- `1F512.svg` – lock
+- `1F514.svg` – bell
+- `1F51F.svg` – keycap 10
+- `1F520.svg` – input latin uppercase
+- `1F522.svg` – input numbers
+- `1F524.svg` – input latin letters
+- `1F525.svg` – fire
+- `1F534.svg` – red circle
+- `1F535.svg` – blue circle
+- `1F550.svg` – clock 1 o'clock
+- `1F551.svg` – clock 2 o'clock
+- `1F552.svg` – clock 3 o'clock
+- `1F553.svg` – clock 4 o'clock
+- `1F554.svg` – clock 5 o'clock
+- `1F555.svg` – clock 6 o'clock
+- `1F556.svg` – clock 7 o'clock
+- `1F557.svg` – clock 8 o'clock
+- `1F558.svg` – clock 9 o'clock
+- `1F559.svg` – clock 10 o'clock
+- `1F55A.svg` – clock 11 o'clock
+- `1F55B.svg` – clock 12 o'clock
+- `1F55C.svg` – clock 1:30
+- `1F55D.svg` – clock 2:30
+- `1F55E.svg` – clock 3:30
+- `1F55F.svg` – clock 4:30
+- `1F560.svg` – clock 5:30
+- `1F561.svg` – clock 6:30
+- `1F562.svg` – clock 7:30
+- `1F563.svg` – clock 8:30
+- `1F564.svg` – clock 9:30
+- `1F565.svg` – clock 10:30
+- `1F566.svg` – clock 11:30
+- `1F567.svg` – clock 12:30
+- `1F56F.svg` – Kerze
+- `1F58C.svg` – paintbrush
+- `1F5B1.svg` – computer mouse
+- `1F5D1.svg` – wastebasket
+- `1F680.svg` – rocket
+- `1F681.svg` – Hubschrauber
+- `1F686.svg` – train
+- `1F68C.svg` – bus
+- `1F692.svg` – colouring picture
+- `1F693.svg` – colouring picture
+- `1F697.svg` – car
+- `1F69A.svg` – delivery truck
+- `1F69C.svg` – tractor
+- `1F6A2.svg` – Schiff
+- `1F6B2.svg` – Fahrrad
+- `1F6BF.svg` – shower
+- `1F6CE.svg` – bellhop bell
+- `1F6E2.svg` – oil drum
+- `1F6F8.svg` – flying saucer
+- `1F7E1.svg` – yellow circle
+- `1F7E3.svg` – purple circle
+- `1F7E5.svg` – red square
+- `1F7E6.svg` – blue square
+- `1F921.svg` – clown face
+- `1F944.svg` – spoon
+- `1F952.svg` – cucumber
+- `1F955.svg` – Karotte
+- `1F957.svg` – green salad
+- `1F95A.svg` – egg
+- `1F968.svg` – Brezel
+- `1F980.svg` – colouring picture
+- `1F981.svg` – lion
+- `1F984.svg` – unicorn
+- `1F986.svg` – duck
+- `1F988.svg` – colouring picture
+- `1F989.svg` – owl
+- `1F98A.svg` – fox
+- `1F98B.svg` – butterfly
+- `1F98D.svg` – Gorilla
+- `1F98F.svg` – rhinoceros
+- `1F992.svg` – giraffe
+- `1F993.svg` – zebra
+- `1F994.svg` – hedgehog
+- `1F995.svg` – sauropod
+- `1F996.svg` – colouring picture
+- `1F998.svg` – Känguru
+- `1F99C.svg` – Papagei
+- `1F9A7.svg` – Orang-Utan
+- `1F9B7.svg` – tooth
+- `1F9C0.svg` – Käse
+- `1F9DA.svg` – colouring picture
+- `1F9E5.svg` – coat
+- `1F9E9.svg` – puzzle piece
+- `1F9ED.svg` – compass
+- `1F9EE.svg` – abacus
+- `1F9F1.svg` – brick
+- `1FA80.svg` – yo-yo
+- `1FA88.svg` – flute
+- `1FA90.svg` – ringed planet
+- `1FAA3.svg` – bucket
+- `1FAA8.svg` – rock
+- `1FABC.svg` – jellyfish
+- `2194.svg` – left-right arrow
+- `2328.svg` – keyboard
+- `23F0.svg` – alarm clock
+- `23F3.svg` – hourglass not done
+- `23F9.svg` – stop button
+- `25B6.svg` – play button
+- `2600.svg` – sun
+- `2601.svg` – cloud
+- `2602.svg` – Schirm
+- `2696.svg` – balance scale
+- `2699.svg` – gear
+- `26BD.svg` – soccer ball
+- `26F5.svg` – sailboat
+- `26FA.svg` – Zelt
+- `2702.svg` – Schere
+- `2705.svg` – check mark
+- `2708.svg` – Flugzeug
+- `270B.svg` – raised hand
+- `2744.svg` – snowflake
+- `2753.svg` – red question mark
+- `2764.svg` – red heart
+- `2795.svg` – plus
+- `2796.svg` – minus
+- `27A1.svg` – right arrow
+- `2B05.svg` – left arrow
+- `2B06.svg` – up arrow
+- `2B07.svg` – down arrow
+- `2B22.svg` – black hexagon
+- `2B50.svg` – star
