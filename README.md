@@ -56,6 +56,15 @@ Docker and git. Nothing else is installed on the host; all tooling runs in a con
 
 Handy URLs while developing (add after `#`): `#/check-sounds` reviews all speech clips with J/N keys and prints a report; `#/check-sounds?only=ask.,hint.` reviews only some. Games accept `?seed=1` (repeatable randomness) in the query string, before the `#`. More: `?motif=letter-S` (pricking), `?today=2026-11-01` (calendar), `?hintMs=1500` (puzzle tip delay), `?celebration=jelly` (force one win animation: burst, rain, balloons, rings, pop, rocket, hop, tumble, ducks, dance, jelly, splash), and for the play timer `?timerSec=`, `warnSec=`, `graceSec=`, `freeGraceSec=`, `settleSec=`.
 
+## Content gallery (local only)
+
+`./dev serve`, then open http://localhost:5173/mara-spielt/gallery.html. It shows all pictures of Ausmalen, Puzzle, Bügelperlen and Prickeln, each game on its own tab. Per picture you can switch it on or off (off pictures are not offered in the game; if everything is off, the game uses all of them), delete added ones, and add new ones (file picker or drag and drop). Letters, digits and clocks stay always on and are not shown.
+
+- On/off state: `src/content/gallery.json` (lists of switched-off ids, committed).
+- Added pictures are plain files in committed folders: `src/content/coloring-own/` (SVG or PNG, black lines on white or transparent; shown as the category "Meine Bilder"), `src/content/puzzle/` (jpg, png, webp; `?picture=own/<file>` opens one), `src/content/beads/` (`.irb`, checked before saving).
+- Adding new Prickeln shapes is not supported yet; shapes can only be switched on or off.
+- The page and its write API (`/__gallery/...`) exist only on the dev server (`apply: 'serve'` in `vite.config.ts`, code in `src/dev/`); `vite build` contains neither. Writes are accepted only from this machine (loopback; inside the container also the Docker bridge) and only for `localhost` host names.
+
 ## Colours
 
 The parent area sets the colour (pink or blue) and dark colours: Hell, Dunkel, or Wie das Gerät (follows the device's dark setting). In the dark look only the background turns dark; cards, tiles and captions stay light. Use `var(--card)` (not `#fff`) for new card surfaces and `var(--on-bg)` for text drawn straight on the stage.

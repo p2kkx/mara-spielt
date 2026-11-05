@@ -67,8 +67,10 @@
   async function findIdenticalPieces() {
     ready = false
     const shown = picture
-    const canvas = shown.id.startsWith('own/') ? await rasterizeImage(shown.url, BOARD.w, 'cover') : await rasterizeSvg(shown.url, BOARD.w)
+    const own = shown.id.startsWith('own/')
+    const canvas = own ? await rasterizeImage(shown.url, BOARD.w, 'cover') : await rasterizeSvg(shown.url, BOARD.w)
     if (!alive || shown !== picture) return
+    if (own) picture = { ...shown, url: canvas.toDataURL('image/png') } // shown as the square the pieces are cut from
     const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data
     const signatures = Array.from({ length: count }, (_, slot) => {
       const r = slotRect(spec, slot)
