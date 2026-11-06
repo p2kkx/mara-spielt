@@ -16,4 +16,3 @@ pages:
     paths: [dist]
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_COMMIT_BRANCH == "feat/plan-1"
