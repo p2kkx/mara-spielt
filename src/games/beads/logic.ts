@@ -1,3 +1,4 @@
+import { filterOn } from '../../content/gallery'
 import { thingKey } from '../shared/thingSpeech'
 import { praiseKey } from '../shared/praise'
 import bigTemplates from './templates.generated.json'
@@ -8,9 +9,10 @@ export type Board = Cell[][]
 /**
  * `kind`: 'picture' (default), 'glyph' (letters and digits), 'time' (clocks) or 'imported' (.irb
  * files); the game picks the kind first, so pictures are not drowned by 36 glyphs.
+ * `file`: the .irb file name of an imported pattern.
  * `palette`: own colours (symbol -> hex) of an imported pattern; otherwise the codes are COLORS keys.
  */
-export interface Template { name: string; rows: string[]; kind?: 'picture' | 'glyph' | 'time' | 'imported'; palette?: Record<string, string> }
+export interface Template { name: string; rows: string[]; kind?: 'picture' | 'glyph' | 'time' | 'imported'; palette?: Record<string, string>; file?: string }
 export interface LevelSpec { size: number; template: boolean; hint: 'marks' | 'preview' | 'none'; tint?: boolean }
 
 /** Bead colour codes (used in the template drawings) and their colours. */
@@ -70,7 +72,7 @@ export const IMPORTED: Template[] = Object.entries(irbFiles).sort(([a], [b]) => 
     const p = parseIrb(text)
     for (const w of p.warnings) console.warn(`[beads] ${path}: ${w}`)
     const name = p.meta.title || path.split('/').pop()!.replace(/\.irb$/, '')
-    return [{ name, rows: p.grid, kind: 'imported' as const, palette: Object.fromEntries(p.palette.map((c) => [c.symbol, c.hex])) }]
+    return [{ name, rows: p.grid, kind: 'imported' as const, file: path.split('/').pop()!, palette: Object.fromEntries(p.palette.map((c) => [c.symbol, c.hex])) }]
   } catch (e) {
     console.warn(`[beads] ${path} skipped:`, e)
     return []
@@ -158,8 +160,12 @@ export function nextTemplate(level: number, rng: () => number, previous?: number
   const all = TEMPLATES[level]
   const kinds = [...new Set(all.map((t) => t.kind ?? 'picture'))]
   const kind = kinds[Math.floor(rng() * kinds.length)]
-  const choices = all.map((_, i) => i).filter((i) => i !== previous && (all[i].kind ?? 'picture') === kind)
-  return choices[Math.floor(rng() * choices.length)]
+  const ofKind = all.map((_, i) => i).filter((i) => (all[i].kind ?? 'picture') === kind)
+  // Pictures and imported patterns can be switched off in the gallery; glyphs and clocks always stay on.
+  const on = kind === 'picture' || kind === 'imported' ? filterOn('beads', ofKind, (i) => all[i].name) : ofKind
+  const choices = on.filter((i) => i !== previous)
+  const pool = choices.length > 0 ? choices : on
+  return pool[Math.floor(rng() * pool.length)]
 }
 
 /* Texts only until the audio is approved. */

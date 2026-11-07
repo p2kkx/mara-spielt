@@ -68,11 +68,18 @@ const captionTexts: Record<string, string> = bundledTexts
 const captions = createCaptionController((t) => { captionState.text = t }, () => captionTexts)
 
 /** All speech goes through here so the spoken text is always shown on screen too. */
+let speaking: { id: string; done: Promise<void> } | null = null
 export const speech = {
   speak(keys: string[]): Promise<void> {
     const done = audio.speak(keys)
     captions.show(keys, done)
+    speaking = { id: keys.join('|'), done }
+    void done.then(() => { if (speaking?.done === done) speaking = null })
     return done
+  },
+  /** True while exactly these keys are being read aloud. */
+  isSpeaking(keys: string[]): boolean {
+    return speaking?.id === keys.join('|')
   },
   stop(): void {
     captions.hide()
