@@ -38,9 +38,12 @@ export interface AudioDeps {
  */
 let generation = 0
 let activeVoice: ClipHandle | null = null
+/** The speech sequence that is sounding right now: asking for the very same one again must not restart it. */
+let current: { id: string; done: Promise<void> } | null = null
 
 function silence(): void {
   generation++
+  current = null
   activeVoice?.stop()
   activeVoice = null
 }
@@ -69,18 +72,25 @@ export function createAudio(deps: AudioDeps): AudioService {
     jingle(name) {
       if (!muted) deps.synth(name)
     },
-    async speak(keys) {
+    speak(keys) {
+      const id = keys.join('|')
+      if (!muted && current?.id === id) return current.done
       silence()
-      if (muted) return
+      if (muted) return Promise.resolve()
       const mine = generation
       deps.preload?.(keys.map(clipUrl))
-      for (const key of keys) {
-        if (mine !== generation) return
-        const result = await startClip(deps, clipUrl(key)).finished
-        if (mine !== generation) return
-        // A missing or blocked clip is skipped silently: never a second (browser) voice.
-        if (result === 'missing') console.warn(`[audio] clip missing or blocked: ${key}`)
-      }
+      const done = (async () => {
+        for (const key of keys) {
+          if (mine !== generation) return
+          const result = await startClip(deps, clipUrl(key)).finished
+          if (mine !== generation) return
+          // A missing or blocked clip is skipped silently: never a second (browser) voice.
+          if (result === 'missing') console.warn(`[audio] clip missing or blocked: ${key}`)
+        }
+      })()
+      current = { id, done }
+      void done.then(() => { if (current?.done === done) current = null })
+      return done
     },
   }
 }

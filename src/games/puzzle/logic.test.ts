@@ -116,6 +116,7 @@ describe('completion', () => {
 
   it('completion speech is a praise clip then the "M wie Maus" sentence', () => {
     expect(completionSpeech('Maus', () => 0)).toEqual(['praise.1', 'intro.Maus'])
+    expect(completionSpeech(undefined, () => 0)).toEqual(['praise.1'])
   })
 })
 

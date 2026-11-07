@@ -23,3 +23,26 @@ export async function rasterizeSvg(url: string, size: number, edit?: (svg: SVGSV
     URL.revokeObjectURL(objectUrl)
   }
 }
+
+/**
+ * Renders a raster image (png, jpg, webp) onto a square canvas. 'cover' crops the middle (photos for
+ * puzzles); 'contain' keeps the whole image on a white background (line drawings).
+ */
+export async function rasterizeImage(url: string, size: number, fit: 'cover' | 'contain'): Promise<HTMLCanvasElement> {
+  const image = new Image()
+  image.src = url
+  await image.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = size
+  canvas.height = size
+  const ctx = canvas.getContext('2d')!
+  const scale = (fit === 'cover' ? Math.max : Math.min)(size / image.naturalWidth, size / image.naturalHeight)
+  const w = image.naturalWidth * scale
+  const h = image.naturalHeight * scale
+  if (fit === 'contain') {
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, size, size)
+  }
+  ctx.drawImage(image, (size - w) / 2, (size - h) / 2, w, h)
+  return canvas
+}

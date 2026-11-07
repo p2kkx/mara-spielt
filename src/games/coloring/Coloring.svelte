@@ -1,14 +1,14 @@
 <script lang="ts">
   import { praiseKey } from '../shared/praise'
   import { onDestroy, onMount, untrack } from 'svelte'
-  import categories from '../../content/coloring.json'
   import { spokenText } from '../../core/i18n/i18n'
   import { img } from '../../core/img'
-  import { rasterizeSvg } from '../../core/svgImage'
+  import { rasterizeImage, rasterizeSvg } from '../../core/svgImage'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
   import { dilate, fillSmart } from './fill'
+  import { CATEGORIES as categories, ownUrl } from './pictures'
   import { isPngDataUrl } from './saved'
 
   let { level, api }: { level: number; api: GameApi } = $props()
@@ -53,8 +53,10 @@
   async function loadPicture(restore?: string) {
     ready = false
     const hex = picture
-    const raster = testSvg
-      ? await rasterizeSvg(testSvg, SIZE)
+    /** A page given by `?svg=` or added by the parents (black on white) instead of an OpenMoji picture. */
+    const page = testSvg ?? ownUrl(hex)
+    const raster = page
+      ? /\.svg(\?|$)/.test(page) ? await rasterizeSvg(page, SIZE) : await rasterizeImage(page, SIZE, 'contain')
       : await rasterizeSvg(img(hex), SIZE, (svg) => {
           for (const el of [...svg.children]) if (el.tagName === 'g' && el.id !== 'line') el.remove()
         })
@@ -62,11 +64,12 @@
     const lctx = lines.getContext('2d', { willReadFrequently: true })!
     lctx.clearRect(0, 0, SIZE, SIZE)
     lctx.drawImage(raster, 0, 0)
-    if (testSvg) {
+    if (page) {
       // Black on white: dark becomes the line, white becomes see-through.
       const px = lctx.getImageData(0, 0, SIZE, SIZE)
       for (let i = 0; i < px.data.length; i += 4) {
-        const lum = (px.data[i] + px.data[i + 1] + px.data[i + 2]) / 3
+        const opacity = px.data[i + 3] / 255 // see-through counts as white
+        const lum = ((px.data[i] + px.data[i + 1] + px.data[i + 2]) / 3) * opacity + 255 * (1 - opacity)
         px.data[i] = px.data[i + 1] = px.data[i + 2] = 0
         px.data[i + 3] = 255 - lum
       }
@@ -78,7 +81,7 @@
     tight = dilate(barrier, SIZE, SIZE, 1)
     // A finely drawn page (?svg=) has closed lines; guessing gaps there splits areas at every narrow
     // place (between grass blades). So it is filled exactly along its lines. OpenMoji line art has open strokes.
-    closed = testSvg ? tight : dilate(barrier, SIZE, SIZE, GAP)
+    closed = page ? tight : dilate(barrier, SIZE, SIZE, GAP)
     const pctx = paintCtx()
     pctx.fillStyle = '#ffffff'
     pctx.fillRect(0, 0, SIZE, SIZE)
