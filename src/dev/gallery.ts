@@ -1,10 +1,9 @@
 // The local content gallery (gallery.html, dev server only). Shows the data the games really use.
-import builtInColoring from '../content/coloring.json'
 import gallery from '../content/gallery.json'
 import type { GalleryGame } from '../content/gallery'
 import { img } from '../core/img'
 import { loadLocale } from '../core/i18n/i18n'
-import { OWN as ownColoring } from '../games/coloring/pictures'
+import { OWN as ownColoring, PAGES as coloringPages } from '../games/coloring/pictures'
 import { COLORS, TEMPLATES, type Template } from '../games/beads/logic'
 import { parseIrb } from '../games/beads/irb'
 import { MOTIFS } from '../games/pricking/logic'
@@ -65,7 +64,7 @@ function sections(): Section[] {
     {
       game: 'coloring', title: 'Coloring', accept: '.svg,.png', note: 'Added pages: black lines on white or transparent, SVG or PNG.',
       items: [
-        ...builtInColoring.flatMap((c) => c.pictures.map((id) => ({ id, label: `${c.id} ${id}`, thumb: () => image(img(id)) }))),
+        ...coloringPages.map((p) => ({ id: p.id, label: `${p.id}`, thumb: () => image(p.url) })),
         ...ownColoring.map((p) => ({ id: p.id, label: p.id, file: fileOf(p.id), thumb: () => image(p.url) })),
       ],
     },

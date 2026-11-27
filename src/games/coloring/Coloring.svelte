@@ -8,7 +8,7 @@
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
   import { dilate, fillSmart } from './fill'
-  import { CATEGORIES as categories, ownUrl } from './pictures'
+  import { categoriesFor } from './pictures'
   import { isPngDataUrl } from './saved'
 
   let { level, api }: { level: number; api: GameApi } = $props()
@@ -16,8 +16,10 @@
   const SIZE = 1000
   const COLORS = ['#ff5fa2', '#5ec8f2', '#ff4d4d', '#ff9f43', '#ffd84a', '#5fd068', '#2fa84f', '#a66bff', '#a86a3d', '#333333', '#ffffff', '#ffcba4']
   const BRUSHES = [16, 34, 60]
-  /** Gaps in the outline up to 2×GAP pixels (of 1000) are closed when filling. */
-  const GAP = 4
+  /** The pictures of this level, by category. */
+  const categories = untrack(() => categoriesFor(level))
+  /** Gaps in the outline up to 2×GAP pixels (of 1000) are closed when filling. Finely drawn pages (levels 3 and 4) get less, or narrow places would split areas. */
+  const GAP = untrack(() => (level >= 3 ? 2 : 4))
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
   let catIdx = $state(0)
@@ -42,46 +44,38 @@
   let alive = true
 
   const picture = $derived(categories[catIdx].pictures[picIdx])
-  /** `?svg=dev/image.svg`: try out any black-on-white colouring page (e.g. a traced one) in place of the OpenMoji picture. Nothing is saved. */
+  /** `?svg=dev/image.svg`: try out any black-on-white colouring page (e.g. a traced one) in place of the level's pictures. Nothing is saved. */
   const testSvg = untrack(() => api.param('svg'))
 
   /** The paint layer is read back on every fill: ask the browser to keep it in memory, not on the GPU. */
   const paintCtx = () => paint.getContext('2d', { willReadFrequently: true })!
   const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 
-  /** Draws the outline layer of the OpenMoji picture and builds the barrier mask for filling. */
+  /** Draws the outline layer of the picture (black on white) and builds the barrier mask for filling. */
   async function loadPicture(restore?: string) {
     ready = false
     const hex = picture
-    /** A page given by `?svg=` or added by the parents (black on white) instead of an OpenMoji picture. */
-    const page = testSvg ?? ownUrl(hex)
-    const raster = page
-      ? /\.svg(\?|$)/.test(page) ? await rasterizeSvg(page, SIZE) : await rasterizeImage(page, SIZE, 'contain')
-      : await rasterizeSvg(img(hex), SIZE, (svg) => {
-          for (const el of [...svg.children]) if (el.tagName === 'g' && el.id !== 'line') el.remove()
-        })
+    /** A page given by `?svg=` or the page of the chosen picture. */
+    const page = testSvg ?? categories[catIdx].urls[picIdx]
+    const raster = /\.svg(\?|$)/.test(page) ? await rasterizeSvg(page, SIZE) : await rasterizeImage(page, SIZE, 'contain')
     if (!alive || hex !== picture) return
     const lctx = lines.getContext('2d', { willReadFrequently: true })!
     lctx.clearRect(0, 0, SIZE, SIZE)
     lctx.drawImage(raster, 0, 0)
-    if (page) {
-      // Black on white: dark becomes the line, white becomes see-through.
-      const px = lctx.getImageData(0, 0, SIZE, SIZE)
-      for (let i = 0; i < px.data.length; i += 4) {
-        const opacity = px.data[i + 3] / 255 // see-through counts as white
-        const lum = ((px.data[i] + px.data[i + 1] + px.data[i + 2]) / 3) * opacity + 255 * (1 - opacity)
-        px.data[i] = px.data[i + 1] = px.data[i + 2] = 0
-        px.data[i + 3] = 255 - lum
-      }
-      lctx.putImageData(px, 0, 0)
+    // Black on white: dark becomes the line, white becomes see-through.
+    const px = lctx.getImageData(0, 0, SIZE, SIZE)
+    for (let i = 0; i < px.data.length; i += 4) {
+      const opacity = px.data[i + 3] / 255 // see-through counts as white
+      const lum = ((px.data[i] + px.data[i + 1] + px.data[i + 2]) / 3) * opacity + 255 * (1 - opacity)
+      px.data[i] = px.data[i + 1] = px.data[i + 2] = 0
+      px.data[i + 3] = 255 - lum
     }
+    lctx.putImageData(px, 0, 0)
     const a = lctx.getImageData(0, 0, SIZE, SIZE).data
     barrier = new Uint8Array(SIZE * SIZE)
     for (let i = 0; i < barrier.length; i++) barrier[i] = a[i * 4 + 3] >= 128 ? 1 : 0
     tight = dilate(barrier, SIZE, SIZE, 1)
-    // A finely drawn page (?svg=) has closed lines; guessing gaps there splits areas at every narrow
-    // place (between grass blades). So it is filled exactly along its lines. OpenMoji line art has open strokes.
-    closed = page ? tight : dilate(barrier, SIZE, SIZE, GAP)
+    closed = dilate(barrier, SIZE, SIZE, GAP)
     const pctx = paintCtx()
     pctx.fillStyle = '#ffffff'
     pctx.fillRect(0, 0, SIZE, SIZE)
@@ -97,13 +91,14 @@
   }
 
   onMount(() => {
-    const saved = testSvg ? undefined : api.loadState<{ cat: number; pic: number; png: string }>()
-    if (saved && categories[saved.cat]?.pictures[saved.pic]) {
+    const saved = testSvg ? undefined : api.loadState<{ level?: number; cat: number; pic: number; png: string }>()
+    let restore = saved?.png
+    if (saved && saved.level === level && categories[saved.cat]?.pictures[saved.pic]) {
       catIdx = saved.cat
       picIdx = saved.pic
-    }
+    } else if (saved) restore = undefined // removed pages no longer match the saved canvas
     api.speak(['coloring.start'])
-    void loadPicture(saved?.png).catch((e) => { console.warn('[coloring] could not load the picture', e); ready = true })
+    void loadPicture(restore).catch((e) => { console.warn('[coloring] could not load the picture', e); ready = true })
   })
   /** A pending save is written at once when the game or the page is left (reload, tab closed). */
   function flush() {
@@ -120,7 +115,7 @@
 
   function save() {
     saveTimer = undefined
-    if (paint && !testSvg) api.saveState({ cat: catIdx, pic: picIdx, png: paint.toDataURL('image/png') })
+    if (paint && !testSvg) api.saveState({ level, cat: catIdx, pic: picIdx, png: paint.toDataURL('image/png') })
   }
   function scheduleSave() {
     clearTimeout(saveTimer)

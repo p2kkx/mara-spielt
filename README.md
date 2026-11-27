@@ -11,7 +11,7 @@ Simple games and learning activities for children around 4 years old. German UI 
 | Anfangslaut (3 levels) | first sound of a word |
 | Dinge raten (3 levels) | words, hover to hear them |
 | Ballons (3 levels) | mouse, letters and digits |
-| Ausmalen (1 level: a paint bucket and three brush sizes) | mouse; fill and brush, 8 categories |
+| Ausmalen (4 levels: easy, medium, hard, very hard; a paint bucket and three brush sizes) | mouse; fill and brush, 8 categories |
 | Memory (6 levels: pictures, letter and picture, big and small letter) | memory, letters |
 | Puzzle (7 levels: 4 to 12 rectangular pieces, 24/48/96 with puzzle shapes; the picture hides behind a ?) | dragging; identical pieces are interchangeable |
 | Schatten (3 levels) | shapes, dragging |
@@ -61,6 +61,7 @@ Handy URLs while developing (add after `#`): `#/check-sounds` reviews all speech
 `./dev serve`, then open http://localhost:5173/mara-spielt/gallery.html. It shows all pictures of Ausmalen, Puzzle, Bügelperlen and Prickeln, each game on its own tab. Per picture you can switch it on or off (off pictures are not offered in the game; if everything is off, the game uses all of them), delete added ones, and add new ones (file picker or drag and drop). Letters, digits and clocks stay always on and are not shown.
 
 - On/off state: `src/content/gallery.json` (lists of switched-off ids, committed).
+- Built-in colouring pages are PNG (or SVG) files in `src/content/coloring-pages/<level>/<category>/` (levels `1-easy`, `2-medium`, `3-hard`, `4-very_hard`; categories as in `src/content/coloring.json`; black lines on white, at most ~1500 px). A category without a page in a level is not shown; the folders of the empty categories hold a `.gitkeep`.
 - Added pictures are plain files in committed folders: `src/content/coloring-own/` (SVG or PNG, black lines on white or transparent; shown as the category "Meine Bilder"), `src/content/puzzle/` (jpg, png, webp; `?picture=own/<file>` opens one), `src/content/beads/` (`.irb`, checked before saving).
 - Adding new Prickeln shapes is not supported yet; shapes can only be switched on or off.
 - The page and its write API (`/__gallery/...`) exist only on the dev server (`apply: 'serve'` in `vite.config.ts`, code in `src/dev/`); `vite build` contains neither. Writes are accepted only from this machine (loopback; inside the container also the Docker bridge) and only for `localhost` host names.
