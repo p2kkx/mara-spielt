@@ -6,6 +6,7 @@ Read this before generating or regenerating any audio clip for the game. The cli
 
 - Voice: **"Meine Stimme"**, the owner's own cloned voice (category `cloned`, German), voice id `I3HbZ9w5SQCufGLawRba`. Find it again with `elevenlabs voices search --voice-type personal`.
 - Second candidate: **"Ihre Stimme"**, a cloned young female German voice made by the owner, voice id `tOpH5gxZUSOJ0F9t7Txd`. Test clips with the settings below are in `tmp/eleven-samples/ihre/`; which of the two voices the game uses is not decided yet.
+- Third candidate: **"ihre hq"**, a cloned young female German voice (a higher quality recording by the owner), voice id `gRGFMbdTZtCuUASfB5Mv`. Test clips with the same settings are in `tmp/eleven-samples/ihre-hq/`. The owner wants to continue with this voice for the full conversion; confirm the choice after listening before rendering everything.
 - Model: **`eleven_v3`** (understands audio tags in square brackets, which steer the tone).
 - Settings, always the same: `--voice-settings.stability 0.5` (the "natural" preset; v3 only knows 0, 0.5 and 1) and `--voice-settings.speed 1.0` (0.95 was used in the first test). Language `--language-code de`.
 - Do not pass `--seed`: v3 rejects it (`invalid_parameters`). Clips of the same text and settings still come out very alike. If a clip is off, simply render it again.
@@ -70,7 +71,12 @@ elevenlabs speech-to-text convert --file praise.1.mp3 --model-id scribe_v1 --lan
 
 The game plays Opus/Ogg files named `<key>.ogg` in `public/audio/<locale>/`; convert the mp3 with ffmpeg and the same silence trim as `scripts/generate_speech.py`. The manifest there stores a hash of voice and text, so keep it in step when the voice changes.
 
-## Cost
+## Cost and budget
+
+Account (checked 2026-11-27): ElevenLabs tier **Starter**, **40 000 characters per month** (resets on the 27th), 1 246 used by the tests so far. `elevenlabs user get --query subscription` shows the current numbers.
+
+The whole game needs 1 610 clips with **35 737 characters** of shown text, plus the audio tags (about 10 characters each on praise clips). That fits **once**, with only about 2 500 characters of reserve. So: settle voice, tags and tempo with the owner on the small samples first, render everything in one pass, and do not re-render clips casually. Check the remaining credits before and after a batch. Render in groups (praise, level names, tasks, hints ...) and let the owner listen to one clip per group before the rest of the group.
+
 
 Every character costs ElevenLabs credits, and `public/audio/de` has about 1600 clips. Always render a small sample first, listen to it, and ask the owner before rendering everything. Only changed clips need a new render.
 
