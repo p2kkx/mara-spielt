@@ -32,6 +32,24 @@ test('the piano has eight keys, named like the notes', async ({ page }) => {
   await expect(page.locator('[data-testid^="key-"]')).toHaveText(NAMES)
 })
 
+for (const level of [1, 4]) { // level 5 (the race) uses the same piano component
+  test(`level ${level}: the black keys are hinted at between the white ones and take no clicks`, async ({ page }) => {
+    await open(page, level)
+    const black = page.locator('[data-testid^="black-"]')
+    await expect(black).toHaveCount(5) // after C, D, F, G and A; none after E and H
+    expect(await black.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.testid))).toEqual(['black-0', 'black-1', 'black-3', 'black-4', 'black-5'])
+    for (const i of [0, 1, 3, 4, 5]) {
+      const b = (await page.getByTestId(`black-${i}`).boundingBox())!
+      const left = (await page.getByTestId(`key-${i}`).boundingBox())!
+      const right = (await page.getByTestId(`key-${i + 1}`).boundingBox())!
+      expect(b.x).toBeGreaterThan(left.x) // it sits on the join of two white keys
+      expect(b.x + b.width).toBeLessThan(right.x + right.width)
+      expect(b.y).toBeCloseTo(left.y, 0)
+      expect(await page.getByTestId(`black-${i}`).evaluate((e) => getComputedStyle(e).pointerEvents)).toBe('none')
+    }
+  })
+}
+
 for (const level of [2, 3]) {
   test(`level ${level}: the right key gives one star`, async ({ page }) => {
     await open(page, level)
