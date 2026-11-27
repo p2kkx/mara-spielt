@@ -24,30 +24,17 @@ The game is for children around 4 to 6 and must feel motivating: a kind adult wh
 - Names of things and level names are short, clear and neutral, like labels. No question or exclamation in the voice.
 - Every clip is one complete piece, with no long pause at the start or end (trim as `scripts/generate_speech.py` does).
 
-## From mood to tag
+## From mood to tag (final, chosen by the owner by ear)
 
-`src/locales/de/moods.json` already gives every text key a mood (`python3 scripts/generate_speech.py --locale de --moods` lists them). The prompt of each mood stays the reference. For ElevenLabs the mood becomes a leading audio tag, followed by a space and the text:
+`src/locales/de/moods.json` gives every text key a mood (`python3 scripts/generate_speech.py --locale de --moods` lists them). Voice **"ihre hq"**, model `eleven_v3`, speed 1.0, language `de`.
 
-| mood | tag | used for |
-|---|---|---|
-| friendly (default) | none (was `[warmly]`, too husky) | explanations, sentences |
-| label | none | titles, level names, category names, single words |
-| curious | `[curious]` | questions |
-| inviting | `[encouraging]` | "Male das Bild an!", "Los geht's!" |
-| cheerful | `[excited, with a big smile]`, stability 0.0, text with `!!` (chosen by the owner over `[happy]`) | praise ("Super!" chosen by the owner with stability 0.5; "Perfekt!" with stability 0.0), "Super! Willst du es noch schwerer probieren?" |
-| gentle | `[gently]` (not yet listened to again) | hints, mistakes |
-| playful | `[playfully]` | small surprises |
-| explaining | `[calmly]` | facts (planets, months) |
-| calm | `[calmly]` | winding down |
-| task | none | "Finde das M." (chosen by the owner) |
-| sorry | `[lightly]` | small setbacks, with a shrug |
+| mood | tag and text | stability | used for |
+|---|---|---|---|
+| cheerful | `[excited, with a big smile]` + text, every final `!` doubled (`Super!!`) | 0.0 | praise, wins ("Du hast keine Karten mehr. Gewonnen!!"), "Super! Willst du es noch schwerer probieren?" |
+| playful | `[playfully]` | 0.5 | small surprises ("Hier kommt ein neuer!") |
+| friendly, label, curious, inviting, gentle, task, explaining, sorry, calm | **no tag**, plain text | 0.5 | everything else: sentences, questions, tasks, hints, names, levels, facts, small setbacks |
 
-**Listening tests (owner):**
-
-1. The tags `[cheerful]`, `[warmly]` and `[gently]` made the first clips sound too husky and sultry, not like a bright, friendly voice for children. Avoid breathy or intimate tags (`warmly`, `softly`, `whispers`, `sultry`).
-2. Second round (speed 1.0): for tasks ("Finde das M.") **no tag** sounds best; for praise **`[happy]`** sounds best ("Super!"). `[bright and clear]` and no tag were worse for praise. "Perfekt!" liked none of the three variants (no tag, `[happy]`, `[bright and clear]`); of the five further variants (`praise.12.D` to `H` in `tmp/eleven-samples/v2/`) the owner chose **H: `[happy] Perfekt!` with stability 0.0** (the "creative" preset: livelier, more varied). So praise can come out better with stability 0.0 than with 0.5; check this for the other praise clips before assuming it holds for all of them.
-3. Third round (voice "ihre hq", speed 1.0): the owner likes the recordings, and **the "fun" versions are better than the plain ones**: praise as `[excited, with a big smile]` with **stability 0.0** and **two exclamation marks** ("Super!!", "Perfekt!!"). Use this for all praise clips and other cheerful ones ("Super! Willst du es noch schwerer probieren?" also as fun, to be checked); tasks and labels stay without a tag at stability 0.5.
-4. So the table below is provisional for everything except those two: tasks and labels use no tag, praise uses `[happy]`. The other moods have not been listened to yet. Use speed 1.0 for new renders (the first test used 0.95).
+The owner compared both with and without a tag for curious, explaining and sorry and preferred **without**; gentle and task were fine without; calm was not compared, so it is plain too. Only cheerful and playful get a tag. A new mood is plain until the owner has listened to a tagged version.
 
 Tags are not spoken. Keep them to one per clip and to these words, so the clips stay alike. A new mood needs a new row here first.
 
