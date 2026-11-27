@@ -5,6 +5,7 @@ Read this before generating or regenerating any audio clip for the game. The cli
 ## The voice
 
 - Voice: **"Meine Stimme"**, the owner's own cloned voice (category `cloned`, German), voice id `I3HbZ9w5SQCufGLawRba`. Find it again with `elevenlabs voices search --voice-type personal`.
+- Second candidate: **"Ihre Stimme"**, a cloned young female German voice made by the owner, voice id `tOpH5gxZUSOJ0F9t7Txd`. Test clips with the settings below are in `tmp/eleven-samples/ihre/`; which of the two voices the game uses is not decided yet.
 - Model: **`eleven_v3`** (understands audio tags in square brackets, which steer the tone).
 - Settings, always the same: `--voice-settings.stability 0.5` (the "natural" preset; v3 only knows 0, 0.5 and 1) and `--voice-settings.speed 1.0` (0.95 was used in the first test). Language `--language-code de`.
 - Do not pass `--seed`: v3 rejects it (`invalid_parameters`). Clips of the same text and settings still come out very alike. If a clip is off, simply render it again.
