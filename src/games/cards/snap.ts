@@ -1,6 +1,6 @@
 /** Snap: cards are turned one by one onto two piles; two equal tops are a pair to snap. */
 export const SNAP_CARDS = 20
-export const SNAP_PICS = ['1F34E', '1F436', '1F697', '1F338', '2B50', '1F41F']
+const SNAP_PICS = ['1F34E', '1F436', '1F697', '1F338', '2B50', '1F41F']
 
 export interface SnapState {
   deck: string[]

@@ -3,7 +3,7 @@ import { shuffle } from '../../core/random'
 export interface CCard { color: number; n: number }
 export const COLORS = 4
 export const DECK = 20
-export const HAND = 5
+const HAND = 5
 /** After this many turns the player with fewer cards wins, so a game can never run on forever. */
 export const TURN_LIMIT = 150
 

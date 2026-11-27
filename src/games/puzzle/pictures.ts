@@ -19,7 +19,7 @@ export function builtInPictures(): PuzzlePicture[] {
   return [...seen.values()]
 }
 
-export const allPictures = (): PuzzlePicture[] => [...builtInPictures(), ...OWN]
+const allPictures = (): PuzzlePicture[] => [...builtInPictures(), ...OWN]
 
 /** The picture for `?picture=`: an OpenMoji code or `own/<filename>`. */
 export const findPicture = (id: string): PuzzlePicture | undefined => allPictures().find((p) => p.id === id)

@@ -22,7 +22,7 @@ const FLIERS = ['1F426', '1F98B', '1F41D']
 
 const between = (lo: number, hi: number, rng: () => number) => lo + Math.floor(rng() * (hi - lo + 1))
 
-export const KINDS: Kind[][] = [['add'], ['sub'], ['add', 'sub'], ['bond'], ['groups']]
+const KINDS: Kind[][] = [['add'], ['sub'], ['add', 'sub'], ['bond'], ['groups']]
 
 /** A new task for the level, never equal to `previous`. Answers and pictures stay within 0..10. */
 export function makeTask(level: number, rng: () => number, previous?: string): Task {
