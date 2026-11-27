@@ -27,9 +27,9 @@ Read this before generating, replacing or adding colouring pages (the game "Ausm
 | 1 easy | a handful, very large | thick | one cute unicorn, few shapes, for small children |
 | 2 medium | about 20 to 40 | medium | mane, tail, horn, a few clouds, stars, flowers |
 | 3 hard | about 40 to 70 | thin to medium | curls in mane and tail, simple patterns on the body, rainbow, flowers, some white space |
-| 4 very hard | about 90 to 140 | medium-thin, even | a full scene (forest, castle, village ...), many clearly separated areas, still clean and readable |
+| 4 very hard | about 180 to 280 (being tested; the first tries with 40 to 70 and with 90 to 140 were each judged "as hard as the levels before") | medium-thin, even | a full scene (forest, castle, village ...), many clearly separated areas from many medium-small closed shapes (leaves, stones, roof tiles, petals), still clean and readable |
 
-The owner found the very hard pages of the first try (with fur, bark and stone textures, mandala ornaments) too detailed and with unclear edges. What worked: **clean realistic contour line-art** and **art nouveau with smooth flowing curves** (the favourites), also storybook, stained glass and a geometric facet style. Level 4 is meant to be as demanding as the levels before it, only with about twice the areas of the first try (which had 40 to 70).
+The owner found the very hard pages of the first try (with fur, bark and stone textures, mandala ornaments) too detailed and with unclear edges. What worked: **clean realistic contour line-art** and **art nouveau with smooth flowing curves** (the favourites), also storybook, stained glass and a geometric facet style. Level 4 is meant to be clearly harder than level 3: the owner asked twice for about twice as many areas (40-70 -> 90-140 -> 180-280). Test pages for the newest density are in `tmp/coloring-tests/` (not committed); the 15 pages in the game still have 40 to 140 areas until the owner has picked the new density.
 
 ## Styles to rotate
 
