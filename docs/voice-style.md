@@ -6,7 +6,7 @@ Read this before generating or regenerating any audio clip for the game. The cli
 
 - Voice: **"Meine Stimme"**, the owner's own cloned voice (category `cloned`, German), voice id `I3HbZ9w5SQCufGLawRba`. Find it again with `elevenlabs voices search --voice-type personal`.
 - Model: **`eleven_v3`** (understands audio tags in square brackets, which steer the tone).
-- Settings, always the same: `--voice-settings.stability 0.5` (the "natural" preset; v3 only knows 0, 0.5 and 1) and `--voice-settings.speed 0.95` (a touch slower for children of 4 to 6). Language `--language-code de`.
+- Settings, always the same: `--voice-settings.stability 0.5` (the "natural" preset; v3 only knows 0, 0.5 and 1) and `--voice-settings.speed 1.0` (0.95 was used in the first test). Language `--language-code de`.
 - Do not pass `--seed`: v3 rejects it (`invalid_parameters`). Clips of the same text and settings still come out very alike. If a clip is off, simply render it again.
 - Log in once with `elevenlabs auth login` (OAuth in the browser); check with `elevenlabs auth status`.
 
@@ -28,19 +28,23 @@ The game is for children around 4 to 6 and must feel motivating: a kind adult wh
 
 | mood | tag | used for |
 |---|---|---|
-| friendly (default) | `[warmly]` | explanations, sentences |
+| friendly (default) | none (was `[warmly]`, too husky) | explanations, sentences |
 | label | none | titles, level names, category names, single words |
 | curious | `[curious]` | questions |
 | inviting | `[encouraging]` | "Male das Bild an!", "Los geht's!" |
-| cheerful | `[cheerful]` | praise, "Super! Willst du es noch schwerer probieren?" |
-| gentle | `[gently]` | hints, mistakes |
+| cheerful | `[happy]` | praise ("Super!" chosen by the owner; "Perfekt!" still open), "Super! Willst du es noch schwerer probieren?" |
+| gentle | `[gently]` (not yet listened to again) | hints, mistakes |
 | playful | `[playfully]` | small surprises |
 | explaining | `[calmly]` | facts (planets, months) |
 | calm | `[calmly]` | winding down |
-| task | `[warmly]` | "Finde das M." |
+| task | none | "Finde das M." (chosen by the owner) |
 | sorry | `[lightly]` | small setbacks, with a shrug |
 
-**First listening test (owner):** the tags `[cheerful]`, `[warmly]` and `[gently]` made the first clips sound too husky and sultry, not like a bright, friendly voice for children. Variants without a tag, with `[happy]` and with `[bright and clear]` (speed 1.0) are in `tmp/eleven-samples/v2/`; the table above is provisional until the owner has chosen. Avoid breathy or intimate tags (`warmly`, `softly`, `whispers`, `sultry`).
+**Listening tests (owner):**
+
+1. The tags `[cheerful]`, `[warmly]` and `[gently]` made the first clips sound too husky and sultry, not like a bright, friendly voice for children. Avoid breathy or intimate tags (`warmly`, `softly`, `whispers`, `sultry`).
+2. Second round (speed 1.0): for tasks ("Finde das M.") **no tag** sounds best; for praise **`[happy]`** sounds best ("Super!"). `[bright and clear]` and no tag were worse for praise. "Perfekt!" liked none of the three variants (no tag, `[happy]`, `[bright and clear]`); more variants are in `tmp/eleven-samples/v2/` (`praise.12.D` to `H`).
+3. So the table below is provisional for everything except those two: tasks and labels use no tag, praise uses `[happy]`. The other moods have not been listened to yet. Use speed 1.0 for new renders (the first test used 0.95).
 
 Tags are not spoken. Keep them to one per clip and to these words, so the clips stay alike. A new mood needs a new row here first.
 
@@ -53,8 +57,8 @@ Tags are not spoken. Keep them to one per clip and to these words, so the clips 
 
 ```sh
 elevenlabs text-to-speech convert --voice-id I3HbZ9w5SQCufGLawRba --model-id eleven_v3 \
-  --language-code de --voice-settings.stability 0.5 --voice-settings.speed 0.95 \
-  --text "[cheerful] Super!" -o praise.1.mp3
+  --language-code de --voice-settings.stability 0.5 --voice-settings.speed 1.0 \
+  --text "[happy] Super!" -o praise.1.mp3
 ```
 
 Check a batch by transcribing it, which also shows if a tag was read aloud or a word was mispronounced:
