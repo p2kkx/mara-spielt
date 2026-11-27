@@ -1,10 +1,10 @@
 import { praiseKey } from '../shared/praise'
 import { shuffle, pick } from '../../core/random'
 
-export const COLOR_NAMES = ['red', 'blue', 'yellow', 'green'] as const
+const COLOR_NAMES = ['red', 'blue', 'yellow', 'green'] as const
 export type ColorName = (typeof COLOR_NAMES)[number]
 /** Pictures that look clear at several sizes. */
-export const LINE_PICS = ['1F418', '1F34E', '1F697', '1F431', '1F3E0', '1F333']
+const LINE_PICS = ['1F418', '1F34E', '1F697', '1F431', '1F3E0', '1F333']
 
 export type Round =
   | { kind: 'tower'; colors: ColorName[] }

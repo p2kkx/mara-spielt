@@ -12,7 +12,7 @@ export const LEVELS: LevelSpec[] = [
   { minutes: [0, 30], both: true, day: true },
 ]
 
-export const sameTime = (a: Time, b: Time): boolean => a.h === b.h && a.m === b.m
+const sameTime = (a: Time, b: Time): boolean => a.h === b.h && a.m === b.m
 
 /** The hour (1..12) the short hand shows for a 24-hour value. */
 export const dialHour = (h: number): number => ((h - 1) % 12) + 1
@@ -21,7 +21,7 @@ export const dialHour = (h: number): number => ((h - 1) % 12) + 1
 export const matches = (set: Time, target: Time): boolean => set.h === dialHour(target.h) && set.m === target.m
 
 /** Hours 13..24 are the "afternoon" half of the day; the dial cannot tell them from 1..12. */
-export const isDay = (t: Time): boolean => t.h > 12
+const isDay = (t: Time): boolean => t.h > 12
 
 /** Hand angles in degrees clockwise from 12. The short hand creeps along with the minutes. */
 export function handAngles(t: Time): { hour: number; minute: number } {

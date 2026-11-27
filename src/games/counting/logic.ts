@@ -16,7 +16,7 @@ export const LEVELS: LevelSpec[] = [{ kind: 'count', max: 5 }, { kind: 'count', 
 
 /** An answer tile of the number-line level: scattered, never in line with the number line. */
 export interface Choice { n: number; x: number; y: number; rot: number }
-export const GAP_BOX: Box = { x: 120, y: 520, w: 1360, h: 440 }
+const GAP_BOX: Box = { x: 120, y: 520, w: 1360, h: 440 }
 export const GAP_TILE = 120
 
 export type Round =
@@ -63,7 +63,7 @@ export function tenFrame(n: number, rng: () => number, box: Box, size: number): 
   }))
 }
 
-export const COUNT_BOX: Box = { x: 150, y: 160, w: 1300, h: 600 }
+const COUNT_BOX: Box = { x: 150, y: 160, w: 1300, h: 600 }
 export const COUNT_SIZE = 130
 export const PANEL_A: Box = { x: 70, y: 200, w: 700, h: 560 }
 export const PANEL_B: Box = { x: 830, y: 200, w: 700, h: 560 }

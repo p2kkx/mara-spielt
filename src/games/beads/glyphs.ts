@@ -60,7 +60,7 @@ const SMALL: Record<string, string> = {
 }
 
 const COLOURS = ['P', 'B', 'R', 'O', 'Y', 'G', 'V']
-export const GLYPHS = Object.keys(FONT)
+const GLYPHS = Object.keys(FONT)
 
 const blank = (size: number): string[][] => Array.from({ length: size }, () => Array<string>(size).fill('.'))
 const toRows = (g: string[][]): string[] => g.map((r) => r.join(''))

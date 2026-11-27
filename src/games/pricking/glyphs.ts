@@ -17,7 +17,7 @@ const closed = (pts: Point[]): Stroke => ({ pts, closed: true })
 const oval = (cx: number, cy: number, rx: number, ry: number): Stroke => closed(arc(cx, cy, rx, ry, -90, 270).slice(0, -1))
 
 /** Centre lines of the letters and digits (one stroke per pen movement) in the 0–100 drawing space. */
-export const SKELETONS: Record<string, Stroke[]> = {
+const SKELETONS: Record<string, Stroke[]> = {
   A: [open(line([L, B], [50, T], [R, B])), open(line([32, 62], [68, 62]))],
   B: [open(line([L, B], [L, T])), open(line([L, T], [52, T]), arc(52, 30, 26, 20, -90, 90), line([L, 50])), open(line([L, 50], [56, 50]), arc(56, 70, 26, 20, -90, 90), line([L, B]))],
   C: [open(arc(55, 50, 35, 40, -45, -315))],
