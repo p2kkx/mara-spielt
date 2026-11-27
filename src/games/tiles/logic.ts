@@ -1,4 +1,5 @@
 import thingsData from '../../content/things.json'
+import { shuffle } from '../../core/random'
 
 /** Positions are in half tile units: a tile covers 2 x 2 units on layer `z`. */
 export interface Slot { x: number; y: number; z: number }
@@ -43,12 +44,6 @@ export const hintPair = (b: Board): [number, number] | null => freePairs(b)[0] ?
 
 export function remove(b: Board, i: number, j: number): Board {
   return { ...b, tiles: b.tiles.filter((_, k) => k !== i && k !== j) }
-}
-
-function shuffle<T>(xs: T[], rng: () => number): T[] {
-  const a = [...xs]
-  for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(rng() * (k + 1)); [a[k], a[j]] = [a[j], a[k]] }
-  return a
 }
 
 /**

@@ -1,4 +1,5 @@
 import { praiseKey } from '../shared/praise'
+import { pick, shuffle } from '../../core/random'
 
 export interface Pt { x: number; y: number }
 export interface Box { x: number; y: number; w: number; h: number }
@@ -24,7 +25,6 @@ export type Round =
   | { kind: 'gap'; id: string; gaps: number[]; choices: Choice[] }
   | { kind: 'order'; id: string; cards: number[] }
 
-const pick = <T>(xs: T[], rng: () => number): T => xs[Math.floor(rng() * xs.length)]
 const between = (lo: number, hi: number, rng: () => number) => lo + Math.floor(rng() * (hi - lo + 1))
 
 /** `n` centres at least `size` apart, with the whole object (size x size) inside the box. */
@@ -100,10 +100,8 @@ function build(spec: LevelSpec, rng: () => number, roundNo: number): Round {
       const first = between(0, 10, rng)
       const gaps = [first]
       if (roundNo >= 3 && rng() < 0.5) { let g = between(0, 9, rng); if (g >= first) g++; gaps.push(g) }
-      const others = Array.from({ length: 11 }, (_, i) => i).filter((i) => !gaps.includes(i))
-      shuffleAny(others, rng)
-      const nums = [...gaps, ...others.slice(0, gaps.length + 3 - gaps.length)]
-      shuffleAny(nums, rng)
+      const others = shuffle(Array.from({ length: 11 }, (_, i) => i).filter((i) => !gaps.includes(i)), rng)
+      const nums = shuffle([...gaps, ...others.slice(0, 3)], rng)
       const pos = scatter(nums.length, rng, GAP_BOX, GAP_TILE + 24)
       const choices = nums.map((n, i) => ({ n, x: pos[i].x, y: pos[i].y, rot: Math.round((rng() - 0.5) * 16) }))
       return { kind: 'gap', id: `gap.${gaps.join('.')}`, gaps, choices }
@@ -119,13 +117,9 @@ function build(spec: LevelSpec, rng: () => number, roundNo: number): Round {
   }
 }
 
-function shuffleAny<T>(a: T[], rng: () => number): void {
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }
-}
-
 /** Fisher-Yates shuffle that never leaves the cards in ascending order. */
 export function shuffleUnsorted(a: number[], rng: () => number): void {
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }
+  a.splice(0, a.length, ...shuffle(a, rng))
   if (a.every((c, k) => k === 0 || c > a[k - 1])) a.reverse()
 }
 

@@ -1,5 +1,6 @@
 import { praiseKey } from '../shared/praise'
 import data from '../../content/planets.json'
+import { shuffle } from '../../core/random'
 
 export interface PlanetInfo { id: string; order: number; size: number; article: string; name: string; ring?: boolean; facts: string[] }
 export const PLANETS = data as PlanetInfo[]
@@ -25,11 +26,6 @@ export type Round =
   | { kind: 'orbit'; id: string; ids: string[]; loose: string[] }
   | { kind: 'size'; id: string; task: 'biggest' | 'smallest' | 'order'; ids: string[]; answer: string | null }
 
-function shuffle<T>(xs: T[], rng: () => number): T[] {
-  const a = [...xs]
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }
-  return a
-}
 const allIds = PLANETS.map((p) => p.id)
 
 export function makeRound(level: number, rng: () => number, previous: string | undefined, roundNo: number): Round {

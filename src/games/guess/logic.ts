@@ -1,5 +1,6 @@
 import { praiseKey } from '../shared/praise'
 import thingsData from '../../content/things.json'
+import { shuffle } from '../../core/random'
 
 export interface Thing { word: string; image: string; kind: string }
 export interface Option extends Thing { correct: boolean }
@@ -14,15 +15,6 @@ export const LEVELS: LevelSpec[] = [
   { options: 3, sameKind: true },
   { options: 4, sameKind: true },
 ]
-
-function shuffle<T>(items: T[], rng: () => number): T[] {
-  const a = [...items]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
-}
 
 export function buildRound(level: number, rng: () => number, previousWord?: string): Round {
   const spec = LEVELS[level - 1]

@@ -1,5 +1,6 @@
 import { praiseKey } from '../shared/praise'
 import { MONTHS as MONTH_NAMES } from '../calendar/logic'
+import { shuffle } from '../../core/random'
 
 export { MONTH_NAMES }
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn'
@@ -23,11 +24,6 @@ export type Round =
   | { kind: 'order'; id: string; empty: number[] }
   | { kind: 'season'; id: string; months: number[] }
 
-function shuffle<T>(xs: T[], rng: () => number): T[] {
-  const a = [...xs]
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }
-  return a
-}
 const all = Array.from({ length: 12 }, (_, i) => i)
 
 /** Levels 2 to 5 have rounds (level 1 is free play). Never equal to `previous`. */

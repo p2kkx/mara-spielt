@@ -9,3 +9,16 @@ export function createRng(seed: number = Date.now()): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
+
+/** A shuffled copy (Fisher-Yates); the same seed always gives the same order. */
+export function shuffle<T>(items: readonly T[], rng: () => number): T[] {
+  const a = [...items]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+/** One random item of a non-empty list. */
+export const pick = <T>(items: readonly T[], rng: () => number): T => items[Math.floor(rng() * items.length)]

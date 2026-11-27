@@ -1,4 +1,5 @@
 import { LETTERS, pickExample } from '../../content/letters'
+import { shuffle } from '../../core/random'
 
 /** picture: two equal pictures; letter: a letter and a picture starting with it; case: big and small letter (A and a). */
 export type Mode = 'picture' | 'letter' | 'case'
@@ -23,15 +24,6 @@ export const LEVELS: LevelSpec[] = [
   { cols: 4, rows: 3, mode: 'letter' },
   { cols: 4, rows: 3, mode: 'case' },
 ]
-
-function shuffle<T>(items: T[], rng: () => number): T[] {
-  const a = [...items]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
-}
 
 /** Builds a shuffled deck for a 1-based level. Pairs use different letters and different pictures. */
 export function buildDeck(level: number, rng: () => number): Card[] {
