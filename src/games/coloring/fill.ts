@@ -144,6 +144,7 @@ export function fillRegion(barrier: Uint8Array, closed: Uint8Array, w: number, h
     }
     if (cx - 1 > x1) x1 = cx - 1
   }
+  if (r === 0) return { mask: core, box: { x0, y0, x1, y1 } } // nothing to grow back
   // grow back by r, only inside the box widened by r
   const box: Box = { x0: Math.max(0, x0 - r), y0: Math.max(0, y0 - r), x1: Math.min(w - 1, x1 + r), y1: Math.min(h - 1, y1 + r) }
   const tmp = scratch(n, 1)
@@ -197,38 +198,64 @@ export function fillSmart(barrier: Uint8Array, tight: Uint8Array, closed: Uint8A
   if (!labelBuf || labelBuf.length !== n) { labelBuf = new Int32Array(n); queueBuf = new Int32Array(n) }
   const label = labelBuf, queue = queueBuf!
   for (let yy = box.y0; yy <= box.y1; yy++) label.fill(0, yy * w + box.x0, yy * w + box.x1 + 1)
-  // 2. cores: connected pieces of the area outside the sealed lines
-  let cores = 0
+  // 2. cores: connected pieces of the area outside the sealed lines (the queue holds them one after the other)
+  const starts: number[] = []
   let qEnd = 0
   for (let yy = box.y0; yy <= box.y1; yy++) {
     for (let xx = box.x0; xx <= box.x1; xx++) {
       const i0 = yy * w + xx
       if (!area[i0] || closed[i0] || label[i0]) continue
-      cores++
-      label[i0] = cores
-      let q = qEnd
+      const id = starts.length + 1
+      starts.push(qEnd)
+      label[i0] = id
       queue[qEnd++] = i0
-      while (q < qEnd) {
-        const i = queue[q++]
+      for (let q = qEnd - 1; q < qEnd; q++) {
+        const i = queue[q]
         const px = i % w
-        for (const j of [i - 1, i + 1, i - w, i + w]) {
-          if ((j === i - 1 && px === 0) || (j === i + 1 && px === w - 1) || j < 0 || j >= n) continue
-          if (area[j] && !closed[j] && !label[j]) { label[j] = cores; queue[qEnd++] = j }
-        }
+        if (px > 0 && area[i - 1] && !closed[i - 1] && !label[i - 1]) { label[i - 1] = id; queue[qEnd++] = i - 1 }
+        if (px < w - 1 && area[i + 1] && !closed[i + 1] && !label[i + 1]) { label[i + 1] = id; queue[qEnd++] = i + 1 }
+        if (i >= w && area[i - w] && !closed[i - w] && !label[i - w]) { label[i - w] = id; queue[qEnd++] = i - w }
+        if (i < n - w && area[i + w] && !closed[i + w] && !label[i + w]) { label[i + w] = id; queue[qEnd++] = i + w }
       }
     }
   }
+  starts.push(qEnd)
+  // The core of the click: its own label, or the nearest core when the click is in the sealed band along a line.
+  let clickCore = label[sy * w + sx]
+  if (!clickCore) {
+    let best = Infinity
+    const reach = 3 * r + 2
+    for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) {
+      const nx = sx + dx, ny = sy + dy
+      if (nx < box.x0 || nx > box.x1 || ny < box.y0 || ny > box.y1 || !label[ny * w + nx]) continue
+      if (dx * dx + dy * dy < best) { best = dx * dx + dy * dy; clickCore = label[ny * w + nx] }
+    }
+  }
+  // A small piece behind a narrow neck (between the arms of a snowflake) is part of the area next to it,
+  // not an area of its own: only big pieces, and the one that was clicked, stay cores.
+  let cores = 0
+  let kept = 0
+  for (let k = 0; k < starts.length - 1; k++) {
+    const s0 = starts[k], e0 = starts[k + 1]
+    if (e0 - s0 >= MIN_CORE || k + 1 === clickCore) {
+      cores++
+      for (let q = s0; q < e0; q++) queue[kept++] = queue[q]
+    } else {
+      for (let q = s0; q < e0; q++) label[queue[q]] = 0
+    }
+  }
+  qEnd = kept
   const out = scratch(n, 3)
   if (cores > 1) {
     // 3. grow all cores at once through the rest of the area: first come, first served
-    let q = 0
-    while (q < qEnd) {
-      const i = queue[q++]
+    for (let q = 0; q < qEnd; q++) {
+      const i = queue[q]
+      const l = label[i]
       const px = i % w
-      for (const j of [i - 1, i + 1, i - w, i + w]) {
-        if ((j === i - 1 && px === 0) || (j === i + 1 && px === w - 1) || j < 0 || j >= n) continue
-        if (area[j] && !label[j]) { label[j] = label[i]; queue[qEnd++] = j }
-      }
+      if (px > 0 && area[i - 1] && !label[i - 1]) { label[i - 1] = l; queue[qEnd++] = i - 1 }
+      if (px < w - 1 && area[i + 1] && !label[i + 1]) { label[i + 1] = l; queue[qEnd++] = i + 1 }
+      if (i >= w && area[i - w] && !label[i - w]) { label[i - w] = l; queue[qEnd++] = i - w }
+      if (i < n - w && area[i + w] && !label[i + w]) { label[i + w] = l; queue[qEnd++] = i + w }
     }
   }
   const mine = cores > 1 ? label[sy * w + sx] : 0
@@ -239,6 +266,8 @@ export function fillSmart(barrier: Uint8Array, tight: Uint8Array, closed: Uint8A
     for (let xx = fb.x0; xx <= fb.x1; xx++) {
       const i = yy * w + xx
       if (barrier[i]) continue
+      if (take(i)) { out[i] = 1; continue }
+      if (!tight[i]) continue // only the band along the lines can be added
       // 8 neighbours, so the corners are reached too
       let hit = false
       for (let dy = -1; dy <= 1 && !hit; dy++) for (let dx = -1; dx <= 1 && !hit; dx++) {
@@ -260,28 +289,40 @@ export function fillSmart(barrier: Uint8Array, tight: Uint8Array, closed: Uint8A
     small[j] = 3
     for (let k = 0; k < piece.length && piece.length <= TINY; k++) {
       const i = piece[k], px = i % w
-      for (const m of [i - 1, i + 1, i - w, i + w]) {
-        if ((m === i - 1 && px === 0) || (m === i + 1 && px === w - 1) || m < 0 || m >= n) continue
-        if (!tight[m] && !small[m]) { small[m] = 3; piece.push(m) }
-      }
+      if (px > 0 && !tight[i - 1] && !small[i - 1]) { small[i - 1] = 3; piece.push(i - 1) }
+      if (px < w - 1 && !tight[i + 1] && !small[i + 1]) { small[i + 1] = 3; piece.push(i + 1) }
+      if (i >= w && !tight[i - w] && !small[i - w]) { small[i - w] = 3; piece.push(i - w) }
+      if (i < n - w && !tight[i + w] && !small[i + w]) { small[i + w] = 3; piece.push(i + w) }
     }
     const v = piece.length <= TINY ? 1 : 2
     for (const i of piece) small[i] = v
     return v === 1
   }
+  // Only the pixels at the edge of the filled area can reach new ones.
   let qa = 0, qb = 0
-  for (let yy = fb.y0; yy <= fb.y1; yy++) for (let xx = fb.x0; xx <= fb.x1; xx++) if (out[yy * w + xx]) queue[qb++] = yy * w + xx
+  for (let yy = fb.y0; yy <= fb.y1; yy++) {
+    for (let xx = fb.x0; xx <= fb.x1; xx++) {
+      const i = yy * w + xx
+      if (!out[i]) continue
+      if ((xx > 0 && !out[i - 1] && !barrier[i - 1]) || (xx < w - 1 && !out[i + 1] && !barrier[i + 1]) ||
+          (yy > 0 && !out[i - w] && !barrier[i - w]) || (yy < h - 1 && !out[i + w] && !barrier[i + w])) queue[qb++] = i
+    }
+  }
+  const reach = (j: number, i: number) => {
+    if (out[j] || barrier[j]) return
+    if (!tight[j] && !isTiny(j)) return
+    out[j] = 1
+    queue[qb++] = j
+    void i
+  }
   for (let depth = 0; depth < TIP && qa < qb; depth++) {
     const end = qb
     for (; qa < end; qa++) {
       const i = queue[qa], px = i % w
-      for (const j of [i - 1, i + 1, i - w, i + w]) {
-        if ((j === i - 1 && px === 0) || (j === i + 1 && px === w - 1) || j < 0 || j >= n) continue
-        if (out[j] || barrier[j]) continue
-        if (!tight[j] && !isTiny(j)) continue
-        out[j] = 1
-        queue[qb++] = j
-      }
+      if (px > 0) reach(i - 1, i)
+      if (px < w - 1) reach(i + 1, i)
+      if (i >= w) reach(i - w, i)
+      if (i < n - w) reach(i + w, i)
     }
   }
   void r
@@ -292,3 +333,5 @@ export function fillSmart(barrier: Uint8Array, tight: Uint8Array, closed: Uint8A
 export const TIP = 16
 /** An open piece of at most this many pixels, cut off by the 1 px line growth, is a bit of a tip. */
 const TINY = 40
+/** A piece of the area that the sealed lines cut off is its own area only if it has at least this many pixels (of 1000×1000). */
+const MIN_CORE = 1500

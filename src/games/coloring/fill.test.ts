@@ -223,4 +223,24 @@ describe('fillSmart (exact fill, gap closing only against leaks)', () => {
     expect(at(res, 30, -10)).toBe(0) // outside, behind the gap
     expect(at(res, 25, 30)).toBe(1)
   })
+
+  /** A small chamber (14 cells inside) in the outside area, reached only through a 4 cell wide neck: like the space between two arms of a snowflake. */
+  function withPocket() {
+    const b = picture()
+    for (let y = O + 35; y <= O + 52; y++) for (let x = O + 56; x <= O + 73; x++) if (x === O + 56 || x === O + 73 || y === O + 35 || y === O + 52) b[y * W + x] = 1
+    for (const x of [62, 63, 64, 65]) b[(O + 35) * W + O + x] = 0
+    return b
+  }
+
+  it('a small pocket behind a narrow neck is filled together with the area it hangs on', async () => {
+    const res = (await run(withPocket(), -10, -10))!
+    expect(at(res, -10, -10)).toBe(1)
+    expect(at(res, 64, 44)).toBe(1) // inside the pocket
+  })
+
+  it('a click inside such a pocket fills the pocket, not the outside', async () => {
+    const res = (await run(withPocket(), 64, 44))!
+    expect(at(res, 64, 44)).toBe(1)
+    expect(at(res, -10, -10)).toBe(0)
+  })
 })
