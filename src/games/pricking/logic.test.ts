@@ -3,7 +3,7 @@ import { createRng } from '../../core/random'
 import { beforeAll } from 'vitest'
 import { loadLocale } from '../../core/i18n/i18n'
 import { clockStrokes } from './glyphs'
-import { ALL_MOTIFS, LEVELS, MOTIFS, SCALE, emojiOf, levelDots, motifKind, nextMotif, polygonLength, sampleDots, sampleOpen, startSpeech, strokesOf, winSpeech } from './logic'
+import { ALL_MOTIFS, LEVELS, MOTIFS, SCALE, emojiOf, levelDots, motifKind, nextMotif, pictureMotifs, polygonLength, sampleDots, sampleOpen, startSpeech, strokesOf, winSpeech } from './logic'
 
 describe('motifs', () => {
   it('all have a closed outline with enough corners, inside the 0 to 100 drawing space', () => {
@@ -115,7 +115,7 @@ describe('letters, digits and clocks', () => {
         expect(q.x, name).toBeGreaterThanOrEqual(0); expect(q.x, name).toBeLessThanOrEqual(100)
         expect(q.y, name).toBeGreaterThanOrEqual(0); expect(q.y, name).toBeLessThanOrEqual(100)
       }
-      expect(emojiOf(m), name).toMatch(/^[0-9A-F-]+$/)
+      if (!name.startsWith('pic-')) expect(emojiOf(m), name).toMatch(/^[0-9A-F-]+$/) // outline pictures fill themselves in instead
     }
   })
 
@@ -141,5 +141,52 @@ describe('letters, digits and clocks', () => {
     const [, minute, hour] = clockStrokes(3, 0)
     expect(hour.pts[1].x).toBeGreaterThan(60) // 3 o'clock: the short hand points right
     expect(Math.abs(minute.pts[1].x - 50)).toBeLessThan(0.001) // the long hand points up
+  })
+})
+
+describe('outline pictures', () => {
+  // a small made-up picture in the format of src/content/pricking-pictures.json: a truck body with one window
+  const data = {
+    'pic-vehicle-01-truck': {
+      strokes: [
+        { closed: true, pts: [[8, 70], [8, 40], [60, 40], [60, 20], [92, 45], [92, 70], [75, 70], [70, 80], [58, 80], [53, 70], [30, 70], [25, 80], [13, 80], [8, 70]] },
+        { closed: true, pts: [[66, 34], [80, 46], [66, 46]] },
+      ],
+    },
+  }
+  const motifs = pictureMotifs(data)
+
+  it('become motifs with strokes and no emoji, and count as their own kind', () => {
+    const m = motifs['pic-vehicle-01-truck']
+    expect(strokesOf(m)).toHaveLength(2)
+    expect(emojiOf(m)).toBe('')
+    expect(motifKind('pic-vehicle-01-truck')).toBe('picture')
+    expect(motifKind('star')).toBe('shape')
+  })
+
+  it('get dots on every stroke in all four levels, never touching', () => {
+    for (const spec of LEVELS) {
+      const dots = levelDots(motifs['pic-vehicle-01-truck'], spec)
+      expect(dots.length).toBeGreaterThanOrEqual(6) // at least three per closed stroke
+      for (let i = 0; i < dots.length; i++) for (let j = i + 1; j < dots.length; j++) {
+        expect(Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y)).toBeGreaterThanOrEqual(spec.radius * 2 + 6 - 0.001)
+      }
+    }
+  })
+
+  it('are named by praise only: there is no clip for their name', () => {
+    const keys = winSpeech(createRng(1), 'pic-vehicle-01-truck')
+    expect(keys).toHaveLength(1)
+    expect(keys[0]).toMatch(/^praise\./)
+  })
+
+  it('whatever pictures are installed, each has a closed outline inside the drawing space', () => {
+    for (const [name, m] of Object.entries(ALL_MOTIFS).filter(([n]) => n.startsWith('pic-'))) {
+      expect(strokesOf(m)[0].pts.length, name).toBeGreaterThanOrEqual(8)
+      for (const st of strokesOf(m)) for (const p of st.pts) {
+        expect(p.x, name).toBeGreaterThanOrEqual(0); expect(p.x, name).toBeLessThanOrEqual(100)
+        expect(p.y, name).toBeGreaterThanOrEqual(0); expect(p.y, name).toBeLessThanOrEqual(100)
+      }
+    }
   })
 })

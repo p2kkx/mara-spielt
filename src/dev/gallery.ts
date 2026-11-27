@@ -6,7 +6,7 @@ import { loadLocale } from '../core/i18n/i18n'
 import { OWN as ownColoring, PAGES as coloringPages } from '../games/coloring/pictures'
 import { COLORS, TEMPLATES, type Template } from '../games/beads/logic'
 import { parseIrb } from '../games/beads/irb'
-import { MOTIFS } from '../games/pricking/logic'
+import { ALL_MOTIFS, MOTIFS } from '../games/pricking/logic'
 import { OWN as ownPuzzle, builtInPictures } from '../games/puzzle/pictures'
 
 interface Item { id: string; label: string; thumb: () => HTMLElement; /** file name inside the game's own folder; set only for deletable items */ file?: string }
@@ -81,7 +81,10 @@ function sections(): Section[] {
     },
     {
       game: 'pricking', title: 'Pricking (Prickeln)', note: 'Adding new shapes is not supported yet; shapes can only be switched on or off. Letters, digits and clocks are not shown.',
-      items: Object.entries(MOTIFS).map(([name, m]) => ({ id: name, label: name, thumb: () => motifThumb(m.outline) })),
+      items: [
+        ...Object.entries(MOTIFS).map(([name, m]) => ({ id: name, label: name, thumb: () => motifThumb(m.outline) })),
+        ...Object.entries(ALL_MOTIFS).filter(([name]) => name.startsWith('pic-')).map(([name, m]) => ({ id: name, label: name, thumb: () => motifThumb(m.strokes![0].pts) })),
+      ],
     },
   ]
 }
