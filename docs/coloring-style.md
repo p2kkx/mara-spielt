@@ -35,6 +35,12 @@ The owner found the very hard pages of the first try (with fur, bark and stone t
 
 clean realistic contour line-art, art nouveau (smooth flowing curves), storybook (rounded shapes), stained glass (bold segments), geometric facets (straight edges), cute kawaii, bold cartoon, folk art. Prefer the first two for the harder levels, and for very hard art nouveau with a frame first (the owner's favourite).
 
+## Status of the style
+
+The owner accepted the current look (very hard: art nouveau with frame, 180 to 280 areas; the lower levels as in the table). Every category and level gets 10 pages from the same 10 motifs per category (the list is in `scripts/generate_coloring_pages.py`, e.g. vehicles: fire truck, tractor, school bus, steam train, police car, excavator, airplane, sailboat, race car, garbage truck); only the scene and the drawing style change with the level. File names: `<prefix>-NN-<motif>.png` with the prefixes `vehicle`, `animal`, `dino`, `sea`, `space`, `farm`, `food`, `unicorn`.
+
+The game shows the pages of a level in a random order: one shuffled deck per category (seeded with the game's rng), walked forwards and back by the arrows; it starts at a random category and picture.
+
 ## How to generate
 
 Image generation works in the Codex CLI (`/usr/lib/chatgpt/resources/codex exec`) with the built-in `image_gen` tool, and only with a ChatGPT subscription. Without it the tool is not offered and Codex falls back to drawing with scripts, which gives poor unicorns. Ask for the tool by name:
@@ -44,7 +50,7 @@ codex exec -s workspace-write --skip-git-repo-check "Use your built-in image_gen
 ```
 
 - One Codex call per image; 4 to 5 calls in parallel are fine on this PC (7.8 GB RAM), more is not.
-- Run a batch from a script file in the scratchpad. Do not use `pkill -f` with a text that also appears in your own command line: it kills your own shell.
+- Run a batch with `python3 scripts/generate_coloring_pages.py [workers]` (4 workers while other programs use memory; it can be started again and skips finished pages), or from a script file in the scratchpad. Do not use `pkill -f` with a text that also appears in your own command line: it kills your own shell.
 - Always look at every result before it goes into the game.
 
 ## After generating
