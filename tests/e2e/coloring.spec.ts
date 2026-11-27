@@ -35,17 +35,26 @@ test('level 1: clicking a region fills it with the chosen colour and announces t
   expect(await pixel(page, 980, 980)).toEqual([94, 200, 242])
 })
 
-test('a fill inside the unicorn\'s horn does not flood the whole picture, even though the outline has gaps', async ({ page }) => {
-  await openColoring(page, 1)
-  await page.getByTestId('cat-fairytale').click()
-  await expect(page.getByTestId('coloring')).toHaveAttribute('data-picture', '1F984')
-  await expect(page.getByTestId('coloring')).toHaveAttribute('data-ready', 'true')
-  await pick(page, '#ff5fa2')
-  await clickCanvas(page, 255, 268) // inside the horn
-  expect(await pixel(page, 255, 268)).toEqual([255, 95, 162])
-  expect(await pixel(page, 30, 30)).toEqual([255, 255, 255]) // the outside stayed white
-  expect(await pixel(page, 500, 700)).toEqual([255, 255, 255]) // and so did the neck area
-})
+for (const level of [1, 2, 3, 4]) {
+  test(`level ${level} offers the unicorn pages of its folder, and a fill in the middle of a region stays inside it`, async ({ page }) => {
+    await openColoring(page, level)
+    await expect(page.getByTestId('cat-fairytale')).toBeVisible()
+    await expect(page.getByTestId('coloring')).toHaveAttribute('data-category', 'fairytale')
+    await expect(page.getByTestId('coloring')).toHaveAttribute('data-picture', new RegExp(`^${level}-[a-z_]+/fairytale/unicorn-\\d+-.*\\.png$`))
+    await pick(page, '#ff5fa2')
+    await clickCanvas(page, 20, 20) // the empty margin around the page
+    expect(await pixel(page, 20, 20)).toEqual([255, 95, 162])
+    // The fill stayed in the margin: the middle of the picture (the unicorn or its surroundings) is not all one colour.
+    const around = await page.evaluate(() => {
+      const c = document.querySelector('[data-testid=paint]') as HTMLCanvasElement
+      const d = c.getContext('2d')!.getImageData(0, 0, 1000, 1000).data
+      let white = 0
+      for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i + 1] === 255 && d[i + 2] === 255) white++
+      return white / (d.length / 4)
+    })
+    expect(around).toBeGreaterThan(0.2)
+  })
+}
 
 test('clicking the outline itself changes nothing', async ({ page }) => {
   await openColoring(page, 1)
@@ -115,8 +124,9 @@ test('categories and arrows change the picture', async ({ page }) => {
   const first = await page.getByTestId('coloring').getAttribute('data-picture')
   await page.getByTestId('next').click()
   await expect(page.getByTestId('coloring')).not.toHaveAttribute('data-picture', first!)
-  await page.getByTestId('cat-animals').click()
-  await expect(page.getByTestId('coloring')).toHaveAttribute('data-category', 'animals')
+  await page.getByTestId('cat-fairytale').click() // the only category with pages so far; empty ones are hidden
+  await expect(page.getByTestId('coloring')).toHaveAttribute('data-category', 'fairytale')
+  await expect(page.getByTestId('cat-animals')).toHaveCount(0)
 })
 
 test('the picture is saved and restored after a reload', async ({ page }) => {
@@ -134,7 +144,7 @@ for (const [w, h] of [[1280, 720], [1920, 1080]]) {
     await page.setViewportSize({ width: w, height: h })
     await openColoring(page, 1)
     const stage = (await page.locator('.stage').boundingBox())!
-    for (const id of ['canvas', 'swatch-0', 'swatch-11', 'done', 'cat-food']) {
+    for (const id of ['canvas', 'swatch-0', 'swatch-11', 'done', 'cat-fairytale']) {
       const b = (await page.getByTestId(id).boundingBox())!
       expect(b.x, id).toBeGreaterThanOrEqual(stage.x - 1)
       expect(b.y, id).toBeGreaterThanOrEqual(stage.y - 1)

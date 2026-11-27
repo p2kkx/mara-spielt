@@ -1,10 +1,10 @@
 [
-  { "id": "vehicles", "icon": "1F69C", "pictures": ["1F69C", "1F68C", "1F69A", "1F692", "1F693", "1F697"] },
-  { "id": "fairytale", "icon": "1F984", "pictures": ["1F984", "1F478", "1F451", "1F3F0", "1F9DA", "1F308"] },
-  { "id": "animals", "icon": "1F431", "pictures": ["1F431", "1F436", "1F981", "1F98A", "1F418", "1F992", "1F43C", "1F427"] },
-  { "id": "dinos", "icon": "1F995", "pictures": ["1F995", "1F996", "1F409", "1F422"] },
-  { "id": "sea", "icon": "1F433", "pictures": ["1F433", "1F41F", "1F42C", "1F419", "1F980", "1F988"] },
-  { "id": "space", "icon": "1F680", "pictures": ["1F680", "1F319", "1F6F8", "1F47D", "1F31F"] },
-  { "id": "farm", "icon": "1F404", "pictures": ["1F404", "1F437", "1F414", "1F411", "1F434"] },
-  { "id": "food", "icon": "1F34E", "pictures": ["1F34E", "1F34C", "1F353", "1F355", "1F382", "1F366"] }
+  { "id": "vehicles", "icon": "1F69C" },
+  { "id": "fairytale", "icon": "1F984" },
+  { "id": "animals", "icon": "1F431" },
+  { "id": "dinos", "icon": "1F995" },
+  { "id": "sea", "icon": "1F433" },
+  { "id": "space", "icon": "1F680" },
+  { "id": "farm", "icon": "1F404" },
+  { "id": "food", "icon": "1F34E" }
 ]
