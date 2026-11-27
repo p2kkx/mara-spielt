@@ -9,7 +9,8 @@
   <ul>
     <li>Bilder: <a href="https://openmoji.org/" target="_blank" rel="noreferrer">OpenMoji</a> – Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></li>
     <li>Schrift: Fredoka – SIL Open Font License</li>
-    <li>Sprache: Piper TTS mit der Stimme „thorsten“ (de_DE, medium)</li>
+    <li>Sprache: eigene, geklonte Stimme, erzeugt mit ElevenLabs</li>
+    <li>Ausmalbilder: mit KI erzeugt</li>
   </ul>
 </main>
 
