@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate colouring pages with the Codex image_gen tool: 7 categories x 4 levels x 10 motifs
 (the fairytale unicorns were made separately). Usage: python3 scripts/generate_coloring_pages.py [workers]
+       python3 scripts/generate_coloring_pages.py optimise <src.png> <dst.png>   (always do this before a page goes into the game)
 Restartable: a page that already exists is skipped. Output: tmp/coloring-batch/<level>/<category>/<file>.png
 The style and rules are described in docs/coloring-style.md; keep both in step."""
 import os, subprocess, sys, time
@@ -68,6 +69,22 @@ def tasks():
                 yield level, cat, d, f, prompt
 
 
+def optimise(src: str, dst: str, longest: int = 1500, threshold: int = 150) -> int:
+    """Turn a generated page into a small game asset: scale so the longer side is `longest` px, then pure
+    black/white (1 bit). The AI images carry grey noise that makes 8-bit PNGs 0.2 to 3 MB; as 1 bit they
+    are 5 to 20 KB. The game scales the page to 1000 px and smooths the edges itself. The threshold is a
+    bit above the middle so thin lines stay connected. Returns the size of the written file in bytes."""
+    from PIL import Image
+    im = Image.open(src).convert("L")
+    w, h = im.size
+    k = longest / max(w, h)
+    if k != 1:
+        im = im.resize((round(w * k), round(h * k)), Image.LANCZOS)
+    im = im.point(lambda v: 255 if v > threshold else 0).convert("1")
+    im.save(dst, optimize=True)
+    return os.path.getsize(dst)
+
+
 def log(msg):
     with open(LOG, "a") as fh:
         fh.write(f"{time.strftime('%H:%M:%S')} {msg}\n")
@@ -90,6 +107,9 @@ def run(t):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) >= 4 and sys.argv[1] == "optimise":  # optimise <src.png> <dst.png>
+        print(optimise(sys.argv[2], sys.argv[3]), "bytes")
+        sys.exit(0)
     os.makedirs(OUT, exist_ok=True)
     all_tasks = list(tasks())
     log(f"start: {len(all_tasks)} tasks, {WORKERS} workers")
