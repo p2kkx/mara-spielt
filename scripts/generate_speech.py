@@ -1,4 +1,7 @@
-"""Generate speech clips (Piper TTS -> Opus/Ogg) for a locale.
+"""Texts for the speech clips (texts.json, spoken.json, moods listing); renders with Piper only with --piper.
+The game's audio is made with ElevenLabs: scripts/generate_speech_eleven.py, see docs/voice-style.md.
+
+Originally: Generate speech clips (Piper TTS -> Opus/Ogg) for a locale.
 
 Usage: python3 scripts/generate_speech.py --locale de [--only PREFIX] [--force]
 
@@ -89,8 +92,10 @@ def collect_phrases(speech: dict, words: dict, sentences: dict, display: bool = 
             continue
         for family in ("calbetween", "calrange"):
             if family in t:
-                out[f"{family}.{day}"] = t[family].format(
+                text = t[family].format(
                     name=f"{day}." if display else cal[day], name2=f"{other}." if display else cal[other])
+                # shown as "30." (an ordinal) the template's full stop would double: "dem 30.."
+                out[f"{family}.{day}"] = text.replace("..", ".")
     return out
 
 
@@ -153,6 +158,7 @@ def main() -> int:
     ap.add_argument("--only", default="", help="only keys starting with this prefix")
     ap.add_argument("--force", action="store_true", help="regenerate even if unchanged")
     ap.add_argument("--texts-only", action="store_true", help="write texts.json/spoken.json but render no audio")
+    ap.add_argument("--piper", action="store_true", help="render with Piper. The game's clips are made with ElevenLabs now (scripts/generate_speech_eleven.py, docs/voice-style.md): without this flag the script only writes the texts and never renders")
     ap.add_argument("--moods", action="store_true", help="print the mood of every clip (from moods.json) and render nothing")
     args = ap.parse_args()
 
@@ -192,6 +198,9 @@ def main() -> int:
         return 0
     if args.texts_only:
         print(f"texts only: {len(shown)} texts written, no audio generated")
+        return 0
+    if not args.piper:
+        print("texts written; no audio rendered (the clips come from scripts/generate_speech_eleven.py; use --piper only to render with Piper on purpose)")
         return 0
     voice_tag = f"{voice}|{TRIM}"  # re-render everything when the voice or the trimming changes
     deferred = json.loads((locale_dir / "deferred.json").read_text("utf-8")) if (locale_dir / "deferred.json").exists() else []
