@@ -38,8 +38,10 @@ test('level 1: clicking a region fills it with the chosen colour and announces t
 for (const level of [1, 2, 3, 4]) {
   test(`level ${level} offers the unicorn pages of its folder, and a fill in the middle of a region stays inside it`, async ({ page }) => {
     await openColoring(page, level)
-    await expect(page.getByTestId('cat-fairytale')).toBeVisible()
+    await expect(page.getByTestId('cat-fairytale')).toBeVisible() // the game starts in a random category: choose the fairytale one
+    await page.getByTestId('cat-fairytale').click()
     await expect(page.getByTestId('coloring')).toHaveAttribute('data-category', 'fairytale')
+    await expect(page.getByTestId('coloring')).toHaveAttribute('data-ready', 'true')
     await expect(page.getByTestId('coloring')).toHaveAttribute('data-picture', new RegExp(`^${level}-[a-z_]+/fairytale/unicorn-\\d+-.*\\.png$`))
     await pick(page, '#ff5fa2')
     await clickCanvas(page, 20, 20) // the empty margin around the page
@@ -124,9 +126,10 @@ test('categories and arrows change the picture', async ({ page }) => {
   const first = await page.getByTestId('coloring').getAttribute('data-picture')
   await page.getByTestId('next').click()
   await expect(page.getByTestId('coloring')).not.toHaveAttribute('data-picture', first!)
-  await page.getByTestId('cat-fairytale').click() // the only category with pages so far; empty ones are hidden
+  await page.getByTestId('cat-animals').click()
+  await expect(page.getByTestId('coloring')).toHaveAttribute('data-category', 'animals')
+  await page.getByTestId('cat-fairytale').click()
   await expect(page.getByTestId('coloring')).toHaveAttribute('data-category', 'fairytale')
-  await expect(page.getByTestId('cat-animals')).toHaveCount(0)
 })
 
 test('the pictures come in a random order and none repeats until all have been shown', async ({ page }) => {
