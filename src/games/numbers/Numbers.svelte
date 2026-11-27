@@ -7,10 +7,10 @@
   import { SHOW_ANSWER_AFTER } from '../shared/hints'
   import { askSpeech, countSpeech, evaluateDigit, gridFor, hintSpeech, introSpeech, nextNumber, normalizeDigit, pickCountable, poolFor, winSpeech } from './logic'
   import NumberRow from './NumberRow.svelte'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
   /** Levels 3 and 4 hide the number: the child counts the objects and presses the digit. */
   const counting = untrack(() => level >= 3)
 

@@ -4,11 +4,11 @@
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
   import { LEVELS, angleFromPoint, askSpeech, digital, handAngles, hintSpeech, matches, randomTime, snapHour, snapMinute, startTime, turn, winSpeech, type Time } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
   const spec = untrack(() => LEVELS[level - 1])
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
   const C = { x: 620, y: 570 }
   const R = 340
   const HOUR_LEN = 190

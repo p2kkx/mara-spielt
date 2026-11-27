@@ -7,9 +7,9 @@
   import { praiseKey } from '../shared/praise'
   import type { GameApi } from '../types'
   import { LAYOUTS, askSpeech, freePairs, freeTiles, hintPair, hintSpeech, makeBoard, remove, shuffleRest, type Board } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
   const L = untrack(() => LAYOUTS[level - 1])
 
   let board = $state<Board>(untrack(() => makeBoard(level - 1, api.rng)))

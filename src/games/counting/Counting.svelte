@@ -9,9 +9,9 @@
   import { draggable, dropZone } from '../shared/drag'
   import type { GameApi } from '../types'
   import { COUNT_SIZE, GAP_TILE, PANEL_A, PANEL_B, PANEL_SIZE, askSpeech, hintSpeech, makeRound, slotOf, winSpeech, type Round } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
   let roundNo = 0
   let round = $state<Round>(untrack(() => makeRound(level, api.rng, undefined, 0)))

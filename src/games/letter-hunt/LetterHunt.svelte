@@ -9,11 +9,11 @@
   import { SHOW_ANSWER_AFTER } from '../shared/hints'
   import { askSpeech, balloonSpeech, discoverSpeech, evaluateKey, hintSpeech, nextTarget, normalizeKey, successSpeech } from './logic'
   import OnScreenKeyboard from './OnScreenKeyboard.svelte'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
   const balloonMs = $derived(Number(api.param('balloonMs') ?? 15000))
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
   let target = $state<string | null>(null)
   let shown = $state<string | null>(null)

@@ -9,13 +9,13 @@
   import Piano from './Piano.svelte'
   import { formatTime, isRecords, nextRaceTune, recordRun, type Records } from './race'
   import Stave from './Stave.svelte'
+  import { sleep } from '../../core/sleep'
 
   /**
    * Play the shown note as fast as you can: one note of a tune at a time, the next one comes at once,
    * so playing fast makes the melody. No voice at all, only the notes; a stopwatch and a record per tune.
    */
   let { api }: { api: GameApi } = $props()
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
   let tune = $state(untrack(() => nextRaceTune(api.rng)))
   let progress = $state(0)

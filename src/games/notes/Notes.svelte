@@ -9,9 +9,9 @@
   import { askSpeech, hintSpeech, keyMatches, makeRound, noteY, winSpeech, type Round } from './logic'
   import Piano from './Piano.svelte'
   import Stave, { type StaveNote } from './Stave.svelte'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
   let round = $state<Round | null>(untrack(() => (level === 1 ? null : makeRound(level, api.rng))))
   let progress = $state(0) // level 4: notes of the tune played so far

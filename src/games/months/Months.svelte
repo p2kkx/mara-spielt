@@ -9,9 +9,9 @@
   import { draggable, dropZone } from '../shared/drag'
   import type { GameApi } from '../types'
   import { MONTH_NAMES, SEASONS, SEASON_COLOR, SEASON_ICON, WHEEL, askSpeech, hintSpeech, makeRound, seasonOf, wheelPos, winSpeech, type Round } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
   const today = untrack(() => parseToday(api.param('today')))
   const now = today.month
 

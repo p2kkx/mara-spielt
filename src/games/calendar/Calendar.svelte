@@ -5,12 +5,12 @@
   import { speakOn } from '../../app/speakOn'
   import type { GameApi } from '../types'
   import { MONTHS, WEEKDAYS, columnOf, hintSpeech, makeQuestion, monthGrid, parseToday, winSpeech, type Question } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
   const today = untrack(() => parseToday(api.param('today')))
   const grid = monthGrid(today.year, today.month)
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
   let q = $state<Question>(untrack(() => makeQuestion(level, today, api.rng)))
   let found = $state<number[]>([])

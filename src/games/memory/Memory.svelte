@@ -6,12 +6,12 @@
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
   import { LEVELS, buildDeck, flip, hideMismatch, isComplete, newGame } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
   // The level never changes while this component lives (GameHost remounts it per level).
   const spec = untrack(() => LEVELS[level - 1])
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
   let game = $state(untrack(() => newGame(buildDeck(level, api.rng))))
   let offer = $state(false)

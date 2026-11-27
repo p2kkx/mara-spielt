@@ -5,11 +5,11 @@
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
   import { LEVELS, ROUND, askSpeech, hintSpeech, nextSide, winSpeech, type Side } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
   const spec = untrack(() => LEVELS[level - 1])
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
   const SIDES: { side: Side; word: string; icon: string }[] = [
     { side: 'left', word: 'links', icon: '1F448' },
     { side: 'right', word: 'rechts', icon: '1F449' },

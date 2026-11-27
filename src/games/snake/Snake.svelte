@@ -5,6 +5,7 @@
   import { dirFromKey, type Dir } from '../dig/logic'
   import { COLS, GOAL, ROWS, canMove, facing, newSnake, speedMs, steer, step, tailAngle } from './snake'
   import { praiseKey } from '../shared/praise'
+  import { sleep } from '../../core/sleep'
 
   let { level, api, auto }: { level: number; api: GameApi; auto: boolean } = $props()
 
@@ -14,7 +15,6 @@
   /** A star for every this many apples. The game never ends by itself: the snake keeps growing. */
   const base = untrack(() => Number(api.param('apples') ?? GOAL))
   const baseMs = untrack(() => Number(api.param('snakeMs') ?? 1300))
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
   const ARROWS: { dir: Dir; icon: string }[] = [
     { dir: 'up', icon: '2B06' },
     { dir: 'left', icon: '2B05' },

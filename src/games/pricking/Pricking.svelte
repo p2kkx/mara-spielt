@@ -5,11 +5,11 @@
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
   import { ALL_MOTIFS, AREA, LEVELS, SCALE, emojiOf, levelDots, nextMotif, startSpeech, strokesOf, winSpeech } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
   const spec = untrack(() => LEVELS[level - 1])
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
   // `?motif=letter-S` fixes the first motif (tests and debugging).
   let motif = $state(untrack(() => (api.param('motif') && api.param('motif')! in ALL_MOTIFS ? api.param('motif')! : nextMotif(api.rng))))

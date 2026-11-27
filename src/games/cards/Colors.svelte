@@ -9,9 +9,9 @@
   import Hand from './Hand.svelte'
   import { canPlay, drawOne, foxMove, newColors, play, playableIndexes, type ColorsState } from './colors'
   import { askSpeech, winSpeech } from './speech'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
   const foxMs = untrack(() => Number(api.param('foxMs') ?? 1300))
 
   let st = $state<ColorsState>(untrack(() => newColors(api.rng)))

@@ -9,9 +9,9 @@
   import type { GameApi } from '../types'
   import Planet from './Planet.svelte'
   import { PLANETS, askSpeech, byId, hintSpeech, layoutRow, makeRound, sizeRank, winSpeech, type Round } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
   const ROW_Y = 560
   const SUN = { x: 40, size: 230 }
 

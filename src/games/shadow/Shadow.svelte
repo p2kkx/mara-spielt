@@ -6,11 +6,11 @@
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
   import { ITEM_ROW, LEVELS, SLOT_ROW, askSpeech, buildRound, matchSpeech, rowRects, winSpeech, type Round } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
   const n = untrack(() => LEVELS[level - 1].pairs)
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
   const slotRects = rowRects(n, SLOT_ROW)
   const itemRects = rowRects(n, ITEM_ROW)
   /** Pictures are drawn smaller than their cells so a shadow and a picture have the same size. */

@@ -2,6 +2,7 @@ import type { Locale } from '../i18n/i18n'
 import { createBufferCache } from './bufferCache'
 import { getContext } from './context'
 import { createSynth } from './jingles'
+import { sleep } from '../sleep'
 
 export type JingleName = 'success' | 'levelUp' | 'gentle' | 'pop'
 
@@ -101,7 +102,6 @@ const load = createBufferCache<AudioBuffer>((url) =>
     .then((data) => getContext().decodeAudioData(data)),
 )
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** Real browser implementation: clips are decoded once and played through Web Audio. */
 export function browserAudioDeps(): Omit<AudioDeps, 'baseUrl' | 'locale'> {
