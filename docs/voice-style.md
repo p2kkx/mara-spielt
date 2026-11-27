@@ -40,6 +40,8 @@ The game is for children around 4 to 6 and must feel motivating: a kind adult wh
 | task | `[warmly]` | "Finde das M." |
 | sorry | `[lightly]` | small setbacks, with a shrug |
 
+**First listening test (owner):** the tags `[cheerful]`, `[warmly]` and `[gently]` made the first clips sound too husky and sultry, not like a bright, friendly voice for children. Variants without a tag, with `[happy]` and with `[bright and clear]` (speed 1.0) are in `tmp/eleven-samples/v2/`; the table above is provisional until the owner has chosen. Avoid breathy or intimate tags (`warmly`, `softly`, `whispers`, `sultry`).
+
 Tags are not spoken. Keep them to one per clip and to these words, so the clips stay alike. A new mood needs a new row here first.
 
 ## The text
