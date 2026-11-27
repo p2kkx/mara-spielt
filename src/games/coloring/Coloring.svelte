@@ -22,8 +22,18 @@
   const GAP = untrack(() => (level >= 3 ? 2 : 4))
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-  let catIdx = $state(0)
-  let picIdx = $state(0)
+  /** The pictures come in a random order: one shuffled deck per category, walked forwards and back (no repeat until the deck is through). */
+  const decks = untrack(() => categories.map((c) => {
+    const order = c.pictures.map((_, i) => i)
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(api.rng() * (i + 1))
+      ;[order[i], order[j]] = [order[j], order[i]]
+    }
+    return order
+  }))
+  const deckPos = categories.map(() => 0)
+  let catIdx = $state(untrack(() => Math.floor(api.rng() * categories.length)))
+  let picIdx = $state(decks[catIdx][0])
   let color = $state(COLORS[1])
   /** The tool: the paint bucket fills a region with one click, a brush (its size) paints freely. */
   let tool = $state<'fill' | number>('fill')
@@ -96,6 +106,7 @@
     if (saved && saved.level === level && categories[saved.cat]?.pictures[saved.pic]) {
       catIdx = saved.cat
       picIdx = saved.pic
+      deckPos[catIdx] = Math.max(0, decks[catIdx].indexOf(picIdx))
     } else if (saved) restore = undefined // removed pages no longer match the saved canvas
     api.speak(['coloring.start'])
     void loadPicture(restore).catch((e) => { console.warn('[coloring] could not load the picture', e); ready = true })
@@ -193,9 +204,14 @@
     actions = 0
     void loadPicture().then(save).catch(() => { ready = true })
   }
+  /** Another picture of a category in the deck's order. */
+  const stepIn = (cat: number, d: number) => {
+    const n = decks[cat].length
+    deckPos[cat] = (deckPos[cat] + d + n) % n
+    choose(cat, decks[cat][deckPos[cat]])
+  }
   const step = (d: number) => {
-    const n = categories[catIdx].pictures.length
-    choose(catIdx, (picIdx + d + n) % n)
+    stepIn(catIdx, d)
   }
 
   let finishing = false
@@ -218,7 +234,7 @@
   <div class="cats">
     {#each categories as c, k (c.id)}
       <button class="cat" class:active={k === catIdx} data-testid="cat-{c.id}" aria-label={spokenText(`category.${c.id}`)}
-        onclick={() => { api.speak([`category.${c.id}`]); choose(k, 0) }}>
+        onclick={() => { api.speak([`category.${c.id}`]); stepIn(k, 1) }}>
         <img src={img(c.icon)} alt="" />
       </button>
     {/each}

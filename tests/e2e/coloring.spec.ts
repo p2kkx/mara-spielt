@@ -60,12 +60,12 @@ test('clicking the outline itself changes nothing', async ({ page }) => {
   await openColoring(page, 1)
   await pick(page, BLUE)
   const before = await pixel(page, 500, 500)
-  // A point deep inside a line (the whole 17x17 neighbourhood is opaque), so rounding cannot move the click off the line.
+  // A point deep inside a line (the whole 7x7 neighbourhood is opaque; the page is a random one, its lines can be thin), so rounding cannot move the click off the line.
   const spot = await page.evaluate(() => {
     const c = document.querySelector('[data-testid=lines]') as HTMLCanvasElement
     const d = c.getContext('2d')!.getImageData(0, 0, 1000, 1000).data
     const solid = (x: number, y: number) => {
-      for (let dy = -8; dy <= 8; dy += 4) for (let dx = -8; dx <= 8; dx += 4) if (d[((y + dy) * 1000 + x + dx) * 4 + 3] < 250) return false
+      for (let dy = -3; dy <= 3; dy += 3) for (let dx = -3; dx <= 3; dx += 3) if (d[((y + dy) * 1000 + x + dx) * 4 + 3] < 250) return false
       return true
     }
     for (let y = 20; y < 980; y += 5) for (let x = 20; x < 980; x += 5) if (solid(x, y)) return [x, y]
@@ -127,6 +127,27 @@ test('categories and arrows change the picture', async ({ page }) => {
   await page.getByTestId('cat-fairytale').click() // the only category with pages so far; empty ones are hidden
   await expect(page.getByTestId('coloring')).toHaveAttribute('data-category', 'fairytale')
   await expect(page.getByTestId('cat-animals')).toHaveCount(0)
+})
+
+test('the pictures come in a random order and none repeats until all have been shown', async ({ page }) => {
+  await openColoring(page, 1)
+  const picture = () => page.getByTestId('coloring').getAttribute('data-picture')
+  const seen = [await picture()]
+  for (let i = 0; i < 9; i++) {
+    await page.getByTestId('next').click()
+    await expect(page.getByTestId('coloring')).not.toHaveAttribute('data-picture', seen[seen.length - 1]!)
+    seen.push(await picture())
+  }
+  expect(new Set(seen).size).toBe(10) // all ten of level 1, each once
+  expect([...seen].sort()).not.toEqual(seen) // and not in the alphabetical order of the files
+  // another seed starts with another picture
+  const starts = new Set<string | null>([seen[0]])
+  for (const seed of [2, 3, 4, 5]) {
+    await page.goto(`?seed=${seed}#/game/coloring/1`)
+    await expect(page.getByTestId('coloring')).toHaveAttribute('data-ready', 'true')
+    starts.add(await picture())
+  }
+  expect(starts.size).toBeGreaterThan(1)
 })
 
 test('the picture is saved and restored after a reload', async ({ page }) => {
