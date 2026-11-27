@@ -8,9 +8,9 @@
   import { SHOW_ANSWER_AFTER } from '../shared/hints'
   import type { GameApi } from '../types'
   import { askSpeech, caption, hintSpeech, makeTask, winSpeech, type Task } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
   let task = $state<Task>(untrack(() => makeTask(level, api.rng)))
   /** The second step of the picture has happened: new things rolled in, or some flew away. */

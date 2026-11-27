@@ -5,11 +5,11 @@
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
   import { LEVELS, dirFromKey, hintSpeech, newState, parseMaze, pickMaze, solve, startSpeech, stepFor, winSpeech, type Dir } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
   const def = untrack(() => LEVELS[level - 1])
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
   const ARROWS: { dir: Dir; icon: string }[] = [
     { dir: 'up', icon: '2B06' },
     { dir: 'left', icon: '2B05' },

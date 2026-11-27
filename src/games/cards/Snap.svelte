@@ -9,9 +9,9 @@
   import Fox from './Fox.svelte'
   import { SNAP_CARDS, claim, finished, flip, makeSnapDeck, newSnap, type SnapState } from './snap'
   import { askSpeech, winSpeech } from './speech'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
   /** `?snapMs=` is the pause between cards, `?foxMs=` how long the fox waits before it snaps (tests make both short). */
   const flipMs = untrack(() => Number(api.param('snapMs') ?? 2200))
   const foxMs = untrack(() => Number(api.param('foxMs') ?? 2500))

@@ -11,9 +11,9 @@
     type Field, type Piece,
   } from './logic'
   import { ASK_SPEECH, HOW_SPEECH, SINK_SPEECH } from './speech'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
   // test parameters: ?fallMs= (row step), ?colors= (number of colours), ?goal= (hexes per star)
   const L = untrack(() => LEVELS[level - 1])

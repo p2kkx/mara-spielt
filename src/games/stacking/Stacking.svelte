@@ -8,9 +8,9 @@
   import { draggable, dropZone } from '../shared/drag'
   import type { GameApi } from '../types'
   import { askKey, hintSpeech, makeRound, nextRing, topple, winSpeech, type ColorName, type Round } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
   const HEX: Record<ColorName, string> = { red: '#e53935', blue: '#1e88e5', yellow: '#fdd835', green: '#43a047' }
 
   let roundNo = 0

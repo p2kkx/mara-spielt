@@ -5,11 +5,11 @@
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
   import { LEVELS, TARGET_SIZE, TRACK_STEPS, applyWheel, askSpeech, buttonOf, hintSpeech, placeTargets, wheelTarget, winSpeech, type Button, type Target, type Wheel } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
   const kind = untrack(() => LEVELS[level - 1].kind)
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
   const COLOR: Record<Button, string> = { left: '#5ec8f2', right: '#ff9f43' }
 
   let targets = $state<Target[]>(kind === 'wheel' ? [] : untrack(() => placeTargets(kind, api.rng)))

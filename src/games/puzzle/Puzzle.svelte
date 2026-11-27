@@ -8,6 +8,7 @@
   import { draggable } from '../shared/drag'
   import { findPicture, pickPicture, type PuzzlePicture } from './pictures'
   import { BOARD, LEVELS, PREVIEW, hintFor, jigsawPath, tabMargin, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
@@ -20,7 +21,6 @@
   const shapes = spec.jigsaw ? Array.from({ length: count }, (_, i) => `path('${jigsawPath(spec, i, untrack(() => level))}')`) : []
   /** The reference picture stays hidden behind a "?" until the child taps it. */
   let showPreview = $state(false)
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
   /** `slot` is the board slot the piece sits in (not always its own: identical pieces are interchangeable). */
   interface Piece { i: number; x: number; y: number; slot: number | null }

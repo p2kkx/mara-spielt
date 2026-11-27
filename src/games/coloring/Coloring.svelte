@@ -10,6 +10,7 @@
   import { dilate, fillSmart } from './fill'
   import { categoriesFor } from './pictures'
   import { isPngDataUrl } from './saved'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
@@ -20,7 +21,6 @@
   const categories = untrack(() => categoriesFor(level))
   /** Gaps in the outline up to 2×GAP pixels (of 1000) are closed when filling. Finely drawn pages (levels 3 and 4) get less, or narrow places would split areas. */
   const GAP = untrack(() => (level >= 3 ? 2 : 4))
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
   /** The pictures come in a random order: one shuffled deck per category, walked forwards and back (no repeat until the deck is through). */
   const decks = untrack(() => categories.map((c) => {
@@ -32,8 +32,9 @@
     return order
   }))
   const deckPos = categories.map(() => 0)
-  let catIdx = $state(untrack(() => Math.floor(api.rng() * categories.length)))
-  let picIdx = $state(decks[catIdx][0])
+  const startCat = untrack(() => Math.floor(api.rng() * categories.length))
+  let catIdx = $state(startCat)
+  let picIdx = $state(decks[startCat][0])
   let color = $state(COLORS[1])
   /** The tool: the paint bucket fills a region with one click, a brush (its size) paints freely. */
   let tool = $state<'fill' | number>('fill')

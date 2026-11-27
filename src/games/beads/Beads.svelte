@@ -6,11 +6,11 @@
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
   import { LEVELS, TEMPLATES, beadCount, boardSize, fitRows, isValidBoard, cellsToFill, emptyBoard, isComplete, findMistake, nextTemplate, paletteFor, place, progress, startSpeech, winSpeech, type Board, type Template } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
   const spec = untrack(() => LEVELS[level - 1])
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
   let templateIndex = $state(untrack(() => (spec.template ? nextTemplate(level, api.rng) : 0)))
   const raw = $derived(spec.template ? TEMPLATES[level][templateIndex] : null)

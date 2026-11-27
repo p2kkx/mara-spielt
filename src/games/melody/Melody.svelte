@@ -7,9 +7,9 @@
   import { INSTRUMENTS, NOTE_COLORS, noteName, playNote, scaleMidi, type Instrument } from '../shared/music'
   import type { GameApi } from '../types'
   import { CELL, COLS, GRID, ROWS, askSpeech, cellAt, countNotes, drawLine, emptyMelody, hintSpeech, nextTune, shouldReward, signature, toggleNote, tuneGhost, winSpeech, type Melody, type Tune } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
   interface Saved { notes: Melody; instrument: Instrument; speed: number }
   const saved = untrack(() => (level < 3 ? api.loadState<Saved>() : undefined))

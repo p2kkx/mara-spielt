@@ -6,6 +6,7 @@
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
   import { BALLOON, LEVELS, NEEDED, SKY, askSpeech, hintSpeech, popSpeech, labelPool, pickLabel, spawn, step, type Balloon } from './logic'
+  import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
@@ -15,7 +16,6 @@
   const speed = speedParam === null ? spec.speed : Number(speedParam)
   const frozen = speed === 0
   const MAX = frozen ? 12 : 7
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
   let balloons = $state<Balloon[]>([])
   let target = $state<string | null>(null)
