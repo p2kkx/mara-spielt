@@ -97,8 +97,8 @@ Parents set a play time in the parent area (off by default). The child is warned
 
 ## Speech and audio
 
-- Every spoken output is one pre-rendered clip per **sentence** (never joined fragments), generated offline with Piper TTS: `./dev python3 scripts/generate_speech.py --locale de`.
-- Sentence templates live in `src/locales/de/sentences.json`; `deferred.json` lists key prefixes that have texts (shown as captions) but no audio yet (currently empty: every text has a clip). `--texts-only` refreshes the texts without rendering anything.
+- Every spoken output is one pre-rendered clip per **sentence** (never joined fragments). The clips are recorded offline with ElevenLabs in the owner's own cloned voice: `python3 scripts/generate_speech_eleven.py --locale de` (dry run first: `--dry-run`). How the clips must sound and the whole routine are in `docs/voice-style.md`. `scripts/generate_speech.py` only writes the texts (`texts.json`, `spoken.json`); it renders with Piper only with `--piper`, which the game does not use any more.
+- Sentence templates live in `src/locales/de/sentences.json`; `deferred.json` lists key prefixes that have texts (shown as captions) but no audio yet (currently empty: every text has a clip). `generate_speech.py --texts-only` refreshes the texts.
 - Only one voice sounds at a time (one speaker for the whole page). There is no browser speech fallback.
 - Pictures: `./dev python3 -I scripts/fetch_images.py --locale de` downloads the OpenMoji files that the content needs.
 
@@ -110,8 +110,8 @@ Parents set a play time in the parent area (off by default). The child is warned
 
 ## Content and licences
 
-- Pictures: OpenMoji (CC BY-SA 4.0), see `public/images/ATTRIBUTION.md`. Colouring pages are derived from the OpenMoji outline layer and stay under the same licence.
-- Speech: generated with Piper TTS and the `de_DE-thorsten-medium` voice (Thorsten Müller; check the voice's licence on the [piper-voices](https://huggingface.co/rhasspy/piper-voices) page before redistributing).
+- Pictures and icons: OpenMoji (CC BY-SA 4.0), see `public/images/ATTRIBUTION.md`. The colouring pages in `src/content/coloring-pages` (and the Prickeln outline pictures) are not OpenMoji: they were generated with an AI image tool (see `docs/coloring-style.md`); check the terms of that tool for the licence.
+- Speech: the owner's own voice, cloned and rendered with ElevenLabs (the owner's account and terms apply). The first version of the game used Piper TTS with the `de_DE-thorsten-medium` voice; those clips are replaced.
 - Font: Fredoka (SIL OFL).
 
 - Bead templates for the 12, 16 and 20 boards are pixelated OpenMoji pictures (`scripts/bead_templates.mjs`, output `src/games/beads/templates.generated.json`), same licence (CC BY-SA 4.0).
