@@ -1,6 +1,7 @@
 import { thingKey } from '../shared/thingSpeech'
 import { filterOn } from '../../content/gallery'
 import { praiseKey } from '../shared/praise'
+import pictureData from '../../content/pricking-pictures.json'
 import { glyphMotifs } from './glyphs'
 
 export interface Point { x: number; y: number }
@@ -10,7 +11,7 @@ export interface Stroke { pts: Point[]; closed: boolean }
  * A shape is a closed `outline`; letters, digits and clocks are `strokes`.
  * `emoji` is the picture that "comes alive" (a function for letters, which need the loaded word list).
  */
-export interface Motif { outline?: Point[]; strokes?: Stroke[]; emoji: string | (() => string) }
+export interface Motif { outline?: Point[]; strokes?: Stroke[]; emoji: string | (() => string); /** Outline pictures: the inner strokes (every stroke after the first) are dropped, smallest first, when their dots would touch. */ optionalInner?: boolean }
 /** Either a fixed number of dots, or as many as fit with `spacing` px between neighbours. */
 export interface LevelSpec { dots?: number; spacing?: number; radius: number }
 
@@ -185,7 +186,18 @@ function split(strokes: Stroke[], n: number): number[] {
 
 /** The dots of a motif in stage pixels. Fixed count (`dots`) or as many as fit `spacing` px apart; never touching. */
 export function levelDots(m: Motif, spec: LevelSpec): Point[] {
-  const strokes = strokesOf(m)
+  const need = spec.radius * 2 + 6
+  let strokes = strokesOf(m)
+  for (;;) {
+    const dots = dotsFor(strokes, spec)
+    if (!m.optionalInner || strokes.length === 1 || minGap(dots) >= need) return dots
+    // a small inner shape (an eye) has no room for its dots: leave out the shortest one
+    const shortest = strokes.slice(1).reduce((a, st) => (strokeLength(st) < strokeLength(a) ? st : a))
+    strokes = strokes.filter((st) => st !== shortest)
+  }
+}
+
+function dotsFor(strokes: Stroke[], spec: LevelSpec): Point[] {
   const need = spec.radius * 2 + 6
   const floor = strokes.reduce((a, s) => a + minCount(s), 0)
   if (spec.dots !== undefined) {
@@ -202,21 +214,34 @@ export function levelDots(m: Motif, spec: LevelSpec): Point[] {
   }
 }
 
-/** Shapes, letters, digits and clock times together. */
-export const ALL_MOTIFS: Record<string, Motif> = { ...MOTIFS, ...glyphMotifs() }
-export const motifKind = (name: string): string => name.split('-')[0] in { letter: 1, digit: 1, clock: 1 } ? name.split('-')[0] : 'shape'
+/** The outline pictures (`scripts/pricking_pictures.py build`): the same motifs as the colouring pages, each a closed outline plus a few simple inner shapes. No emoji: the finished outline fills itself in. */
+export type PictureData = Record<string, { strokes: Array<{ closed: boolean; pts: number[][] }> }>
+export function pictureMotifs(data: PictureData): Record<string, Motif> {
+  return Object.fromEntries(Object.entries(data).map(([name, d]) => [name, {
+    strokes: d.strokes.map((s) => ({ closed: s.closed, pts: s.pts.map(([x, y]) => ({ x, y })) })),
+    emoji: '',
+    optionalInner: true,
+  }]))
+}
 
-/** Picks the kind first (shape, letter, digit, clock), so 26 letters do not drown the pictures. */
+/** Shapes, outline pictures, letters, digits and clock times together. */
+export const ALL_MOTIFS: Record<string, Motif> = { ...MOTIFS, ...pictureMotifs(pictureData as PictureData), ...glyphMotifs() }
+export const motifKind = (name: string): string => name.startsWith('pic-') ? 'picture' : name.split('-')[0] in { letter: 1, digit: 1, clock: 1 } ? name.split('-')[0] : 'shape'
+
+/** Picks the kind first (shape, picture, letter, digit, clock), so 26 letters do not drown the pictures. */
 export function nextMotif(rng: () => number, previous?: string): string {
   const names = Object.keys(ALL_MOTIFS).filter((n) => n !== previous)
   const kinds = [...new Set(names.map(motifKind))]
   const kind = kinds[Math.floor(rng() * kinds.length)]
   const ofKind = names.filter((n) => motifKind(n) === kind)
-  const pool = kind === 'shape' ? filterOn('pricking', ofKind, (n) => n) : ofKind // only shapes can be switched off
+  const pool = kind === 'shape' || kind === 'picture' ? filterOn('pricking', ofKind, (n) => n) : ofKind // only shapes and pictures can be switched off
   return pool[Math.floor(rng() * pool.length)]
 }
 
 /* Texts only until the audio is approved. */
 export const startSpeech = (): string[] => ['pricking.start']
 /** A praise clip, then the name of the finished motif. */
-export const winSpeech = (rng: () => number, motif?: string): string[] => [praiseKey(rng), ...(motif ? [thingKey(motif)!] : [])]
+export const winSpeech = (rng: () => number, motif?: string): string[] => {
+  const name = motif ? thingKey(motif) : null
+  return [praiseKey(rng), ...(name ? [name] : [])]
+}

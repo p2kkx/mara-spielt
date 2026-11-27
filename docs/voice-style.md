@@ -34,7 +34,7 @@ The game is for children around 4 to 6 and must feel motivating: a kind adult wh
 | label | none | titles, level names, category names, single words |
 | curious | `[curious]` | questions |
 | inviting | `[encouraging]` | "Male das Bild an!", "Los geht's!" |
-| cheerful | `[happy]` | praise ("Super!" chosen by the owner with stability 0.5; "Perfekt!" with stability 0.0), "Super! Willst du es noch schwerer probieren?" |
+| cheerful | `[excited, with a big smile]`, stability 0.0, text with `!!` (chosen by the owner over `[happy]`) | praise ("Super!" chosen by the owner with stability 0.5; "Perfekt!" with stability 0.0), "Super! Willst du es noch schwerer probieren?" |
 | gentle | `[gently]` (not yet listened to again) | hints, mistakes |
 | playful | `[playfully]` | small surprises |
 | explaining | `[calmly]` | facts (planets, months) |
@@ -46,7 +46,8 @@ The game is for children around 4 to 6 and must feel motivating: a kind adult wh
 
 1. The tags `[cheerful]`, `[warmly]` and `[gently]` made the first clips sound too husky and sultry, not like a bright, friendly voice for children. Avoid breathy or intimate tags (`warmly`, `softly`, `whispers`, `sultry`).
 2. Second round (speed 1.0): for tasks ("Finde das M.") **no tag** sounds best; for praise **`[happy]`** sounds best ("Super!"). `[bright and clear]` and no tag were worse for praise. "Perfekt!" liked none of the three variants (no tag, `[happy]`, `[bright and clear]`); of the five further variants (`praise.12.D` to `H` in `tmp/eleven-samples/v2/`) the owner chose **H: `[happy] Perfekt!` with stability 0.0** (the "creative" preset: livelier, more varied). So praise can come out better with stability 0.0 than with 0.5; check this for the other praise clips before assuming it holds for all of them.
-3. So the table below is provisional for everything except those two: tasks and labels use no tag, praise uses `[happy]`. The other moods have not been listened to yet. Use speed 1.0 for new renders (the first test used 0.95).
+3. Third round (voice "ihre hq", speed 1.0): the owner likes the recordings, and **the "fun" versions are better than the plain ones**: praise as `[excited, with a big smile]` with **stability 0.0** and **two exclamation marks** ("Super!!", "Perfekt!!"). Use this for all praise clips and other cheerful ones ("Super! Willst du es noch schwerer probieren?" also as fun, to be checked); tasks and labels stay without a tag at stability 0.5.
+4. So the table below is provisional for everything except those two: tasks and labels use no tag, praise uses `[happy]`. The other moods have not been listened to yet. Use speed 1.0 for new renders (the first test used 0.95).
 
 Tags are not spoken. Keep them to one per clip and to these words, so the clips stay alike. A new mood needs a new row here first.
 

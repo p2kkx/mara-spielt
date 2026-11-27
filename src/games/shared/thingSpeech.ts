@@ -17,6 +17,7 @@ export function thingKey(name: string): string | null {
       const [h, m] = parts[1].split(':').map(Number)
       return `thing.time.${h}.${m}`
     }
+    case 'pic': return null // pricking outline pictures have no clip of their own (yet)
     default: return `thing.${name === 'sun2' ? 'sun' : name}`
   }
 }

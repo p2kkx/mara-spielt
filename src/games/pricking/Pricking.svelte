@@ -81,7 +81,7 @@
     ></button>
   {/each}
 
-  {#if done}
+  {#if done && emojiOf(ALL_MOTIFS[motif])}
     <img class="alive" data-testid="alive" src={img(emojiOf(ALL_MOTIFS[motif]))} alt="" style:left="{AREA.x + 100}px" style:top="{AREA.y + 100}px" style:width="{AREA.w - 200}px" style:height="{AREA.h - 200}px" />
   {/if}
 

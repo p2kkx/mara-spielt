@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = f"{ROOT}/tmp/coloring-batch"  # staging folder, not committed; review, then optimise into src/content/coloring-pages
 LOG = f"{OUT}/progress.log"
 CODEX = "/usr/lib/chatgpt/resources/codex"
-WORKERS = int(sys.argv[1]) if len(sys.argv) > 1 else 4
+WORKERS = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 4
 
 MOTIFS = {
     "vehicles": ("vehicle", [
