@@ -43,6 +43,19 @@ Tags are not spoken. Keep them to one per clip and to these words, so the clips 
 - Use the text **as shown on screen** (`public/audio/de/texts.json`), not the phonetic respelling made for Piper in `spoken.json` ("Finde das Emm." is for Piper; ElevenLabs reads "Finde das M." correctly).
 - Write numbers and abbreviations the way a child would hear them if the model gets one wrong, and check it with the transcription below.
 
+## How every clip is made from now on (the routine)
+
+All 1 610 clips of the German game were re-recorded this way in November 2026 (voice "ihre hq", 90 000 characters of credit after the owner topped up). Do the same for every new or changed text, in every game, so that all clips sound alike:
+
+1. **Texts.** Add or change the text in `src/locales/de/speech.json`, `sentences.json`, `words.json` and so on, and give new key families a mood in `moods.json` (`rules`). Then `python3 scripts/generate_speech.py --locale de --texts-only` rewrites `texts.json` and `spoken.json` (without `--piper` this script never renders).
+2. **Look before spending.** `python3 scripts/generate_speech_eleven.py --locale de --dry-run` lists how many clips and characters would be rendered (only new or changed ones, by the hash in `manifest.json`) and the credits left. Use `--mood`, `--only <prefixes>` or `--limit` to render a group.
+3. **Render.** The same command without `--dry-run`. Tags, stability and exclamation marks follow the table above automatically (cheerful = `[excited, with a big smile]`, stability 0.0, `!!`; playful = `[playfully]`; everything else plain). It refuses to run if the credits would run out and it can be started again after an interruption. Run long jobs detached (`nohup setsid ... > tmp/<name>.log &`), about 2 clips per second.
+4. **Check.** Take a handful of clips (a cheerful one, a plain one, a new family), convert (`ffmpeg -i x.ogg x.mp3`) and transcribe them with `elevenlabs speech-to-text convert --file x.mp3 --model-id scribe_v1 --language-code de --query text`: the text must match and no tag may be spoken. The transcription writes "10 Uhr" for "zehn Uhr", that is fine. Judge the sound with the owner for a new kind of clip: render one sample first, ask, then the rest.
+5. **Test and commit.** `npx vitest run src/content/speechCoverage.test.ts`, then commit `public/audio/<locale>` including `manifest.json`.
+6. **Never** run `generate_speech.py --piper` for the game: it would overwrite the owner's voice with Piper. A new mood or a changed voice setting must first be added to the table above and to `TAGS` in `scripts/generate_speech_eleven.py`; changing the voice id, model, speed or stability renders everything again, so check the credits first.
+
+Credits: `elevenlabs user get --query subscription` (the tier was raised from 40 000 to 90 000 characters per month on 2026-11-27; the monthly reset is on the 27th). The whole German game is about 43 000 characters with the tags.
+
 ## Render and check
 
 ```sh
