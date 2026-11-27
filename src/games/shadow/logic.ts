@@ -1,5 +1,6 @@
 import { praiseKey } from '../shared/praise'
 import thingsData from '../../content/things.json'
+import { shuffle } from '../../core/random'
 
 export interface Rect { x: number; y: number; w: number; h: number }
 export interface Item { id: number; word: string; image: string }
@@ -14,15 +15,6 @@ export const SLOT_ROW = { y: 170, h: 320 }
 export const ITEM_ROW = { y: 590, h: 320 }
 
 const THINGS = thingsData as { word: string; image: string; kind: string }[]
-
-function shuffle<T>(items: T[], rng: () => number): T[] {
-  const a = [...items]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
-}
 
 /** Prefers things of different kinds, so the shadows look different from each other. */
 export function buildRound(level: number, rng: () => number): Round {

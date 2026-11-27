@@ -10,6 +10,7 @@
   import { dilate, fillSmart } from './fill'
   import { categoriesFor } from './pictures'
   import { isPngDataUrl } from './saved'
+  import { shuffle } from '../../core/random'
   import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
@@ -23,14 +24,7 @@
   const GAP = untrack(() => (level >= 3 ? 2 : 4))
 
   /** The pictures come in a random order: one shuffled deck per category, walked forwards and back (no repeat until the deck is through). */
-  const decks = untrack(() => categories.map((c) => {
-    const order = c.pictures.map((_, i) => i)
-    for (let i = order.length - 1; i > 0; i--) {
-      const j = Math.floor(api.rng() * (i + 1))
-      ;[order[i], order[j]] = [order[j], order[i]]
-    }
-    return order
-  }))
+  const decks = untrack(() => categories.map((c) => shuffle(c.pictures.map((_, i) => i), api.rng)))
   const deckPos = categories.map(() => 0)
   const startCat = untrack(() => Math.floor(api.rng() * categories.length))
   let catIdx = $state(startCat)

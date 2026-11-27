@@ -1,5 +1,6 @@
 import { SHOW_ANSWER_AFTER } from '../shared/hints'
 import { praiseKey } from '../shared/praise'
+import { pick } from '../../core/random'
 
 export type Kind = 'add' | 'sub' | 'bond' | 'groups'
 export interface Task {
@@ -19,7 +20,6 @@ const ADDABLE = ['1F34E', '26BD', '1F41F', '1F337', '2B50', '1F697', '2764', '1F
 /** Things that can fly or run away. */
 const FLIERS = ['1F426', '1F98B', '1F41D']
 
-const pick = <T>(xs: T[], rng: () => number): T => xs[Math.floor(rng() * xs.length)]
 const between = (lo: number, hi: number, rng: () => number) => lo + Math.floor(rng() * (hi - lo + 1))
 
 export const KINDS: Kind[][] = [['add'], ['sub'], ['add', 'sub'], ['bond'], ['groups']]

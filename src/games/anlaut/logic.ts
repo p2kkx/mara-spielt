@@ -1,5 +1,6 @@
 import { praiseKey } from '../shared/praise'
 import { LETTERS, getLetter, pickExample, type Example } from '../../content/letters'
+import { shuffle } from '../../core/random'
 
 export interface LevelSpec { options: number }
 export interface Option extends Example { correct: boolean }
@@ -7,15 +8,6 @@ export interface Round { letter: string; options: Option[] }
 
 /** Two, three, then four pictures to choose from. */
 export const LEVELS: LevelSpec[] = [{ options: 2 }, { options: 3 }, { options: 4 }]
-
-function shuffle<T>(items: T[], rng: () => number): T[] {
-  const a = [...items]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
-}
 
 /** Only letters with several example words: C, Q, X, Y, the umlauts and I are too hard to hear as a first sound. */
 const askable = (): string[] => LETTERS.filter((l) => getLetter(l).examples.length >= 3)

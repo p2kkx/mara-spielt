@@ -1,3 +1,4 @@
+import { shuffle } from '../../core/random'
 /** Colour and number cards (Mau-Mau light): play the same colour or the same number, else draw. No special cards. */
 export interface CCard { color: number; n: number }
 export const COLORS = 4
@@ -20,12 +21,6 @@ export interface ColorsState {
 export function fullDeck(): CCard[] {
   return Array.from({ length: DECK }, (_, i) => ({ color: Math.floor(i / 5), n: (i % 5) + 1 }))
 }
-function shuffle<T>(xs: T[], rng: () => number): T[] {
-  const a = [...xs]
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }
-  return a
-}
-
 export function newColors(rng: () => number): ColorsState {
   const d = shuffle(fullDeck(), rng)
   return { child: d.slice(0, HAND), fox: d.slice(HAND, 2 * HAND), pile: [d[2 * HAND]], draw: d.slice(2 * HAND + 1), turn: 'child', winner: null, turns: 0 }

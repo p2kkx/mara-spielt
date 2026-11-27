@@ -1,4 +1,5 @@
 import { praiseKey } from '../shared/praise'
+import { shuffle, pick } from '../../core/random'
 
 export const COLOR_NAMES = ['red', 'blue', 'yellow', 'green'] as const
 export type ColorName = (typeof COLOR_NAMES)[number]
@@ -11,12 +12,6 @@ export type Round =
   | { kind: 'line'; pic: string; sizes: number[] }
   | { kind: 'pattern'; pattern: string; colors: Record<string, ColorName>; shown: ColorName[]; next: ColorName[]; choices: ColorName[] }
 
-const pick = <T>(xs: T[], rng: () => number): T => xs[Math.floor(rng() * xs.length)]
-function shuffle<T>(xs: T[], rng: () => number): T[] {
-  const a = [...xs]
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }
-  return a
-}
 /** Shuffles until the order differs from `sorted` (when there is more than one element). */
 function scramble(xs: number[], sorted: number[], rng: () => number): number[] {
   let a = shuffle(xs, rng)

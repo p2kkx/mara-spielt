@@ -1,5 +1,6 @@
 import { praiseKey } from '../shared/praise'
 import thingsData from '../../content/things.json'
+import { shuffle, pick } from '../../core/random'
 
 export type Look =
   | { type: 'ball'; color: string }
@@ -21,14 +22,7 @@ const THINGS = (thingsData as { word: string; image: string; kind: string }[]).f
 /** Pictures that look clearly the same at two sizes. */
 const SIZE_PICS = ['1F418', '1F34E', '1F697', '1F431', '1F3E0', '1F333']
 
-const pick = <T>(xs: T[], rng: () => number): T => xs[Math.floor(rng() * xs.length)]
 const between = (lo: number, hi: number, rng: () => number) => lo + Math.floor(rng() * (hi - lo + 1))
-function shuffle<T>(xs: T[], rng: () => number): T[] {
-  const a = [...xs]
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }
-  return a
-}
-
 /** `total` things spread over the boxes so that every box gets at least two. */
 function spread(boxIds: string[], total: number, rng: () => number): string[] {
   const out = boxIds.flatMap((b) => [b, b])
