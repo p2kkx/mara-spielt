@@ -115,3 +115,21 @@ test.describe('consent', () => {
     await expect(page.getByTestId('consent')).toBeVisible()
   })
 })
+
+test('holding a player in the player menu for 3 seconds opens the parent area, and Back returns to the menu', async ({ page }) => {
+  await createProfile(page, 'Mia')
+  await page.goto('#/profiles')
+  const tile = page.getByTestId('profile-Mia')
+  await tile.click() // a short tap still picks the player
+  await expect(page.getByTestId('play-random')).toBeVisible()
+  await page.goto('#/profiles')
+  const box = (await tile.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(3200)
+  await page.mouse.up()
+  await expect(page.getByTestId('parent-area')).toBeVisible()
+  await expect(page.getByTestId('delete-Mia')).toBeVisible()
+  await page.getByRole('button', { name: /zurück|back/i }).first().click()
+  await expect(page.getByTestId('profile-Mia')).toBeVisible()
+})

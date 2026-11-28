@@ -3,15 +3,18 @@
   import { t } from '../core/i18n/i18n'
   import BackButton from './BackButton.svelte'
   import HoldLock from './HoldLock.svelte'
+  import { takeParentEntry } from './state.svelte'
+  import type { Route } from './router'
 
-  let { children }: { children: Snippet } = $props()
-  let unlocked = $state(false)
+  let { children }: { children: Snippet<[Route]> } = $props()
+  const entry = takeParentEntry()
+  let unlocked = $state(entry.opened)
 </script>
 
 {#if unlocked}
-  {@render children()}
+  {@render children(entry.back)}
 {:else}
-  <BackButton to={{ name: 'home' }} />
+  <BackButton to={entry.back} />
   <main>
     <HoldLock onunlock={() => (unlocked = true)} />
     <p>{t('parent.hold')}</p>

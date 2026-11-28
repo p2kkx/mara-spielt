@@ -60,7 +60,7 @@
       {:else if app.route.name === 'game'}
         <GameHost gameId={app.route.gameId} level={app.route.level} />
       {:else if app.route.name === 'parent'}
-        <ParentGate><ParentArea /></ParentGate>
+        <ParentGate>{#snippet children(back)}<ParentArea {back} />{/snippet}</ParentGate>
       {:else if app.route.name === 'credits'}
         <Credits />
       {/if}

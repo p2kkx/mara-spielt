@@ -5,9 +5,12 @@
   import { MAX_FEEDBACK, feedbackWay, mailtoLink, postFeedback } from '../core/feedback'
   import { statsAvailable } from '../core/stats'
   import BackButton from './BackButton.svelte'
+  import type { Route } from './router'
   import { MINUTE_CHOICES, PAUSE_CHOICES } from './playTimer'
   import { setPauseMinutes, setPlayMinutes } from './playTimer.svelte'
   import { acceptConsent, app, go, img, revokeConsentAndDelete, store } from './state.svelte'
+
+  let { back }: { back: Route } = $props()
 
   let message = $state('')
 
@@ -64,7 +67,7 @@
   }
 </script>
 
-<BackButton to={{ name: 'home' }} />
+<BackButton to={back} />
 <main data-testid="parent-area">
   <h1>{t('parent.title')}</h1>
 

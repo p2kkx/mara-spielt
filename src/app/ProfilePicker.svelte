@@ -2,7 +2,7 @@
   import { t } from '../core/i18n/i18n'
   import { addProfile } from '../core/storage/storage'
   import BackButton from './BackButton.svelte'
-  import { AVATARS, app, go, img, store } from './state.svelte'
+  import { AVATARS, app, enterParentFromProfiles, go, img, store } from './state.svelte'
   import { speakOn } from './speakOn'
 
   let adding = $state(false)
@@ -12,6 +12,20 @@
   function choose(id: string) {
     store.update((s) => { s.activeProfileId = id })
     go({ name: 'home' })
+  }
+
+  /** Holding a player for 3 seconds opens the parent area (where players can be renamed and deleted). */
+  const HOLD_MS = 3000
+  let holdTimer: ReturnType<typeof setTimeout> | undefined
+  let held = false
+  function pressTile() {
+    held = false
+    holdTimer = setTimeout(() => { held = true; enterParentFromProfiles() }, HOLD_MS)
+  }
+  const releaseTile = () => clearTimeout(holdTimer)
+  function tap(id: string) {
+    if (held) { held = false; return }
+    choose(id)
   }
 
   function create() {
@@ -38,7 +52,8 @@
   {:else}
     <div class="grid">
       {#each app.save.profiles as p (p.id)}
-        <button class="tile" data-testid="profile-{p.name}" onclick={() => choose(p.id)}>
+        <button class="tile" data-testid="profile-{p.name}" onclick={() => tap(p.id)}
+          onpointerdown={pressTile} onpointerup={releaseTile} onpointerleave={releaseTile} onpointercancel={releaseTile} oncontextmenu={(e) => e.preventDefault()}>
           <img src={img(p.avatar)} alt="" />
           <span>{p.name}</span>
         </button>

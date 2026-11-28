@@ -27,6 +27,15 @@ export const stats = createStats({
   send: browserSend,
 })
 
+/** Entering the parent area from the player menu: holding a player already was the lock, and Back returns to the menu. */
+let parentEntry: { opened: boolean; back: Route } = { opened: false, back: { name: 'home' } }
+export const enterParentFromProfiles = (): void => { parentEntry = { opened: true, back: { name: 'profiles' } }; go({ name: 'parent' }) }
+export function takeParentEntry(): { opened: boolean; back: Route } {
+  const e = parentEntry
+  parentEntry = { opened: false, back: { name: 'home' } }
+  return e
+}
+
 /** Which page of game tiles the home screen shows (kept while a game is open). */
 export const homeNav = $state({ page: 0 })
 
