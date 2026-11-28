@@ -1,4 +1,4 @@
-import { gameById, games } from '../games/registry'
+import { gameById, gamesFor } from '../games/registry'
 import { DISCOVER_TRIES, pickRandom, roundWon, type Mode } from './autoplay'
 import { app, currentProfile, go } from './state.svelte'
 
@@ -11,7 +11,7 @@ const ADVANCE_MS = 2600
 const highest = (id: string) => currentProfile()?.games[id]?.highestLevel ?? 1
 
 function nextRandom(): void {
-  const p = pickRandom(games, highest, Math.random, autoplay.last)
+  const p = pickRandom(gamesFor(currentProfile()?.name), highest, Math.random, autoplay.last)
   if (!p) return
   autoplay.last = p.gameId
   autoplay.rounds = 0
