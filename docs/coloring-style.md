@@ -56,7 +56,7 @@ codex exec -s workspace-write --skip-git-repo-check "Use your built-in image_gen
 ## After generating
 
 1. View each image. Reject pages with gaps, fuzzy or double lines, tiny areas, too much detail for the level.
-2. **Always optimise before a page goes into the game, automatically, never ship the raw image.** The generated PNGs are 1 to 3 MB because of grey noise (the very first batch made the game 25 MB). Run `python3 scripts/generate_coloring_pages.py optimise <src.png> <dst.png>`: it scales the longer side to 1500 px and makes the page pure black and white (1 bit, threshold 150), which gives 5 to 20 KB per page, about 100 times smaller. The game scales the page to 1000 px and smooths the edges itself, so nothing is lost. 8-bit grey or palette PNGs stay at 100 to 300 KB and are not good enough.
+2. **Always optimise before a page goes into the game, automatically, never ship the raw image.** The generated PNGs are 1 to 3 MB because of grey noise (the very first batch made the game 25 MB). Run `python3 scripts/generate_coloring_pages.py optimise <src.png> <dst.png>`: it scales the longer side to 1500 px, cleans the paper noise (below 70 black, above 200 white) and keeps 8 grey levels as a palette PNG, which gives 40 to 90 KB per page (about 20 times smaller than the raw one). Pure black and white (1 bit, 5 to 20 KB) was tried first and looked pixelated when the game scaled it, so the edges of the lines keep their soft grey levels. Keep the raw originals (tmp/coloring-batch, tmp/coloring-new, ~/projects/unicorn-coloring-pages) so that pages can be optimised again.
 3. Put the file in its level and category folder, run `npx vitest run src/games/coloring` and the coloring e2e test, and commit.
 
 ## How the game fills (why the pictures must be clean)
