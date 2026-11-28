@@ -1,15 +1,34 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
-import { BOARD, LEVELS, jigsawPath, tabMargin, SNAP, TRAY, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect, snapsTo } from './logic'
+import { BOARD, LEVELS, jigsawPath, tabMargin, snapDistance, snappable, hintFor, TRAY, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect, snapsTo } from './logic'
 
 describe('geometry', () => {
-  it('has levels with 4, 6, 9, 12, 24, 48 and 96 pieces and a ghost image only on level 1', () => {
-    expect(LEVELS.map((l) => l.cols * l.rows)).toEqual([4, 6, 9, 12, 24, 48, 96])
-    expect(LEVELS.map((l) => l.ghost)).toEqual([true, false, false, false, false, false, false])
+  it('has levels with 4, 6, 9, 12, 24, 48 and 96 pieces, then 24, 48 and 96 again in the hard mode, and a ghost image only on level 1', () => {
+    expect(LEVELS.map((l) => l.cols * l.rows)).toEqual([4, 6, 9, 12, 24, 48, 96, 24, 48, 96])
+    expect(LEVELS.map((l) => l.ghost)).toEqual([true, false, false, false, false, false, false, false, false, false])
+    expect(LEVELS.map((l) => Boolean(l.hard))).toEqual([false, false, false, false, false, false, false, true, true, true])
   })
 
-  it('only the levels from 24 pieces on have puzzle-piece shapes', () => {
-    expect(LEVELS.map((l) => Boolean(l.jigsaw))).toEqual([false, false, false, false, true, true, true])
+  it('every level has puzzle-piece shapes, in the middle of the board with tabs on all inner edges', () => {
+    for (const [i, spec] of LEVELS.entries()) {
+      const mid = Math.floor(spec.cols / 2) + Math.floor(spec.rows / 2) * spec.cols
+      expect(jigsawPath(spec, mid, i + 1), `level ${i + 1}`).toContain('C')
+    }
+  })
+
+  it('a tab always fits the notch of its neighbour exactly, and the tabs differ from edge to edge', () => {
+    const spec = LEVELS[5]
+    const m = tabMargin(spec)
+    const { w, h } = pieceSize(spec)
+    const pts = (path: string) => { const n = path.replace(/[A-Z]/g, ' ').trim().split(/\s+/).map(Number); return Array.from({ length: n.length / 2 }, (_, i) => [n[2 * i], n[2 * i + 1]]) }
+    // piece 8 (column 2, row 1) and its right neighbour 9: the right side of 8 is the left side of 9, shifted by one piece width
+    const a = pts(jigsawPath(spec, 8, 6)).map(([x, y]) => `${Math.round((x - m) * 10) / 10},${Math.round((y - m) * 10) / 10}`)
+    const b = pts(jigsawPath(spec, 9, 6)).map(([x, y]) => `${Math.round((x - m + w) * 10) / 10},${Math.round((y - m) * 10) / 10}`)
+    const shared = a.filter((p) => b.includes(p) && Number(p.split(',')[0]) === Math.round(w * 10) / 10)
+    expect(shared.length).toBeGreaterThan(8) // the whole tab/notch curve, not just the corners
+    // different inner edges get different tab depths
+    const tops = new Set(Array.from({ length: spec.cols - 1 }, (_, c) => Math.max(...pts(jigsawPath(spec, c + spec.cols, 6)).map(([, y]) => Math.abs(y - m - h / 2)))))
+    expect(tops.size).toBeGreaterThan(1)
   })
 
   it('jigsaw pieces stay inside their box and have flat outer edges', () => {
@@ -54,15 +73,88 @@ describe('snapping', () => {
 
   it('snaps when the piece is dropped close to its own slot', () => {
     const slot = slotRect(spec, 2)
-    expect(snapsTo(spec, 2, { x: slot.x + SNAP - 5, y: slot.y })).toBe(true)
+    expect(snapsTo(spec, 2, { x: slot.x + snapDistance(spec) - 5, y: slot.y })).toBe(true)
     expect(snapsTo(spec, 2, { x: slot.x, y: slot.y })).toBe(true)
   })
 
   it('does not snap when too far away, or when dropped on another slot', () => {
     const slot = slotRect(spec, 2)
-    expect(snapsTo(spec, 2, { x: slot.x + SNAP + 40, y: slot.y })).toBe(false)
+    expect(snapsTo(spec, 2, { x: slot.x + snapDistance(spec) + 40, y: slot.y })).toBe(false)
     const other = slotRect(spec, 1)
     expect(snapsTo(spec, 2, { x: other.x, y: other.y })).toBe(false)
+  })
+})
+
+describe('snap distance', () => {
+  it('depends on the piece size: small pieces need a closer drop, never below 14 px or above 80 px', () => {
+    const d = LEVELS.map((l) => snapDistance(l))
+    expect(d[0]).toBe(80) // 300 px pieces
+    expect(d[6]).toBeLessThan(25) // 96 pieces
+    expect(Math.min(...d)).toBeGreaterThanOrEqual(14)
+    for (let i = 1; i < 7; i++) expect(d[i]).toBeLessThanOrEqual(d[i - 1])
+  })
+})
+
+describe('hard mode', () => {
+  const hard = LEVELS[7] // 4 columns x 6 rows
+  const none = Array.from({ length: 24 }, () => false)
+
+  it('snaps only at the border and the corners while nothing is placed', () => {
+    expect(snappable(hard, 0, none)).toBe(true) // corner
+    expect(snappable(hard, 2, none)).toBe(true) // top border
+    expect(snappable(hard, 4, none)).toBe(true) // left border
+    expect(snappable(hard, 5, none)).toBe(false) // inside
+    expect(snappable(hard, 10, none)).toBe(false) // inside
+  })
+
+  it('an inside slot opens up next to a placed piece, not diagonally', () => {
+    const placed = none.map((_, i) => i === 4)
+    expect(snappable(hard, 5, placed)).toBe(true) // right of 4
+    expect(snappable(hard, 9, none.map((_, i) => i === 4))).toBe(false) // only below 5 / diagonal to 4
+    expect(snappable(hard, 6, placed)).toBe(false)
+  })
+
+  it('the normal levels snap everywhere', () => {
+    expect(snappable(LEVELS[4], 9, Array.from({ length: 24 }, () => false))).toBe(true)
+  })
+
+  it('a dropped piece does not snap into a blocked inside slot even when it is exactly there', () => {
+    const classes = Array.from({ length: 24 }, (_, i) => i)
+    const r = slotRect(hard, 5)
+    expect(slotFor(hard, 5, { x: r.x, y: r.y }, classes, none)).toBeNull()
+    expect(slotFor(hard, 5, { x: r.x, y: r.y }, classes, none.map((_, i) => i === 4))).toBe(5)
+  })
+})
+
+describe('tips', () => {
+  const classes = Array.from({ length: 12 }, (_, i) => i)
+  const spec = LEVELS[3]
+  const free = Array.from({ length: 12 }, () => null as number | null)
+
+  it('are random, not always the first free slot, and the piece fits the slot', () => {
+    const slots = new Set<number>()
+    for (let seed = 1; seed <= 40; seed++) {
+      const h = hintFor(spec, classes, free, createRng(seed))!
+      expect(classes[h.piece]).toBe(classes[h.slot])
+      slots.add(h.slot)
+    }
+    expect(slots.size).toBeGreaterThan(4)
+  })
+
+  it('never point at a slot that is already taken, and are null when done', () => {
+    const slots = free.map((_, i) => (i < 11 ? i : null))
+    for (let seed = 1; seed <= 10; seed++) expect(hintFor(spec, classes, slots, createRng(seed))!.slot).toBe(11)
+    expect(hintFor(spec, classes, free.map((_, i) => i), createRng(1))).toBeNull()
+  })
+
+  it('in the hard mode only point at slots that can be snapped into', () => {
+    const hard = LEVELS[7]
+    const c = Array.from({ length: 24 }, (_, i) => i)
+    const empty = Array.from({ length: 24 }, () => null as number | null)
+    for (let seed = 1; seed <= 40; seed++) {
+      const h = hintFor(hard, c, empty, createRng(seed))!
+      expect(snappable(hard, h.slot, c.map(() => false))).toBe(true)
+    }
   })
 })
 
@@ -148,7 +240,7 @@ describe('identical pieces fit everywhere an identical piece belongs', () => {
     const classes = [0, 1, 2, 0]
     const s3 = slotRect(spec, 3)
     expect(slotFor(spec, 0, { x: s3.x, y: s3.y }, classes, [false, false, false, true])).toBeNull()
-    expect(slotFor(spec, 0, { x: s3.x + SNAP + 50, y: s3.y }, classes, [])).toBeNull()
+    expect(slotFor(spec, 0, { x: s3.x + snapDistance(spec) + 50, y: s3.y }, classes, [])).toBeNull()
   })
 })
 

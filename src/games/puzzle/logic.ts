@@ -1,26 +1,47 @@
 import { praiseKey } from '../shared/praise'
 export interface Rect { x: number; y: number; w: number; h: number }
-/** `jigsaw`: pieces have tabs and notches; otherwise they are plain rectangles. */
-export interface LevelSpec { cols: number; rows: number; ghost: boolean; jigsaw?: boolean }
+/** Every piece has the typical puzzle shape (tabs and notches). `hard`: a piece only snaps at the border, in the corners or next to a piece that is already placed. */
+export interface LevelSpec { cols: number; rows: number; ghost: boolean; hard?: boolean }
 
-/** 4, 6, 9, 12 pieces (rectangles), then 24, 48 and 96 with real puzzle-piece shapes. Only the first level shows a faint picture on the board. */
+/** 4, 6, 9, 12, 24, 48 and 96 pieces; then the same 24, 48 and 96 again in the hard mode. Only the first level shows a faint picture on the board. */
 export const LEVELS: LevelSpec[] = [
   { cols: 2, rows: 2, ghost: true },
   { cols: 3, rows: 2, ghost: false },
   { cols: 3, rows: 3, ghost: false },
   { cols: 4, rows: 3, ghost: false },
-  { cols: 4, rows: 6, ghost: false, jigsaw: true },
-  { cols: 6, rows: 8, ghost: false, jigsaw: true },
-  { cols: 8, rows: 12, ghost: false, jigsaw: true },
+  { cols: 4, rows: 6, ghost: false },
+  { cols: 6, rows: 8, ghost: false },
+  { cols: 8, rows: 12, ghost: false },
+  { cols: 4, rows: 6, ghost: false, hard: true },
+  { cols: 6, rows: 8, ghost: false, hard: true },
+  { cols: 8, rows: 12, ghost: false, hard: true },
 ]
 
 /** Stage coordinates (1600×1000): the board on the left, a tray with the loose pieces on the right. */
 export const BOARD: Rect = { x: 60, y: 230, w: 600, h: 600 }
-export const TRAY: Rect = { x: 720, y: 330, w: 840, h: 630 }
+export const TRAY: Rect = { x: 720, y: 322, w: 840, h: 608 }
 /** The whole picture as a small reference above the tray, so the child always sees what to build. */
 export const PREVIEW: Rect = { x: 1400, y: 150, w: 160, h: 160 }
-/** How close (px) a dropped piece must be to its slot to snap in. Generous, for small hands. */
-export const SNAP = 80
+/** The hint button (a light bulb), left of the reference picture. */
+export const HINT_BUTTON: Rect = { x: 1230, y: 170, w: 130, h: 130 }
+
+/**
+ * How close (px) a dropped piece must be to its slot to snap in: a third of the piece, so small pieces
+ * do not snap from far away (never less than 14 px, never more than 80 px, for small hands).
+ */
+export function snapDistance(spec: LevelSpec, board: Rect = BOARD): number {
+  const { w, h } = pieceSize(spec, board)
+  return Math.min(80, Math.max(14, Math.min(w, h) / 3))
+}
+
+/** The slots a piece may snap into right now: all of them, or in the hard mode only border slots and slots next to a placed piece. */
+export function snappable(spec: LevelSpec, slot: number, occupied: boolean[]): boolean {
+  if (!spec.hard) return true
+  const col = slot % spec.cols
+  const row = Math.floor(slot / spec.cols)
+  if (col === 0 || row === 0 || col === spec.cols - 1 || row === spec.rows - 1) return true
+  return occupied[slot - 1] || occupied[slot + 1] || occupied[slot - spec.cols] || occupied[slot + spec.cols] || false
+}
 
 export function pieceSize(spec: LevelSpec, board: Rect = BOARD): { w: number; h: number } {
   return { w: board.w / spec.cols, h: board.h / spec.rows }
@@ -33,7 +54,7 @@ export function slotRect(spec: LevelSpec, index: number, board: Rect = BOARD): R
 }
 
 /** True when a piece dropped with its top-left at `topLeft` is close enough to its own slot. */
-export function snapsTo(spec: LevelSpec, index: number, topLeft: { x: number; y: number }, board: Rect = BOARD, snap = SNAP): boolean {
+export function snapsTo(spec: LevelSpec, index: number, topLeft: { x: number; y: number }, board: Rect = BOARD, snap = snapDistance(spec, board)): boolean {
   const slot = slotRect(spec, index, board)
   return Math.hypot(topLeft.x - slot.x, topLeft.y - slot.y) <= snap
 }
@@ -42,7 +63,11 @@ export function snapsTo(spec: LevelSpec, index: number, topLeft: { x: number; y:
  * Loose starting positions (top-left) for all pieces: every piece gets its own cell of the tray
  * (cells are at least piece-sized, so nothing overlaps) with some jitter inside the cell.
  */
-export function scatter(spec: LevelSpec, rng: () => number, tray: Rect = TRAY, board: Rect = BOARD): { x: number; y: number }[] {
+export function scatter(spec: LevelSpec, rngIn: () => number, trayIn: Rect = TRAY, board: Rect = BOARD): { x: number; y: number }[] {
+  const rng = rngIn
+  const m = tabMargin(spec, board)
+  // the whole piece box (tabs included) must stay on the stage
+  const tray = { ...trayIn, w: Math.min(trayIn.w, 1600 - m - trayIn.x), h: Math.min(trayIn.h, 1000 - m - trayIn.y) }
   const { w, h } = pieceSize(spec, board)
   const n = spec.cols * spec.rows
   const cols = Math.max(1, Math.floor(tray.w / w))
@@ -81,12 +106,12 @@ export function slotFor(
   classes: number[],
   occupied: boolean[],
   board: Rect = BOARD,
-  snap = SNAP,
+  snap = snapDistance(spec, board),
 ): number | null {
   let best: number | null = null
   let bestDistance = Infinity
   for (let slot = 0; slot < spec.cols * spec.rows; slot++) {
-    if (classes[slot] !== classes[piece] || occupied[slot]) continue
+    if (classes[slot] !== classes[piece] || occupied[slot] || !snappable(spec, slot, occupied)) continue
     const r = slotRect(spec, slot, board)
     const d = Math.hypot(topLeft.x - r.x, topLeft.y - r.y)
     if (d <= snap && d < bestDistance) {
@@ -131,64 +156,95 @@ export function completionSpeech(word: string | undefined, rng: () => number): s
 }
 
 /**
- * A tip for when nothing happened for a while: the first free slot and a loose piece that fits it
- * (its own, or an identical one). Null when the puzzle is done.
+ * A tip when the child asks for one: a random free slot that a piece could snap into right now,
+ * and a random loose piece that fits it (its own, or an identical one). Null when the puzzle is done.
  */
-export function hintFor(classes: number[], slots: (number | null)[]): { slot: number; piece: number } | null {
+export function hintFor(spec: LevelSpec, classes: number[], slots: (number | null)[], rng: () => number): { slot: number; piece: number } | null {
   const taken = new Set(slots.filter((s): s is number => s !== null))
-  const slot = classes.findIndex((_, s) => !taken.has(s))
-  if (slot < 0) return null
-  const piece = classes.findIndex((c, i) => slots[i] === null && c === classes[slot])
-  return piece < 0 ? null : { slot, piece }
+  const occupied = classes.map((_, s) => taken.has(s))
+  const free = classes.map((_, s) => s).filter((s) => !occupied[s] && snappable(spec, s, occupied))
+  if (free.length === 0) return null
+  const slot = free[Math.floor(rng() * free.length)]
+  const pieces = classes.map((_, i) => i).filter((i) => slots[i] === null && classes[i] === classes[slot])
+  return pieces.length === 0 ? null : { slot, piece: pieces[Math.floor(rng() * pieces.length)] }
+}
+
+/** A stable pseudo-random number in [0, 1) for one inner edge of one level; `salt` tells the properties of an edge apart. */
+function edgeRandom(level: number, kind: 'v' | 'h', col: number, row: number, salt: number): number {
+  let x = (level * 73856093) ^ (col * 19349663) ^ (row * 83492791) ^ (kind === 'v' ? 0x5bd1e995 : 0x1b873593) ^ Math.imul(salt + 1, 0x9e3779b1)
+  x = Math.imul(x ^ (x >>> 15), 0x2c1b3c6d)
+  x = Math.imul(x ^ (x >>> 12), 0x297a2d39)
+  return ((x ^ (x >>> 15)) >>> 0) / 4294967296
 }
 
 /** Sign of every inner edge, fixed per level: +1 = the tab points right/down, -1 = left/up. */
-function edgeSign(level: number, kind: 'v' | 'h', col: number, row: number): 1 | -1 {
-  let x = (level * 73856093) ^ (col * 19349663) ^ (row * 83492791) ^ (kind === 'v' ? 0x5bd1e995 : 0x1b873593)
-  x = Math.imul(x ^ (x >>> 15), 0x2c1b3c6d)
-  x = Math.imul(x ^ (x >>> 12), 0x297a2d39)
-  return ((x ^ (x >>> 15)) & 1) === 0 ? 1 : -1
+const edgeSign = (level: number, kind: 'v' | 'h', col: number, row: number): 1 | -1 => (edgeRandom(level, kind, col, row, 0) < 0.5 ? 1 : -1)
+
+/**
+ * The tab of an inner edge as a chain of cubic curves in edge coordinates (u along the edge from 0 to 1,
+ * v away from it, in units of the tab depth). Every edge has its own tab: it sits a little off the middle,
+ * is wider or narrower, deeper or flatter, has a thicker or thinner neck and leans to one side.
+ */
+function tabChain(level: number, kind: 'v' | 'h', col: number, row: number): [number, number][] {
+  const r = (salt: number, lo: number, hi: number) => lo + (hi - lo) * edgeRandom(level, kind, col, row, salt)
+  const c = r(1, 0.44, 0.56)
+  const neck = r(2, 0.085, 0.14)
+  const knob = r(3, 0.12, 0.17)
+  const H = r(4, 0.88, 1.06)
+  const lean = r(5, -0.07, 0.07)
+  const u0 = c - neck, u1 = c + neck, k0 = c - knob, k1 = c + knob
+  const pts: [number, number][] = [
+    [0, 0],
+    [u0 / 3, 0], [(2 * u0) / 3, 0], [u0, 0],
+    [u0 + 0.04, 0], [k0 - 0.02, 0.55 * H], [k0, 0.8 * H],
+    [k0 + 0.02, 1.15 * H], [k1 - 0.02, 1.15 * H], [k1, 0.8 * H],
+    [k1 + 0.02, 0.55 * H], [u1 - 0.04, 0], [u1, 0],
+    [u1 + (1 - u1) / 3, 0], [u1 + (2 * (1 - u1)) / 3, 0], [1, 0],
+  ]
+  return pts.map(([u, v]) => [u + lean * v, v])
 }
 
-/** Extra room around a jigsaw piece for its tabs. */
-export const tabMargin = (spec: LevelSpec, board: Rect = BOARD): number => {
+/** Extra room around a piece for its tabs. */
+export const tabMargin = (spec: LevelSpec, board: Rect = BOARD): number => Math.ceil(tabDepth(spec, board) * 1.4) + 1
+
+/** How far the middle of a tab reaches out (px): about a quarter of the piece, but not more than 52 px on the big pieces. */
+const tabDepth = (spec: LevelSpec, board: Rect = BOARD): number => {
   const { w, h } = pieceSize(spec, board)
-  return Math.ceil(Math.min(w, h) * 0.27) + 1
+  return Math.min(52, Math.min(w, h) * 0.24)
 }
 
 /**
- * CSS `path()` of a jigsaw piece in the coordinates of its box (cell plus `tabMargin` on all sides).
- * Neighbours get opposite signs on their shared edge, so a tab always fits the notch next to it.
+ * CSS `path()` of a piece in the coordinates of its box (cell plus `tabMargin` on all sides).
+ * Neighbours get opposite signs on their shared edge and the very same curve (run the other way round),
+ * so a tab always fits the notch next to it, while every edge has its own shape.
  */
 export function jigsawPath(spec: LevelSpec, index: number, level: number, board: Rect = BOARD): string {
   const { w, h } = pieceSize(spec, board)
   const m = tabMargin(spec, board)
-  const d = Math.min(w, h) * 0.24
+  const d = tabDepth(spec, board)
   const col = index % spec.cols
   const row = Math.floor(index / spec.cols)
+  const f = (n: number) => Math.round(n * 100) / 100
+  const out: string[] = [`M ${m} ${m}`]
+  // One side from a to b with outward normal n. `sign` 1 tab / -1 notch / 0 flat; `edge` identifies the shared edge; `forward`: the side runs the way the edge's curve is defined.
+  const side = (ax: number, ay: number, bx: number, by: number, nx: number, ny: number, sign: number, edge: { kind: 'v' | 'h'; col: number; row: number }, forward: boolean) => {
+    if (sign === 0) { out.push(`L ${f(bx)} ${f(by)}`); return }
+    const L = Math.hypot(bx - ax, by - ay)
+    const dx = (bx - ax) / L
+    const dy = (by - ay) / L
+    let chain = tabChain(level, edge.kind, edge.col, edge.row)
+    if (!forward) chain = chain.map(([u, v]) => [1 - u, v] as [number, number]).reverse()
+    const P = ([u, v]: [number, number]) => `${f(ax + dx * u * L + nx * v * d * sign)} ${f(ay + dy * u * L + ny * v * d * sign)}`
+    for (let i = 1; i < chain.length; i += 3) out.push(`C ${P(chain[i])} ${P(chain[i + 1])} ${P(chain[i + 2])}`)
+  }
   const right = col < spec.cols - 1 ? edgeSign(level, 'v', col, row) : 0
   const left = col > 0 ? -edgeSign(level, 'v', col - 1, row) : 0
   const bottom = row < spec.rows - 1 ? edgeSign(level, 'h', col, row) : 0
   const top = row > 0 ? -edgeSign(level, 'h', col, row - 1) : 0
-  const f = (n: number) => Math.round(n * 100) / 100
-  const out: string[] = [`M ${m} ${m}`]
-  // One side: from a to b, outward normal n, sign 1 tab / -1 notch / 0 flat.
-  const side = (ax: number, ay: number, bx: number, by: number, nx: number, ny: number, sign: number) => {
-    const L = Math.hypot(bx - ax, by - ay)
-    const dx = (bx - ax) / L
-    const dy = (by - ay) / L
-    const P = (u: number, v: number) => `${f(ax + dx * u * L + nx * v * d * sign)} ${f(ay + dy * u * L + ny * v * d * sign)}`
-    if (sign === 0) { out.push(`L ${f(bx)} ${f(by)}`); return }
-    out.push(`L ${P(0.38, 0)}`)
-    out.push(`C ${P(0.42, 0)} ${P(0.34, 0.55)} ${P(0.36, 0.8)}`)
-    out.push(`C ${P(0.38, 1.15)} ${P(0.62, 1.15)} ${P(0.64, 0.8)}`)
-    out.push(`C ${P(0.66, 0.55)} ${P(0.58, 0)} ${P(0.62, 0)}`)
-    out.push(`L ${f(bx)} ${f(by)}`)
-  }
-  side(m, m, m + w, m, 0, -1, top)
-  side(m + w, m, m + w, m + h, 1, 0, right)
-  side(m + w, m + h, m, m + h, 0, 1, bottom)
-  side(m, m + h, m, m, -1, 0, left)
+  side(m, m, m + w, m, 0, -1, top, { kind: 'h', col, row: row - 1 }, true)
+  side(m + w, m, m + w, m + h, 1, 0, right, { kind: 'v', col, row }, true)
+  side(m + w, m + h, m, m + h, 0, 1, bottom, { kind: 'h', col, row }, false)
+  side(m, m + h, m, m, -1, 0, left, { kind: 'v', col: col - 1, row }, false)
   out.push('Z')
   return out.join(' ')
 }
