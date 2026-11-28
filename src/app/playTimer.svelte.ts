@@ -68,3 +68,24 @@ export function setPauseMinutes(n: number): void {
   store.update((s) => { s.settings.pauseMinutes = n })
   resetTimer()
 }
+
+// The corner clock lets a parent switch the timer off and on again. What it was set to is remembered on this device only.
+const LAST_KEY = 'mara-spielt.lastPlayMinutes'
+const readLast = (): number => { try { return Number(localStorage.getItem(LAST_KEY)) || 0 } catch { return 0 } }
+const writeLast = (n: number) => { try { if (n > 0) localStorage.setItem(LAST_KEY, String(n)); else localStorage.removeItem(LAST_KEY) } catch { /* private mode */ } }
+
+/** `minutes` > 0: a parent switched the timer off with the clock, and this was the limit before. */
+export const switchedOff = $state({ minutes: readLast() })
+
+export function switchOff(): void {
+  const m = app.save.settings.playMinutes ?? 0
+  if (m > 0) { switchedOff.minutes = m; writeLast(m) }
+  setPlayMinutes(0)
+}
+
+/** Back on, with a new limit (or the one from before); a fresh clock. */
+export function switchOn(minutes: number = switchedOff.minutes): void {
+  switchedOff.minutes = 0
+  writeLast(0)
+  setPlayMinutes(minutes)
+}

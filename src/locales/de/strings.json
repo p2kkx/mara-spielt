@@ -95,5 +95,9 @@
   "parent.feedback.send": "Senden",
   "parent.feedback.mail": "Als E-Mail öffnen",
   "parent.feedback.sent": "Danke, ist angekommen!",
-  "parent.feedback.failed": "Das hat nicht geklappt. Bitte später nochmal versuchen."
+  "parent.feedback.failed": "Das hat nicht geklappt. Bitte später nochmal versuchen.",
+  "timer.corner": "Spielzeit",
+  "timer.off.hold": "Zum Ausschalten des Timers 3 Sekunden gedrückt halten",
+  "timer.menu.title": "Wie lange darf gespielt werden?",
+  "timer.cancel": "Abbrechen"
 }

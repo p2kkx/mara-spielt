@@ -130,3 +130,48 @@ test('when the time is up without a set pause, the lock holds after a reload and
   await page.reload()
   await expect(page.getByTestId('pause')).toHaveCount(0)
 })
+
+test('a parent switches the timer off with the clock and back on from a menu', async ({ page }) => {
+  await createProfile(page, 'Mia')
+  const minutes = () => page.evaluate(() => JSON.parse(localStorage.getItem('mara-spielt.save')!).settings.playMinutes)
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('mara-spielt.save')!)
+    save.settings.playMinutes = 10
+    localStorage.setItem('mara-spielt.save', JSON.stringify(save))
+  })
+  await page.goto('#/home')
+  await page.reload()
+  await expect(page.getByTestId('time-left')).toContainText('10:')
+  // Cancelling the lock keeps the timer running.
+  await page.getByTestId('time-left').click()
+  await page.getByTestId('timer-cancel').click()
+  await expect(page.getByTestId('timer-panel')).toHaveCount(0)
+  expect(await minutes()).toBe(10)
+  // Holding the lock switches it off; the clock stays as "Aus".
+  await page.getByTestId('time-left').click()
+  const box = (await page.getByTestId('timer-off-lock').boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(3600)
+  await page.mouse.up()
+  await expect(page.getByTestId('timer-panel')).toHaveCount(0)
+  expect(await minutes()).toBe(0)
+  await expect(page.getByTestId('time-left')).toContainText('Aus')
+  // Cancelling the menu starts the old limit again; choosing a time sets it.
+  await page.getByTestId('time-left').click()
+  await page.getByTestId('timer-menu-cancel').click()
+  expect(await minutes()).toBe(10)
+  await page.getByTestId('time-left').click()
+  await page.getByTestId('timer-cancel').click()
+  // off again, then pick 30
+  await page.getByTestId('time-left').click()
+  const b2 = (await page.getByTestId('timer-off-lock').boundingBox())!
+  await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(3600)
+  await page.mouse.up()
+  await page.getByTestId('time-left').click()
+  await page.getByTestId('timer-choice-30').click()
+  expect(await minutes()).toBe(30)
+  await expect(page.getByTestId('time-left')).toContainText('30:')
+})
