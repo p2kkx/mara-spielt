@@ -15,7 +15,7 @@
   "ui.lock": "Für Eltern",
   "ui.stars": "Deine Sterne",
   "ui.new_profile": "Neu",
-  "parent.title": "Eltern",
+  "parent.title": "Einstellungen für Eltern",
   "parent.theme": "Farbe",
   "parent.sound": "Ton",
   "parent.fullscreen": "Vollbild",
@@ -99,5 +99,9 @@
   "timer.corner": "Spielzeit",
   "timer.off.hold": "Zum Ausschalten des Timers 3 Sekunden gedrückt halten",
   "timer.menu.title": "Wie lange darf gespielt werden?",
-  "timer.cancel": "Abbrechen"
+  "timer.cancel": "Abbrechen",
+  "fullscreen.exit": "Zum Beenden des Vollbilds 3 Sekunden gedrückt halten",
+  "parent.fullscreen.auto": "Vollbild beim Start",
+  "parent.timer.on": "An",
+  "puzzle.zoom": "Bild groß"
 }
