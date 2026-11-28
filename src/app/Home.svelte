@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from '../core/i18n/i18n'
-  import { games } from '../games/registry'
+  import { gamesFor } from '../games/registry'
   import { PAGE, REGION, pageCount, pageOf, tileLayout } from './layout'
   import BackButton from './BackButton.svelte'
   import { currentProfile, app, go, homeNav, img } from './state.svelte'
@@ -9,10 +9,11 @@
   import { gameById } from '../games/registry'
   import { startRandom, stopAutoplay } from './autoplay.svelte'
 
+  const games = $derived((app.save, gamesFor(currentProfile()?.name)))
   const stars = $derived((app.save, currentProfile()?.stars ?? 0))
   /** Page 0: the big random Play button and the favourites. Then all games. */
-  const pages = 1 + pageCount(games.length)
-  const layout = tileLayout(Math.min(games.length, PAGE.size))
+  const pages = $derived(1 + pageCount(games.length))
+  const layout = $derived(tileLayout(Math.min(games.length, PAGE.size)))
   /** One row along the bottom edge. */
   const FAV_MAX = 8
   const favs = $derived((app.save, (currentProfile()?.favorites ?? []).map(gameById).filter((g) => g !== undefined).slice(0, FAV_MAX)))

@@ -33,6 +33,8 @@ export interface GameModule {
   /** Key used for the spoken (and displayed) title. */
   titleKey: string
   levels: LevelDef[]
+  /** Not tested or not finished: shown only to a player named Debug (see `isDebugName`). */
+  unfinished?: boolean
   /** Free play has no rounds (e.g. free bead designs): the play timer stops it after a short grace period. */
   isFree?: (level: number) => boolean
   /** Discovery levels (press or tap anything to hear about it) have no rounds either: random play skips them, climbing leaves them after a few tries. */
