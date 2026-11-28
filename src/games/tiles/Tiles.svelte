@@ -107,7 +107,9 @@
       class:hint={hinted.includes(t.id)}
       class:shake={shaking === t.id}
       class:wiggle
-      style:left="{L.ox + t.x * L.ux - t.z * 8}px"
+      class:l1={t.z === 1}
+      class:l2={t.z === 2}
+      style:left="{L.ox + t.x * L.ux - t.z * L.shift}px"
       style:top="{L.oy + t.y * L.uy - t.z * L.lift}px"
       style:width="{2 * L.ux - 4}px"
       style:height="{2 * L.uy - 4}px"
@@ -136,9 +138,12 @@
 
 <style>
   main { position: absolute; inset: 0; }
-  .tile { position: absolute; padding: 0; border-radius: 16px; background: linear-gradient(160deg, #fffdf5, #f1e7cf); box-shadow: 0 8px 0 #b9a77d, 0 12px 10px rgba(0, 0, 0, 0.18); display: grid; place-items: center; filter: brightness(0.93); transition: transform 0.2s, opacity 0.3s; }
-  .tile.free { filter: none; transform: translateY(-5px); box-shadow: 0 13px 0 #b9a77d, 0 18px 12px rgba(0, 0, 0, 0.2); }
-  .tile img { width: 68%; height: 68%; pointer-events: none; }
+  /* A tile is a block with a visible thickness; every layer up has a lighter face, a thicker side and a longer shadow on what lies below. */
+  .tile { --face: #ecdfbf; --face2: #dccfa9; --side: #a89468; --lift: 12px; position: absolute; padding: 0; border-radius: 18px; border: 2px solid rgba(255, 255, 255, 0.7); background: linear-gradient(160deg, var(--face), var(--face2)); box-shadow: 0 var(--lift) 0 var(--side), 0 calc(var(--lift) + 6px) 14px rgba(0, 0, 0, 0.3); display: grid; place-items: center; filter: brightness(0.86); transition: transform 0.2s, opacity 0.3s; }
+  .tile.l1 { --face: #f8eed4; --face2: #ebdcb4; --side: #b9a47a; --lift: 16px; }
+  .tile.l2 { --face: #fffbea; --face2: #f5e8c6; --side: #c9b588; --lift: 20px; }
+  .tile.free { filter: none; transform: translateY(-5px); box-shadow: 0 calc(var(--lift) + 5px) 0 var(--side), 0 calc(var(--lift) + 14px) 16px rgba(0, 0, 0, 0.3); }
+  .tile img { width: 80%; height: 80%; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25)); }
   .tile.sel { background: linear-gradient(160deg, #fff3b0, #ffe070); animation: pulse 0.8s ease-in-out infinite; }
   .tile.hint { animation: pulse 0.7s ease-in-out infinite; outline: 8px solid #ffe38a; }
   .tile.leaving { transform: scale(0.2) rotate(18deg); opacity: 0; }

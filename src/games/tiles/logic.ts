@@ -3,7 +3,8 @@ import { shuffle } from '../../core/random'
 
 /** Positions are in half tile units: a tile covers 2 x 2 units on layer `z`. */
 export interface Slot { x: number; y: number; z: number }
-export interface Layout { slots: Slot[]; ox: number; oy: number; ux: number; uy: number; lift: number }
+/** `lift` and `shift`: how far (px) every layer up is moved up and to the left, so the height can be seen. */
+export interface Layout { slots: Slot[]; ox: number; oy: number; ux: number; uy: number; lift: number; shift: number }
 export interface Tile extends Slot { id: number; pic: string }
 export interface Board { tiles: Tile[]; level: number }
 
@@ -12,9 +13,9 @@ const range = (from: number, to: number, step: number): number[] => { const a: n
 
 /** Level 1: 12 tiles, one layer. Level 2: 24 tiles on two layers. Level 3: 36 tiles on three layers (a pyramid). */
 export const LAYOUTS: Layout[] = [
-  { slots: grid([0, 2, 4, 6], [0, 2, 4], 0), ox: 460, oy: 340, ux: 85, uy: 80, lift: 0 },
-  { slots: [...grid(range(0, 8, 2), range(0, 6, 2), 0), ...grid([3, 5], [2, 4], 1)], ox: 400, oy: 280, ux: 80, uy: 70, lift: 10 },
-  { slots: [...grid(range(0, 10, 2), range(0, 6, 2), 0), ...grid([2, 4, 6, 8], [2, 4], 1), ...grid([4, 6], [2, 4], 2)], ox: 380, oy: 290, ux: 70, uy: 62, lift: 12 },
+  { slots: grid([0, 2, 4, 6], [0, 2, 4], 0), ox: 320, oy: 220, ux: 120, uy: 110, lift: 0, shift: 0 },
+  { slots: [...grid(range(0, 8, 2), range(0, 6, 2), 0), ...grid([3, 5], [2, 4], 1)], ox: 300, oy: 220, ux: 100, uy: 88, lift: 22, shift: 14 },
+  { slots: [...grid(range(0, 10, 2), range(0, 6, 2), 0), ...grid([2, 4, 6, 8], [2, 4], 1), ...grid([4, 6], [2, 4], 2)], ox: 180, oy: 220, ux: 100, uy: 88, lift: 24, shift: 14 },
 ]
 
 /** Pictures for the tiles: every distinct picture of the things list. */
