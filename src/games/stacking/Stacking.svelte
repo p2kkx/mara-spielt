@@ -2,7 +2,7 @@
   import { onDestroy, onMount, untrack } from 'svelte'
   import { fade } from 'svelte/transition'
   import { speakOn } from '../../app/speakOn'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import { draggable, dropZone } from '../shared/drag'
@@ -194,7 +194,7 @@
       <img
         class="thing"
         class:placed={k >= 0}
-        src={img(round.pic)}
+        src={icon(round.pic)}
         alt=""
         style:left="{k >= 0 ? slotX(r, n) + (230 - s) / 2 : lineHome(i, n).x - s / 2}px"
         style:top="{k >= 0 ? 800 - s : lineHome(i, n).y - s / 2}px"

@@ -61,3 +61,12 @@ export function nextTune(rng: () => number, previous?: string): Tune {
 export const askSpeech = (level: number): string[] => [`melody.ask.${level}`]
 export const hintSpeech = (): string[] => ['hint.not_quite', 'melody.hint', 'hint.glow']
 export const winSpeech = (tune: string, rng: () => number): string[] => [praiseKey(rng), `melody.tune.${tune}`]
+
+/** The column of the next note to the right of `from` (-1: before the first), wrapping around; null when the grid is empty. */
+export function nextNoteCol(notes: Melody, from: number): number | null {
+  for (let k = 1; k <= notes.length; k++) {
+    const c = (from + k + notes.length) % notes.length
+    if (notes[c] !== null) return c
+  }
+  return null
+}

@@ -133,3 +133,15 @@ test('holding a player in the player menu for 3 seconds opens the parent area, a
   await page.getByRole('button', { name: /zurück|back/i }).first().click()
   await expect(page.getByTestId('profile-Mia')).toBeVisible()
 })
+
+test('the parent area can switch off going fullscreen at the start', async ({ page }) => {
+  await createProfile(page, 'Mia')
+  await openParent(page)
+  const stored = () => page.evaluate(() => localStorage.getItem('mara-spielt.autoFullscreen'))
+  expect(await stored()).toBeNull()
+  await page.getByTestId('auto-fullscreen').click()
+  expect(await stored()).toBe('off')
+  await expect(page.getByTestId('auto-fullscreen')).not.toHaveClass(/active/)
+  await page.getByTestId('auto-fullscreen').click()
+  expect(await stored()).toBeNull()
+})

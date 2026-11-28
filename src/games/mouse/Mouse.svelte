@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
@@ -115,13 +115,13 @@
       onmousedown={(e) => press(e, t)}
       oncontextmenu={(e) => e.preventDefault()}
     >
-      <img src={img('2B50')} alt="" />
+      <img src={icon('2B50')} alt="" />
     </button>
   {/each}
 
   {#if kind === 'wheel'}
     <div class="track" style:top="{stepY(0) - 40}px" style:height="{(TRACK_STEPS - 1) * STEP + 80}px"></div>
-    <img class="goal" data-testid="goal" src={img('2B50')} alt="" style:top="{stepY(wheelGoal) - 55}px" />
+    <img class="goal" data-testid="goal" src={icon('2B50')} alt="" style:top="{stepY(wheelGoal) - 55}px" />
     <div class="ball" data-testid="ball" style:top="{stepY(wheel.pos) - 40}px"></div>
   {/if}
 

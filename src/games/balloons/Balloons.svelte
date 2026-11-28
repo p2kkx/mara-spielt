@@ -1,11 +1,11 @@
 <script lang="ts">
   import { praiseKey } from '../shared/praise'
   import { onDestroy, onMount, untrack } from 'svelte'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
-  import { BALLOON, LEVELS, NEEDED, SKY, askSpeech, hintSpeech, popSpeech, labelPool, pickLabel, spawn, step, type Balloon } from './logic'
+  import { BALLOON, LEVELS, NEEDED, SKY, askSpeech, hintSpeech, hitsForTarget, popSpeech, labelPool, pickLabel, spawn, step, type Balloon } from './logic'
   import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
@@ -20,6 +20,8 @@
   let balloons = $state<Balloon[]>([])
   let target = $state<string | null>(null)
   let correct = 0
+  let need = NEEDED // balloons to pop before the asked label changes
+  let total = 0 // right balloons since the last star (rotating levels)
   let pops = 0
   let wrongStreak = 0
   let wobble = $state<number | null>(null)
@@ -38,6 +40,7 @@
     const pool = labelPool(level).filter((l) => l !== target)
     target = pool[Math.floor(api.rng() * pool.length)]
     correct = 0
+    need = hitsForTarget(spec, api.rng)
     api.speak(askSpeech(target))
   }
 
@@ -95,7 +98,12 @@
       api.speak(popSpeech(b.label))
       wrongStreak = 0
       glowTargets = false
-      if (++correct >= NEEDED) await reward()
+      correct++
+      if (spec.rotate) {
+        // Another letter after 1, 2 or 3 right balloons; a star after every five right ones.
+        if (++total >= NEEDED) { total = 0; await reward() }
+        else if (correct >= need) newTarget()
+      } else if (correct >= need) await reward()
     } else {
       api.jingle('gentle')
       wobble = b.id
@@ -138,7 +146,7 @@
       style:height="{BALLOON.h}px"
       onpointerdown={() => press(b)}
     >
-      <img src={img('1F388')} alt="" style:filter="hue-rotate({b.hue}deg)" />
+      <img src={icon('1F388')} alt="" style:filter="hue-rotate({b.hue}deg)" />
       <span>{b.label}</span>
     </button>
   {/each}

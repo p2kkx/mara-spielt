@@ -1,3 +1,4 @@
+import { praiseKey } from '../shared/praise'
 import thingsData from '../../content/things.json'
 import { shuffle } from '../../core/random'
 
@@ -96,3 +97,9 @@ export function solveGreedy(b: Board): boolean {
 
 export const askSpeech = (_level: number): string[] => ['tiles.ask']
 export const hintSpeech = (why: 'blocked' | 'different'): string[] => ['hint.not_quite', `tiles.hint.${why}`]
+
+/** After how many right pairs the next spoken praise comes: at random 5 to 12. In between only the sound effect plays. */
+export const pairsUntilPraise = (rng: () => number): number => 5 + Math.floor(rng() * 8)
+
+/** The spoken praise: the old "Ein Paar!" or one of the general praise lines. */
+export const pairPraise = (rng: () => number): string[] => [rng() < 0.4 ? 'tiles.pair' : praiseKey(rng)]

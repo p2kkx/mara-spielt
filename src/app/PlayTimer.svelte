@@ -4,7 +4,7 @@
   import HoldLock from './HoldLock.svelte'
   import { MINUTE_CHOICES, clockLabel, pauseEndLabel } from './playTimer'
   import { play, remainingMs, resetTimer, switchOff, switchOn, switchedOff, tick } from './playTimer.svelte'
-  import { app, img } from './state.svelte'
+  import { app, icon } from './state.svelte'
 
   const WARN_SHOWN_MS = 5000
 
@@ -44,7 +44,7 @@
 
 {#if left !== null || off}
   <button class="left" data-testid="time-left" class:low={play.phase !== 'playing'} class:off aria-label={t('timer.corner')} onclick={openPanel}>
-    <img src={img('23F3')} alt="" />{left !== null ? clockLabel(left) : t('parent.timer.off')}
+    <img src={icon('23F3')} alt="" />{left !== null ? clockLabel(left) : t('parent.timer.off')}
   </button>
 {/if}
 
@@ -62,17 +62,17 @@
         <button data-testid="timer-choice-{n}" onclick={() => { switchOn(n); panel = null }}>{t('parent.timer.minutes', { n: String(n) })}</button>
       {/each}
     </div>
-    <button class="cancel" data-testid="timer-menu-cancel" onclick={() => { switchOn(); panel = null }}>{t('timer.cancel')}</button>
+    <button class="cancel" data-testid="timer-menu-cancel" onclick={() => (panel = null)}>{t('timer.cancel')}</button>
   </div>
 {/if}
 
 {#if showWarn}
-  <div class="warn" data-testid="timer-warning" aria-hidden="true"><img src={img('23F3')} alt="" /></div>
+  <div class="warn" data-testid="timer-warning" aria-hidden="true"><img src={icon('23F3')} alt="" /></div>
 {/if}
 
 {#if play.phase === 'over'}
   <div class="pause" data-testid="pause">
-    <img class="moon" src={img('1F319')} alt="" />
+    <img class="moon" src={icon('1F319')} alt="" />
     {#if end}
       <p class="until" data-testid="pause-until">{t(end.tomorrow ? 'timer.pause.untilTomorrow' : 'timer.pause.until', { time: end.time })}</p>
     {/if}
@@ -90,10 +90,10 @@
   .pause { position: absolute; inset: 0; z-index: 90; background: var(--brand-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
   .panel { z-index: 95; }
   .choices { display: grid; grid-template-columns: repeat(3, 220px); gap: 24px; }
-  .choices button, .cancel { font-size: 44px; padding: 22px 0; border-radius: 28px; background: var(--card); color: var(--ink); box-shadow: 0 8px 0 var(--brand); }
+  .choices button, .cancel { font-size: 44px; padding: 22px 0; border-radius: 28px; background: var(--card); color: #111; box-shadow: 0 8px 0 var(--brand); }
   .cancel { padding: 22px 60px; background: var(--brand-soft); }
   .moon { width: 260px; height: 260px; }
-  p { font-size: 40px; margin: 0; }
+  p { font-size: 40px; margin: 0; color: #111; }
   .until { font-size: 56px; font-weight: 600; }
   @keyframes wobble { 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
 </style>

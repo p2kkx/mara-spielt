@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
   import { speakOn } from '../../app/speakOn'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import { praiseKey } from '../shared/praise'
@@ -226,10 +226,10 @@
   </div>
 
   <div class="pad">
-    <button class="turn" data-testid="turn" aria-label="Drehen" use:speakOn={['hexfall.turn']} onclick={turn}><img src={img('1F504')} alt="" /></button>
-    <button class="left" data-testid="left" aria-label="Links" use:speakOn={['hexfall.left']} onclick={() => shift(-1)}><img src={img('2B05')} alt="" /></button>
-    <button class="right" data-testid="right" aria-label="Rechts" use:speakOn={['hexfall.right']} onclick={() => shift(1)}><img src={img('27A1')} alt="" /></button>
-    <button class="down" data-testid="down" aria-label="Runter" use:speakOn={['hexfall.down']} onclick={down}><img src={img('2B07')} alt="" /></button>
+    <button class="turn" data-testid="turn" aria-label="Drehen" use:speakOn={['hexfall.turn']} onclick={turn}><img src={icon('1F504')} alt="" /></button>
+    <button class="left" data-testid="left" aria-label="Links" use:speakOn={['hexfall.left']} onclick={() => shift(-1)}><img src={icon('2B05')} alt="" /></button>
+    <button class="right" data-testid="right" aria-label="Rechts" use:speakOn={['hexfall.right']} onclick={() => shift(1)}><img src={icon('2B05')} alt="" style="transform: scaleX(-1)" /></button>
+    <button class="down" data-testid="down" aria-label="Runter" use:speakOn={['hexfall.down']} onclick={down}><img src={icon('2B05')} alt="" style="transform: rotate(90deg)" /></button>
   </div>
 
   {#if celebrations > 0}

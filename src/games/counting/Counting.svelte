@@ -2,7 +2,7 @@
   import { onDestroy, onMount, untrack } from 'svelte'
   import { fade } from 'svelte/transition'
   import { speakOn } from '../../app/speakOn'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import NumberPad from '../shared/NumberPad.svelte'
@@ -124,7 +124,7 @@
   {#if round.kind === 'count'}
     {#each round.positions as p, i (i)}
       <button class="obj" class:counted={counted.includes(i)} style:left="{p.x - COUNT_SIZE / 2}px" style:top="{p.y - COUNT_SIZE / 2}px" style:width="{COUNT_SIZE}px" style:height="{COUNT_SIZE}px" data-testid="obj-{i}" onclick={() => countObject(i)}>
-        <img src={img(round.thing)} alt="" />
+        <img src={icon(round.thing)} alt="" />
         {#if counted.includes(i)}<span class="badge">{counted.indexOf(i) + 1}</span>{/if}
       </button>
     {/each}
@@ -134,7 +134,7 @@
     {#each [{ box: PANEL_A, pos: round.posA, n: round.a }, { box: PANEL_B, pos: round.posB, n: round.b }] as g, side (side)}
       <button class="panel" class:glow={glowPanel === side} style:left="{g.box.x}px" style:top="{g.box.y}px" style:width="{g.box.w}px" style:height="{g.box.h}px" data-testid="panel-{side}" data-count={g.n} onclick={() => panel(side as 0 | 1)}>
         {#each g.pos as p, i (i)}
-          <img class:extra={pairing && i >= fewer} src={img(round.thing)} alt="" style:left="{p.x - g.box.x - PANEL_SIZE / 2}px" style:top="{p.y - g.box.y - PANEL_SIZE / 2}px" style:width="{PANEL_SIZE}px" style:height="{PANEL_SIZE}px" />
+          <img class:extra={pairing && i >= fewer} src={icon(round.thing)} alt="" style:left="{p.x - g.box.x - PANEL_SIZE / 2}px" style:top="{p.y - g.box.y - PANEL_SIZE / 2}px" style:width="{PANEL_SIZE}px" style:height="{PANEL_SIZE}px" />
         {/each}
       </button>
     {/each}

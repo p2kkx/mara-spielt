@@ -1,12 +1,12 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
   import { speakOn } from '../../app/speakOn'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import { praiseKey } from '../shared/praise'
   import type { GameApi } from '../types'
-  import { LAYOUTS, askSpeech, freePairs, freeTiles, hintPair, hintSpeech, makeBoard, remove, shuffleRest, type Board } from './logic'
+  import { LAYOUTS, askSpeech, freePairs, freeTiles, hintPair, hintSpeech, makeBoard, pairPraise, pairsUntilPraise, remove, shuffleRest, type Board } from './logic'
   import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
@@ -22,6 +22,8 @@
   let celebrations = $state(0)
   let offer = $state(false)
   let alive = true
+  let pairs = 0 // right pairs since the last spoken praise
+  let praiseAt = untrack(() => pairsUntilPraise(api.rng))
   let hintTimer: ReturnType<typeof setTimeout> | undefined
 
   const free = $derived(new Set(freeTiles(board).map((i) => board.tiles[i].id)))
@@ -51,8 +53,8 @@
     }
     busy = true
     leaving = [first, id]
-    api.jingle('pop')
-    api.speak(['tiles.pair'])
+    api.jingle('match') // usually only a sparkle; every 5th to 12th pair a spoken praise as well
+    if (++pairs >= praiseAt) { pairs = 0; praiseAt = pairsUntilPraise(api.rng); api.speak(pairPraise(api.rng)) }
     await sleep(320)
     if (!alive) return
     board = remove(board, idx(first), idx(id))
@@ -120,12 +122,12 @@
       aria-label="Stein"
       onclick={() => tap(t.id)}
     >
-      <img src={img(t.pic)} alt="" />
+      <img src={icon(t.pic)} alt="" />
     </button>
   {/each}
 
   <button class="hintbtn" data-testid="hint" aria-label="Tipp" use:speakOn={['tiles.hint']} onclick={hint}>
-    <img src={img('1F4A1')} alt="" />
+    <img src={icon('1F4A1')} alt="" />
   </button>
 
   {#if celebrations > 0}

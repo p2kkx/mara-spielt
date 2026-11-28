@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte'
   import { pickExample, type Example } from '../../content/letters'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import type { GameApi } from '../types'
   import Balloon from './Balloon.svelte'
   import Celebration from '../shared/Celebration.svelte'
@@ -123,12 +123,12 @@
   {:else if shown}
     <div class="letter" data-testid="big-letter">{level === 5 && !example ? shown.toLowerCase() : shown}{#if level === 5 && showCapital && !example}<span class="cap" data-testid="capital-hint">{shown}</span>{/if}</div>
   {:else}
-    <img class="idle" src={img('2328')} alt="" />
+    <img class="idle" src={icon('2328')} alt="" />
   {/if}
 
   {#if example}
     <div class="example" data-testid="example">
-      <img src={img(example.image)} alt="" />
+      <img src={icon(example.image)} alt="" />
       <span>{example.word}</span>
     </div>
   {/if}

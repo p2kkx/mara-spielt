@@ -35,6 +35,8 @@ export interface GameModule {
   levels: LevelDef[]
   /** Not tested or not finished: shown only to a player named Debug (see `isDebugName`). */
   unfinished?: boolean
+  /** Free painting: starting the level afresh changes nothing, so the forward arrow is only shown where it leads somewhere else (random play, or climbing to the next level). */
+  sandbox?: (level: number) => boolean
   /** Free play has no rounds (e.g. free bead designs): the play timer stops it after a short grace period. */
   isFree?: (level: number) => boolean
   /** Discovery levels (press or tap anything to hear about it) have no rounds either: random play skips them, climbing leaves them after a few tries. */

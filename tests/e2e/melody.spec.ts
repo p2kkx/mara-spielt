@@ -141,3 +141,28 @@ test('level 3 (play a tune) does not start by itself', async ({ page }) => {
   await page.waitForTimeout(2500)
   await expect(main(page)).toHaveAttribute('data-playing', 'false')
 })
+
+test('the step button plays one note at a time, skips empty columns and wraps around', async ({ page }) => {
+  await open(page, 1)
+  await tapCell(page, 2, 3)
+  await tapCell(page, 5, 1)
+  await page.getByTestId('step').click()
+  const at = async () => Number(await page.getByTestId('melody').getAttribute('data-step'))
+  await expect.poll(at).toBe(2)
+  await page.getByTestId('step').click()
+  await expect.poll(at).toBe(5)
+  await page.getByTestId('step').click()
+  await expect.poll(at).toBe(2)
+  await expect(main(page)).toHaveAttribute('data-playing', 'false')
+})
+
+test('the controls form groups with room between them', async ({ page }) => {
+  await open(page, 1)
+  const box = async (id: string) => (await page.getByTestId(id).boundingBox())!
+  const gap = async (a: string, b: string) => (await box(b)).x - ((await box(a)).x + (await box(a)).width)
+  const within = await gap('instrument-bell', 'instrument-flute')
+  expect(await gap('step', 'instrument-bell')).toBeGreaterThan(within * 2)
+  expect(await gap('instrument-xylophone', 'speed-slow')).toBeGreaterThan(within * 2)
+  expect(await gap('speed-fast', 'clear')).toBeGreaterThan(within * 2)
+  await expectInsideStage(page, '[data-testid="clear"]')
+})

@@ -102,7 +102,7 @@ for (const type of ['pointerdown', 'keydown'] as const) {
   window.addEventListener(type, () => void audio.unlock(), { capture: true })
 }
 
-enableAutoFullscreen()
+enableAutoFullscreen(() => app.route.name === 'start')
 
 export function go(route: Route): void {
   location.hash = href(route)

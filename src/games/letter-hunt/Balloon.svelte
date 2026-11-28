@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
 
   // A balloon that floats slowly up and away. Reaching the top is not a failure.
   let { letter, ms, ongone }: { letter: string; ms: number; ongone: () => void } = $props()
 </script>
 
 <div class="balloon" data-testid="balloon" style:animation-duration="{ms}ms" onanimationend={ongone}>
-  <img src={img('1F388')} alt="" />
+  <img src={icon('1F388')} alt="" />
   <span>{letter}</span>
 </div>
 

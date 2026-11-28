@@ -2,7 +2,7 @@
   import { onDestroy, onMount, untrack } from 'svelte'
   import { fade } from 'svelte/transition'
   import { speakOn } from '../../app/speakOn'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import { parseToday } from '../calendar/logic'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
@@ -101,7 +101,7 @@
 </script>
 
 {#snippet seg(m: number)}
-  <span class="season"><img src={img(SEASON_ICON[seasonOf(m)])} alt="" /></span>
+  <span class="season"><img src={icon(SEASON_ICON[seasonOf(m)])} alt="" /></span>
   <span class="num">{m + 1}</span>
   <span class="name">{MONTH_NAMES[m]}</span>
 {/snippet}
@@ -157,7 +157,7 @@
     {:else if round?.kind === 'season'}
       {#each SEASONS as s, si (s)}
         <div class="box" class:glow={glow === `box-${s}`} use:dropZone={`box-${s}`} use:speakOn={[`season.${s}`]} style:left="{boxX(si)}px" style:top="{BOX.y}px" style:width="{BOX.w}px" style:height="{BOX.h}px" style:background={SEASON_COLOR[s]} data-testid="box-{s}">
-          <img src={img(SEASON_ICON[s])} alt="" />
+          <img src={icon(SEASON_ICON[s])} alt="" />
         </div>
       {/each}
       {#each round.months as m, i (m)}

@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
-import { BOARD, LEVELS, jigsawPath, tabMargin, snapDistance, snappable, hintFor, TRAY, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect, snapsTo } from './logic'
+import { BOARD, LEVELS, jigsawPath, tabMargin, snapDistance, hintFor, TRAY, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect, snapsTo } from './logic'
 
 describe('geometry', () => {
-  it('has levels with 4, 6, 9, 12, 24, 48 and 96 pieces, then 24, 48 and 96 again in the hard mode, and a ghost image only on level 1', () => {
-    expect(LEVELS.map((l) => l.cols * l.rows)).toEqual([4, 6, 9, 12, 24, 48, 96, 24, 48, 96])
-    expect(LEVELS.map((l) => l.ghost)).toEqual([true, false, false, false, false, false, false, false, false, false])
-    expect(LEVELS.map((l) => Boolean(l.hard))).toEqual([false, false, false, false, false, false, false, true, true, true])
+  it('has levels with 4, 6, 9, 12, 24, 48 and 96 pieces and a ghost image only on level 1', () => {
+    expect(LEVELS.map((l) => l.cols * l.rows)).toEqual([4, 6, 9, 12, 24, 48, 96])
+    expect(LEVELS.map((l) => l.ghost)).toEqual([true, false, false, false, false, false, false])
   })
 
   it('every level has puzzle-piece shapes, in the middle of the board with tabs on all inner edges', () => {
@@ -95,37 +94,6 @@ describe('snap distance', () => {
   })
 })
 
-describe('hard mode', () => {
-  const hard = LEVELS[7] // 4 columns x 6 rows
-  const none = Array.from({ length: 24 }, () => false)
-
-  it('snaps only at the border and the corners while nothing is placed', () => {
-    expect(snappable(hard, 0, none)).toBe(true) // corner
-    expect(snappable(hard, 2, none)).toBe(true) // top border
-    expect(snappable(hard, 4, none)).toBe(true) // left border
-    expect(snappable(hard, 5, none)).toBe(false) // inside
-    expect(snappable(hard, 10, none)).toBe(false) // inside
-  })
-
-  it('an inside slot opens up next to a placed piece, not diagonally', () => {
-    const placed = none.map((_, i) => i === 4)
-    expect(snappable(hard, 5, placed)).toBe(true) // right of 4
-    expect(snappable(hard, 9, none.map((_, i) => i === 4))).toBe(false) // only below 5 / diagonal to 4
-    expect(snappable(hard, 6, placed)).toBe(false)
-  })
-
-  it('the normal levels snap everywhere', () => {
-    expect(snappable(LEVELS[4], 9, Array.from({ length: 24 }, () => false))).toBe(true)
-  })
-
-  it('a dropped piece does not snap into a blocked inside slot even when it is exactly there', () => {
-    const classes = Array.from({ length: 24 }, (_, i) => i)
-    const r = slotRect(hard, 5)
-    expect(slotFor(hard, 5, { x: r.x, y: r.y }, classes, none)).toBeNull()
-    expect(slotFor(hard, 5, { x: r.x, y: r.y }, classes, none.map((_, i) => i === 4))).toBe(5)
-  })
-})
-
 describe('tips', () => {
   const classes = Array.from({ length: 12 }, (_, i) => i)
   const spec = LEVELS[3]
@@ -145,16 +113,6 @@ describe('tips', () => {
     const slots = free.map((_, i) => (i < 11 ? i : null))
     for (let seed = 1; seed <= 10; seed++) expect(hintFor(spec, classes, slots, createRng(seed))!.slot).toBe(11)
     expect(hintFor(spec, classes, free.map((_, i) => i), createRng(1))).toBeNull()
-  })
-
-  it('in the hard mode only point at slots that can be snapped into', () => {
-    const hard = LEVELS[7]
-    const c = Array.from({ length: 24 }, (_, i) => i)
-    const empty = Array.from({ length: 24 }, () => null as number | null)
-    for (let seed = 1; seed <= 40; seed++) {
-      const h = hintFor(hard, c, empty, createRng(seed))!
-      expect(snappable(hard, h.slot, c.map(() => false))).toBe(true)
-    }
   })
 })
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import { SHOW_ANSWER_AFTER } from '../shared/hints'
   import { NOTE_COLORS, degreeOfKey, noteName, playNote, scaleMidi } from '../shared/music'
@@ -88,11 +88,11 @@
     {#each tune.notes as _, i (i)}<span class:done={i < progress}></span>{/each}
   </div>
   <div class="clock" data-testid="clock">{formatTime(elapsed)}</div>
-  {#if best !== undefined && !finished}<div class="best" data-testid="best"><img src={img('1F3C6')} alt="" /> {formatTime(best)}</div>{/if}
+  {#if best !== undefined && !finished}<div class="best" data-testid="best"><img src={icon('1F3C6')} alt="" /> {formatTime(best)}</div>{/if}
   {#if finished}
     <div class="result" data-testid="result" class:record={finished.isRecord}>
       <span>{formatTime(finished.ms)}</span>
-      {#if finished.isRecord}<img class="cup" src={img('1F3C6')} alt="" />{/if}
+      {#if finished.isRecord}<img class="cup" src={icon('1F3C6')} alt="" />{/if}
     </div>
   {/if}
   <Piano onpress={press} {lit} {glowName} {shake} speak={false} />

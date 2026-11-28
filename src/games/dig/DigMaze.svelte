@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
@@ -10,11 +10,11 @@
   let { level, api }: { level: number; api: GameApi } = $props()
 
   const def = untrack(() => LEVELS[level - 1])
-  const ARROWS: { dir: Dir; icon: string }[] = [
-    { dir: 'up', icon: '2B06' },
-    { dir: 'left', icon: '2B05' },
-    { dir: 'down', icon: '2B07' },
-    { dir: 'right', icon: '27A1' },
+  const ARROWS: { dir: Dir; rot: number }[] = [
+    { dir: 'up', rot: 90 },
+    { dir: 'left', rot: 0 },
+    { dir: 'down', rot: -90 },
+    { dir: 'right', rot: 180 },
   ]
 
   let mazeIndex = $state(untrack(() => pickMaze(level, api.rng)))
@@ -90,18 +90,18 @@
     {#each maze.walls as row, y}
       {#each row as wall, x}
         <div class="cell" class:stone={wall} style:left="{x * cell}px" style:top="{y * cell}px" style:width="{cell}px" style:height="{cell}px">
-          {#if wall}<img src={img('1FAA8')} alt="" />{/if}
+          {#if wall}<img src={icon('1FAA8')} alt="" />{/if}
         </div>
       {/each}
     {/each}
-    <img class="goal" src={img('1F3C1')} alt="" style:left="{maze.goal.x * cell}px" style:top="{maze.goal.y * cell}px" style:width="{cell}px" style:height="{cell}px" style:padding="{Math.round(cell * 0.06)}px" />
-    <img class="vehicle" class:bump src={img('1F69C')} alt="" data-testid="vehicle" style:left="{pos.x * cell}px" style:top="{pos.y * cell}px" style:width="{cell}px" style:height="{cell}px" style:padding="{Math.round(cell * 0.06)}px" />
+    <img class="goal" src={icon('1F3C1')} alt="" style:left="{maze.goal.x * cell}px" style:top="{maze.goal.y * cell}px" style:width="{cell}px" style:height="{cell}px" style:padding="{Math.round(cell * 0.06)}px" />
+    <img class="vehicle" class:bump src={icon('1F69C')} alt="" data-testid="vehicle" style:left="{pos.x * cell}px" style:top="{pos.y * cell}px" style:width="{cell}px" style:height="{cell}px" style:padding="{Math.round(cell * 0.06)}px" />
   </div>
 
   <div class="pad">
     {#each ARROWS as a (a.dir)}
       <button class="arrow {a.dir}" data-testid="pad-{a.dir}" aria-label={a.dir} onclick={() => go(a.dir)}>
-        <img src={img(a.icon)} alt="" />
+        <img src={icon('2B05')} alt="" style:transform="rotate({a.rot}deg)" />
       </button>
     {/each}
   </div>

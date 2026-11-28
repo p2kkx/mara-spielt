@@ -3,7 +3,7 @@
   import { gamesFor } from '../games/registry'
   import { PAGE, REGION, pageCount, pageOf, tileLayout } from './layout'
   import BackButton from './BackButton.svelte'
-  import { currentProfile, app, go, homeNav, img } from './state.svelte'
+  import { currentProfile, app, go, homeNav, icon } from './state.svelte'
   import { speakOn } from './speakOn'
   import { onMount } from 'svelte'
   import { gameById } from '../games/registry'
@@ -28,7 +28,7 @@
   {#if page === 0}
   <div class="first">
     <button class="random" data-testid="play-random" aria-label={t('ui.play.random')} onclick={startRandom} use:speakOn={['ui.play.random']}>
-      <img src={img('25B6')} alt="" />
+      <img src={icon('25B6')} alt="" />
     </button>
     {#if favs.length > 0}
       <div class="favs" data-testid="favorites">
@@ -44,7 +44,7 @@
             onclick={() => go({ name: 'levels', gameId: g.id })}
             use:speakOn={[g.titleKey]}
           >
-            <img src={img(g.icon)} alt="" />
+            <img src={icon(g.icon)} alt="" />
             <span>{t(g.titleKey)}</span>
           </button>
         {/each}
@@ -65,7 +65,7 @@
         onclick={() => go({ name: 'levels', gameId: g.id })}
         use:speakOn={[g.titleKey]}
       >
-        <img src={img(g.icon)} alt="" />
+        <img src={icon(g.icon)} alt="" />
         <span>{t(g.titleKey)}</span>
       </button>
     {/each}
@@ -73,20 +73,20 @@
   {/if}
   {#if pages > 1}
     <button class="arrow prev" data-testid="page-prev" aria-label={t('ui.page.prev')} onclick={() => turn(-1)} use:speakOn={['ui.page.prev']}>
-      <img src={img('27A1')} alt="" />
+      <img src={icon('2B05')} alt="" />
     </button>
     <button class="arrow next" data-testid="page-next" aria-label={t('ui.page.next')} onclick={() => turn(1)} use:speakOn={['ui.page.next']}>
-      <img src={img('27A1')} alt="" />
+      <img src={icon('2B05')} alt="" />
     </button>
     <div class="dots" data-testid="page-dots" role="status" aria-label="{page + 1} / {pages}">
       {#each Array.from({ length: pages }, (_, i) => i) as i}<span class:on={i === page}></span>{/each}
     </div>
   {/if}
   <div class="stars" role="status" aria-label={t('ui.stars')} data-testid="stars">
-    <img src={img('2B50')} alt="" /><span>{stars}</span>
+    <img src={icon('2B50')} alt="" /><span>{stars}</span>
   </div>
   <button class="lock" aria-label={t('ui.lock')} data-testid="lock" onclick={() => go({ name: 'parent' })}>
-    <img src={img('1F512')} alt="" />
+    <img src={icon('PARENT-SETTINGS')} alt="" />
   </button>
 </main>
 
@@ -102,7 +102,7 @@
   .arrow { position: absolute; top: 460px; width: 110px; height: 110px; border-radius: 50%; background: var(--brand-soft); box-shadow: 0 8px 0 var(--brand); display: grid; place-items: center; }
   .arrow img { width: 70px; height: 70px; }
   .arrow.prev { left: 24px; }
-  .arrow.prev img { transform: scaleX(-1); }
+  .arrow.next img { transform: scaleX(-1); }
   .arrow.next { right: 24px; }
   .dots { position: absolute; bottom: 40px; left: 0; right: 0; display: flex; justify-content: center; gap: 18px; }
   .dots span { width: 22px; height: 22px; border-radius: 50%; background: var(--brand-soft); }

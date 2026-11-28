@@ -58,6 +58,29 @@ test('level 2: only the balloon with the asked letter pops, five of them give a 
   await expect.poll(() => stars(page)).toBe(1)
 })
 
+test('level 3: another letter is asked after 1, 2 or 3 right balloons, a star after five', async ({ page }) => {
+  test.setTimeout(60_000)
+  await openBalloons(page, 3)
+  const asked = () => page.getByTestId('balloons').getAttribute('data-target')
+  const seen: string[] = [(await asked())!]
+  const runs: number[] = []
+  let run = 0
+  for (let i = 0; i < 5; i++) {
+    const current = (await asked())!
+    const hit = page.locator(`[data-testid^="balloon-"][data-label="${current}"]`).first()
+    await expect(hit).toBeVisible({ timeout: 10_000 })
+    await pop(page, hit)
+    run++
+    await page.waitForTimeout(150)
+    const now = (await asked())!
+    if (now !== current) { runs.push(run); run = 0; seen.push(now) }
+  }
+  await expect.poll(() => stars(page)).toBe(1)
+  expect(runs.length).toBeGreaterThanOrEqual(1) // five hits cannot all go to one letter
+  expect(runs.every((r) => r >= 1 && r <= 3)).toBe(true)
+  expect(seen.every((l, i) => i === 0 || l !== seen[i - 1])).toBe(true)
+})
+
 test('balloons that rise out of the sky cost nothing', async ({ page }) => {
   await createProfile(page, 'Mia')
   await page.goto('?seed=1&speed=4000#/game/balloons/2')

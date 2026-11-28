@@ -3,7 +3,7 @@ import Memory from './Memory.svelte'
 
 export const memory: GameModule = {
   id: 'memory',
-  icon: '1F0CF',
+  icon: 'MEMORY-GAME',
   titleKey: 'game.memory.title',
   levels: [
     { id: 1, icon: '1F95A', labelKey: 'level.memory.1' },

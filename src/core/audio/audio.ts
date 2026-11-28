@@ -4,7 +4,7 @@ import { getContext } from './context'
 import { createSynth } from './jingles'
 import { sleep } from '../sleep'
 
-export type JingleName = 'success' | 'levelUp' | 'gentle' | 'pop'
+export type JingleName = 'success' | 'levelUp' | 'gentle' | 'pop' | 'match'
 
 export interface AudioService {
   unlock(): Promise<void>
@@ -119,8 +119,9 @@ export function browserAudioDeps(): Omit<AudioDeps, 'baseUrl' | 'locale'> {
       void (async () => {
         try {
           const ctx = getContext()
-          // Without a user gesture the context stays suspended; do not wait for it, skip the clip.
-          if (ctx.state === 'suspended') await Promise.race([ctx.resume().catch(() => {}), sleep(150)])
+          // Without a user gesture the context stays suspended and the clip is skipped; after a gesture it can still take a moment to wake up (the
+          // sound card), so wait for it a little longer than a blink: a clip that is dropped there is the "it only works on the second click".
+          if (ctx.state === 'suspended') await Promise.race([ctx.resume().catch(() => {}), sleep(1500)])
           if (stopped) return settle('ok')
           if (ctx.state !== 'running') return settle('missing')
           const buffer = await load(url)

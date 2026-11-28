@@ -2,7 +2,7 @@
   import { t } from '../core/i18n/i18n'
   import { addProfile } from '../core/storage/storage'
   import BackButton from './BackButton.svelte'
-  import { AVATARS, app, enterParentFromProfiles, go, img, store } from './state.svelte'
+  import { AVATARS, app, enterParentFromProfiles, go, icon, store } from './state.svelte'
   import { speakOn } from './speakOn'
 
   let adding = $state(false)
@@ -43,18 +43,18 @@
       <div class="avatars">
         {#each AVATARS as a}
           <button type="button" class="avatar" class:glow={avatar === a} aria-label={a} onclick={() => (avatar = a)}>
-            <img src={img(a)} alt="" />
+            <img src={icon(a)} alt="" />
           </button>
         {/each}
       </div>
-      <button class="ok" type="submit" aria-label="OK" disabled={!avatar}><img src={img('2705')} alt="" /></button>
+      <button class="ok" type="submit" aria-label="OK" disabled={!avatar}><img src={icon('2705')} alt="" /></button>
     </form>
   {:else}
     <div class="grid">
       {#each app.save.profiles as p (p.id)}
         <button class="tile" data-testid="profile-{p.name}" onclick={() => tap(p.id)}
           onpointerdown={pressTile} onpointerup={releaseTile} onpointerleave={releaseTile} onpointercancel={releaseTile} oncontextmenu={(e) => e.preventDefault()}>
-          <img src={img(p.avatar)} alt="" />
+          <img src={icon(p.avatar)} alt="" />
           <span>{p.name}</span>
         </button>
       {/each}

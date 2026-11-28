@@ -12,6 +12,8 @@ export function installGuards(hasProfile: () => boolean): void {
     if (e.key === 'Backspace' && !typing) e.preventDefault()
     if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r')) e.preventDefault()
   })
+  // Pictures cannot be picked up and dragged around (games that need dragging use pointer events, not the browser's drag and drop).
+  window.addEventListener('dragstart', (e) => e.preventDefault())
   // No right-click menu (it leads to "Back", "Reload", "Save as"); text fields keep it for pasting.
   window.addEventListener('contextmenu', (e) => {
     if (!(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) e.preventDefault()

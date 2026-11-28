@@ -10,10 +10,14 @@
   import { autoplay, forward, noteTry, noteWin } from './autoplay.svelte'
   import { speakOn } from './speakOn'
   import { t } from '../core/i18n/i18n'
-  import { audio, currentProfile, go, img, speech, stats, store } from './state.svelte'
+  import { audio, currentProfile, go, icon, speech, stats, store } from './state.svelte'
 
   let { gameId, level }: { gameId: string; level: number } = $props()
   const game = $derived(gameById(gameId))
+  /** Not for a sandbox level where the arrow would only start the same thing again. */
+  const showForward = $derived(
+    !game?.sandbox?.(level) || autoplay.mode === 'random' || (autoplay.mode === 'climb' && level < game.levels.length),
+  )
   const params = new URLSearchParams(location.search)
   const seed = params.get('seed')
 
@@ -78,9 +82,9 @@
 />
 
 <BackButton to={{ name: 'levels', gameId }} />
-{#if game}
+{#if game && showForward}
   <button class="forward" data-testid="forward" aria-label={t('ui.forward')} use:speakOn={['ui.forward']} onclick={() => forward(gameId, level)}>
-    <img src={img('27A1')} alt="" />
+    <img src={icon('2B05')} alt="" style="transform: scaleX(-1)" />
   </button>
 {/if}
 {#if game && level <= game.levels.length}

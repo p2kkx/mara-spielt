@@ -1,14 +1,10 @@
 import { praiseKey } from '../shared/praise'
 export type Side = 'left' | 'right'
-/** `help`: the right side pulses. `keys`: the task asks for the arrow keys (clicking works too). */
-export interface LevelSpec { help: boolean; keys: boolean }
+/** The one level: no help, and the tasks alternate between "click" and "press the arrow key" (clicking works for both). */
+export const LEVELS = [{ id: 1 }]
 
-/** 1: with a pulsing help. 2: no help. 3: the arrow keys. */
-export const LEVELS: LevelSpec[] = [
-  { help: true, keys: false },
-  { help: false, keys: false },
-  { help: false, keys: true },
-]
+/** Every second prompt asks for the arrow key; the first of a round asks for a click. */
+export const viaKeys = (promptNo: number): boolean => promptNo % 2 === 1
 
 /** Prompts in a round; a star is given at the end. */
 export const ROUND = 5
@@ -20,6 +16,6 @@ export function nextSide(rng: () => number, history: Side[]): Side {
   return rng() < 0.5 ? 'left' : 'right'
 }
 
-export const askSpeech = (level: number, side: Side): string[] => [`leftright.${LEVELS[level - 1].keys ? 'key' : 'ask'}.${side}`]
+export const askSpeech = (keys: boolean, side: Side): string[] => [`leftright.${keys ? 'key' : 'ask'}.${side}`]
 export const hintSpeech = (side: Side): string[] => ['hint.not_quite', `leftright.hint.${side}`]
 export const winSpeech = (rng: () => number): string[] => [praiseKey(rng)]

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
   import { fade } from 'svelte/transition'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import NumberPad from '../shared/NumberPad.svelte'
@@ -78,7 +78,7 @@
     {#each Array.from({ length: task.kind === 'add' ? task.a + task.b : task.a }, (_, i) => i) as i (i)}
       {@const gone = task.kind === 'sub' && moved && i >= task.a - task.b}
       {@const waiting = task.kind === 'add' && !moved && i >= task.a}
-      <img class="item" class:gone class:waiting src={img(task.picture)} alt="" style:left="{slot(i).x}px" style:top="{slot(i).y}px" data-testid="thing-{i}" data-gone={gone} />
+      <img class="item" class:gone class:waiting src={icon(task.picture)} alt="" style:left="{slot(i).x}px" style:top="{slot(i).y}px" data-testid="thing-{i}" data-gone={gone} />
     {/each}
   {:else if task.kind === 'bond'}
     {#each Array.from({ length: 10 }, (_, i) => i) as i (i)}
@@ -97,7 +97,7 @@
       {@const px = 800 - (task.a * 380 - 40) / 2 + p * 380}
       <div class="plate" style:left="{px}px" data-testid="plate-{p}">
         {#each Array.from({ length: task.b }, (_, c) => c) as c (c)}
-          <img src={img(task.picture)} alt="" style:left="{task.b === 2 ? 40 + c * 140 : 14 + c * 108}px" style:top="{c % 2 === 0 ? 50 : 100}px" />
+          <img src={icon(task.picture)} alt="" style:left="{task.b === 2 ? 40 + c * 140 : 14 + c * 108}px" style:top="{c % 2 === 0 ? 50 : 100}px" />
         {/each}
       </div>
     {/each}

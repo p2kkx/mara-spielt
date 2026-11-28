@@ -3,7 +3,7 @@ import Tiles from './Tiles.svelte'
 
 export const tiles: GameModule = {
   id: 'tiles',
-  icon: '1F3B4',
+  icon: 'TILES-GAME',
   titleKey: 'game.tiles.title',
   levels: [
     { id: 1, icon: '0031-FE0F-20E3', labelKey: 'level.tiles.1' },
