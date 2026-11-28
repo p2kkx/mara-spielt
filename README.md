@@ -118,15 +118,17 @@ Create a player named `Debug` (any capitalisation) to switch on debug mode. That
 
 ## Licence
 
-The code is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE): you may use it, change it, fork it and share it for any noncommercial purpose, but not commercially. [Additional terms](LICENSE-ADDITIONAL-TERMS.md): a derived work must not contain advertising or tracking. This is a source-available licence, not an open source one in the sense of the OSI (which does not allow a ban on commercial use).
+- **Code:** [GNU Affero General Public License v3.0 or later](LICENSE). You may use, change, fork and share it, also commercially, but a changed version has to stay open under the same licence (the AGPL adds that this also holds when a changed version is offered as a service over a network).
+- **Media** (icons, colouring pages, voice clips and the like that were made for the game): [CC BY-NC 4.0](LICENSE-MEDIA.md): sharing and adapting is welcome with credit, commercial use is not allowed.
+- The parts below keep their own licences.
 
-The parts below keep their own licences; the noncommercial licence does not replace them.
+A wish, not a licence term: the game is made for small children, so please do not put advertising or tracking into a version of it. (A copyleft licence cannot forbid that, and a promise to keep to it would be a further restriction that the licence does not allow.)
 
 ## Content and licences
 
 - Pictures and icons: OpenMoji (CC BY-SA 4.0), see `public/images/ATTRIBUTION.md`. The colouring pages in `src/content/coloring-pages` (and the Prickeln outline pictures) are not OpenMoji: they were generated with an AI image tool (see `docs/coloring-style.md`); check the terms of that tool for the licence.
 - Speech: the owner's own voice, cloned and rendered with ElevenLabs (the owner's account and terms apply). The first version of the game used Piper TTS with the `de_DE-thorsten-medium` voice; those clips are replaced.
 - Font: Fredoka (SIL OFL). The treble clef is an outline from the font Noto Music (SIL OFL 1.1).
-- The icons in `public/images/icons`, the colouring pages and the other pictures that were generated for the game are the owner's work (made with an AI image tool); the OpenMoji pictures that are still in use keep CC BY-SA 4.0, which applies to them and to what is made from them (the bead templates).
+- The icons in `public/images/icons`, the colouring pages and the other pictures that were generated for the game are the owner's work (made with an AI image tool) and are under CC BY-NC 4.0, see [LICENSE-MEDIA.md](LICENSE-MEDIA.md). The OpenMoji pictures that are still in use keep CC BY-SA 4.0, which applies to them and to what is made from them (the bead templates).
 
 - Bead templates for the 12, 16 and 20 boards are pixelated OpenMoji pictures (`scripts/bead_templates.mjs`, output `src/games/beads/templates.generated.json`), same licence (CC BY-SA 4.0).
