@@ -104,7 +104,7 @@
   .panel.left { left: 60px; background: #5ec8f2; }
   .panel.right { right: 60px; background: #ff9f43; }
   .panel img { width: 260px; height: 260px; }
-  .panel.glow { animation: pulse 0.9s ease-in-out infinite; }
+  .panel.glow { animation: pulse 0.9s ease-in-out infinite; will-change: transform; }
   .cat { position: absolute; left: 700px; top: 420px; width: 200px; height: 200px; z-index: 2; pointer-events: none; transition: transform 0.4s; }
   .cat.left { transform: translateX(-380px) translateY(-60px); }
   .cat.right { transform: translateX(380px) translateY(-60px); }

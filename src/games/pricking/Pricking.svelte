@@ -102,7 +102,7 @@
   .lines polygon.filled { fill: var(--brand-soft); stroke-dasharray: none; opacity: 1; transition: fill 0.4s; }
   .dot { position: absolute; border-radius: 50%; background: var(--brand); border: 6px solid #fff; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18); padding: 0; z-index: 2; transition: transform 0.12s; }
   .dot:hover { transform: scale(1.12); }
-  .dot.next { animation: pulse 0.9s ease-in-out infinite; }
+  .dot.next { animation: pulse 0.9s ease-in-out infinite; will-change: transform; }
   .dot[data-state='punched'] { background: var(--card); color: var(--ink); border-color: var(--brand-soft); box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.35); cursor: default; animation: none; transform: none; }
   .alive { position: absolute; z-index: 3; animation: popout 0.7s cubic-bezier(0.3, 1.6, 0.5, 1), wiggle 1.2s 0.7s ease-in-out infinite; }
   @keyframes pulse { 50% { transform: scale(1.18); } }
