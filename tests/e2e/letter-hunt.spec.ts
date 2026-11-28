@@ -108,3 +108,22 @@ test('captions also show for hover labels on the home screen', async ({ page }) 
   await page.mouse.move(b.x + b.width / 2 + 6, b.y + b.height / 2 + 6) // a real movement inside the tile
   await expect(page.getByTestId('caption')).toContainText('Buchstaben-Jagd')
 })
+
+test('the on-screen keyboard has the real German layout: every row is pushed by a fraction of a key', async ({ page }) => {
+  await openGame(page, 2)
+  const centre = async (k: string) => { const b = (await page.getByTestId(`key-${k}`).boundingBox())!; return b.x + b.width / 2 }
+  const unit = (await centre('W')) - (await centre('Q'))
+  // the home row is a quarter of a key to the right of the top row, the bottom row three quarters
+  expect(((await centre('A')) - (await centre('Q'))) / unit).toBeCloseTo(0.25, 1)
+  expect(((await centre('Y')) - (await centre('Q'))) / unit).toBeCloseTo(0.75, 1)
+  // so the B lies half a key right of the G, between G and H; V between F and G; N between H and J
+  expect(((await centre('B')) - (await centre('G'))) / unit).toBeCloseTo(0.5, 1)
+  expect(((await centre('V')) - (await centre('F'))) / unit).toBeCloseTo(0.5, 1)
+  expect(((await centre('N')) - (await centre('H'))) / unit).toBeCloseTo(0.5, 1)
+  // the keyboard stays on the stage and in the middle
+  const stage = (await page.locator('.stage').boundingBox())!
+  const left = (await page.getByTestId('key-Q').boundingBox())!
+  const right = (await page.getByTestId('key-Ä').boundingBox())!
+  expect(left.x).toBeGreaterThan(stage.x)
+  expect(right.x + right.width).toBeLessThan(stage.x + stage.width)
+})
