@@ -11,9 +11,9 @@ const config = () => configFrom(app.save.settings.playMinutes ?? 0, (n) => param
 const refresh = () => { play.phase = phaseOf(play.s, config()) }
 
 /** A pause that is still running (also after a reload) shows the pause screen again. */
-if ((app.save.pauseUntil ?? 0) > Date.now()) { play.s = { ...newTimer(), over: true }; refresh() }
+if ((app.save.pauseUntil ?? 0) > Date.now() || app.save.timeUp) { play.s = { ...newTimer(), over: true }; refresh() }
 
-const clearPause = () => { if (app.save.pauseUntil !== undefined) store.update((s) => { delete s.pauseUntil }) }
+const clearPause = () => { if (app.save.pauseUntil !== undefined || app.save.timeUp) store.update((s) => { delete s.pauseUntil; delete s.timeUp }) }
 
 /** One tick of `dt` ms. Only time spent at the home screen, the level pickers and games counts. */
 export function tick(dt: number): void {
@@ -35,9 +35,17 @@ export function tick(dt: number): void {
   if (play.phase === 'over') {
     go({ name: 'home' }) // the game is closed, so nothing keeps running under the pause screen
     const pauseMs = pauseMsFrom(app.save.settings.pauseMinutes ?? 0, (n) => params.get(n))
-    if (pauseMs > 0) store.update((s) => { s.pauseUntil = Date.now() + pauseMs })
+    // Without a pause the lock stays until a parent unlocks it; either way it survives a reload and holds for every player.
+    store.update((s) => { if (pauseMs > 0) s.pauseUntil = Date.now() + pauseMs; else s.timeUp = true })
     void speech.speak(['timer.over'])
   }
+}
+
+/** Play time left in ms (0 once the limit is reached), or null when the timer is off or the pause screen is up. */
+export function remainingMs(): number | null {
+  const limit = config().limitMs
+  if (limit <= 0 || play.phase === 'over') return null
+  return Math.max(0, limit - play.s.elapsed)
 }
 
 export function noteRoundDone(): void {

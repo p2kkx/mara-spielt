@@ -98,3 +98,35 @@ test('a parent can skip the pause time', async ({ page }) => {
   await expect(page.getByTestId('pause')).toHaveCount(0)
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('mara-spielt.save')!).pauseUntil)).toBeUndefined()
 })
+
+test('the time left is shown small in the corner while play time counts', async ({ page }) => {
+  await createProfile(page, 'Mia')
+  await page.goto('?timerSec=120&warnSec=10#/home')
+  await expect(page.getByTestId('time-left')).toBeVisible()
+  await expect(page.getByTestId('time-left')).toHaveText(/^[01]:\d\d$/)
+  await page.goto('?seed=1&timerSec=0#/home')
+  await expect(page.getByTestId('time-left')).toHaveCount(0)
+})
+
+test('when the time is up without a set pause, the lock holds after a reload and for every player until a parent unlocks', async ({ page }) => {
+  test.setTimeout(60_000)
+  await createProfile(page, 'Mia')
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('mara-spielt.save')!)
+    save.settings.playMinutes = 10
+    localStorage.setItem('mara-spielt.save', JSON.stringify(save))
+  })
+  await page.goto('?timerSec=2&warnSec=1#/home')
+  await expect(page.getByTestId('pause')).toBeVisible({ timeout: 6000 })
+  await page.goto('#/profiles') // another player, and a reload without the test parameters
+  await page.reload()
+  await expect(page.getByTestId('pause')).toBeVisible()
+  const box = (await page.getByTestId('pause-lock').boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(3200)
+  await page.mouse.up()
+  await expect(page.getByTestId('pause')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByTestId('pause')).toHaveCount(0)
+})

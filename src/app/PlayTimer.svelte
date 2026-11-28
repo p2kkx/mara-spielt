@@ -2,12 +2,14 @@
   import { onMount } from 'svelte'
   import { t } from '../core/i18n/i18n'
   import HoldLock from './HoldLock.svelte'
-  import { pauseEndLabel } from './playTimer'
-  import { play, resetTimer, tick } from './playTimer.svelte'
+  import { clockLabel, pauseEndLabel } from './playTimer'
+  import { play, remainingMs, resetTimer, tick } from './playTimer.svelte'
   import { app, img } from './state.svelte'
 
   const WARN_SHOWN_MS = 5000
 
+  /** Small corner display for the parents: only where play time counts. */
+  const left = $derived((play.s, play.phase, ['home', 'levels', 'game'].includes(app.route.name) ? remainingMs() : null))
   const until = $derived(app.save.pauseUntil)
   const end = $derived(until === undefined ? null : pauseEndLabel(until, Date.now()))
 
@@ -35,6 +37,10 @@
   })
 </script>
 
+{#if left !== null}
+  <div class="left" data-testid="time-left" class:low={play.phase !== 'playing'} aria-hidden="true"><img src={img('23F3')} alt="" />{clockLabel(left)}</div>
+{/if}
+
 {#if showWarn}
   <div class="warn" data-testid="timer-warning" aria-hidden="true"><img src={img('23F3')} alt="" /></div>
 {/if}
@@ -51,6 +57,9 @@
 {/if}
 
 <style>
+  .left { position: absolute; left: 24px; bottom: 20px; z-index: 30; display: flex; align-items: center; gap: 6px; padding: 4px 14px 4px 8px; border-radius: 30px; background: var(--card); color: var(--ink); font-size: 28px; font-weight: 600; opacity: 0.75; pointer-events: none; font-variant-numeric: tabular-nums; }
+  .left img { width: 32px; height: 32px; }
+  .left.low { opacity: 1; border: 3px solid var(--brand); }
   .warn { position: absolute; right: 37px; top: 180px; z-index: 40; width: 110px; height: 110px; border-radius: 50%; background: var(--card); color: var(--ink); border: 6px solid var(--brand); display: grid; place-items: center; animation: wobble 1.4s ease-in-out infinite; pointer-events: none; }
   .warn img { width: 70px; height: 70px; }
   .pause { position: absolute; inset: 0; z-index: 90; background: var(--brand-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }

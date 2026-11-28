@@ -28,6 +28,8 @@ export interface SaveV1 {
   activeProfileId: string | null
   /** While a pause runs: when it ends (ms since epoch). */
   pauseUntil?: number
+  /** The play time is up and no pause is set: stays locked until a parent unlocks, also after a reload. */
+  timeUp?: boolean
 }
 
 export const CURRENT_VERSION = 1
@@ -75,7 +77,8 @@ function isSaveV1(v: unknown): v is SaveV1 {
     Array.isArray(v.profiles) &&
     v.profiles.every(isProfile) &&
     (v.activeProfileId === null || typeof v.activeProfileId === 'string') &&
-    (v.pauseUntil === undefined || typeof v.pauseUntil === 'number')
+    (v.pauseUntil === undefined || typeof v.pauseUntil === 'number') &&
+    (v.timeUp === undefined || typeof v.timeUp === 'boolean')
   )
 }
 

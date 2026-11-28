@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULTS, advance, configFrom, newTimer, noteRound, pauseEndLabel, pauseMsFrom, phaseOf, type TimerConfig } from './playTimer'
+import { DEFAULTS, advance, clockLabel, configFrom, newTimer, noteRound, pauseEndLabel, pauseMsFrom, phaseOf, type TimerConfig } from './playTimer'
 
 const cfg: TimerConfig = { limitMs: 600_000, ...DEFAULTS }
 const run = (s = newTimer(), ms: number, ctx = { inGame: true, free: false }) => {
@@ -61,5 +61,13 @@ describe('pause after the play time', () => {
     const now = new Date(2026, 10, 4, 14, 0).getTime()
     expect(pauseEndLabel(new Date(2026, 10, 4, 15, 5).getTime(), now)).toEqual({ time: '15:05', tomorrow: false })
     expect(pauseEndLabel(new Date(2026, 10, 5, 2, 0).getTime(), now)).toEqual({ time: '2:00', tomorrow: true })
+  })
+})
+
+describe('clock label', () => {
+  it('shows minutes and seconds, rounded up', () => {
+    expect(clockLabel(725_000)).toBe('12:05')
+    expect(clockLabel(59_001)).toBe('1:00')
+    expect(clockLabel(0)).toBe('0:00')
   })
 })
