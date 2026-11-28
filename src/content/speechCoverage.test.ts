@@ -23,6 +23,14 @@ describe('speech coverage (de)', () => {
     expect(missing).toEqual([])
   })
 
+  it('has a clip for every text the game can say, except the deliberately deferred ones', () => {
+    const texts = JSON.parse(readFileSync(`${dir}/texts.json`, 'utf8')) as Record<string, string>
+    const deferred = new Set(JSON.parse(readFileSync('src/locales/de/deferred.json', 'utf8')) as string[])
+    const manifest = JSON.parse(readFileSync(`${dir}/manifest.json`, 'utf8')) as Record<string, string>
+    const missing = Object.keys(texts).filter((k) => !deferred.has(k) && (!manifest[k] || !existsSync(`${dir}/${k}.ogg`)))
+    expect(missing).toEqual([])
+  })
+
   it('has no orphan clips: every rendered clip has a text, a spoken text and a file', () => {
     const texts = JSON.parse(readFileSync(`${dir}/texts.json`, 'utf8')) as Record<string, string>
     const spoken = JSON.parse(readFileSync(`${dir}/spoken.json`, 'utf8')) as Record<string, string>

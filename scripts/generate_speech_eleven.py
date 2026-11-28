@@ -23,6 +23,13 @@ import generate_speech as gs  # mood_for, digest, encode, collect_phrases, audib
 
 ROOT = gs.ROOT
 VOICE_ID = "gRGFMbdTZtCuUASfB5Mv"  # "ihre hq", the owner's cloned voice (see docs/voice-style.md)
+# A bare letter on its own ("A!" after a balloon pops) would be read with its English name; these clips are given the German letter name ("Be!", "Zeh!") instead of the shown text.
+# Digits followed by a full stop are read as ordinals ("Finde die 4." -> "die vierte"), so these clips get the number written out.
+# Clips that are meant to sound English (a beat style named in English): key -> language code.
+ENGLISH_KEYS = {"acid.beat.minimal": "en"}
+SPOKEN_KEYS = ("thing.letter.", "numask.", "numintro.", "numseek.", "numwin.", "counthint.", "gaphint.", "answerhint.")
+# The vowels have no respelling in words.json (the letter itself), so they are spelled out the way they are named in German.
+VOWEL_NAMES = {"A": "Ah", "E": "Eh", "I": "Ih", "O": "Oh", "U": "Uh", "Ö": "Öh", "Ü": "Üh"}
 MODEL = "eleven_v3"
 SPEED = 1.0
 RESERVE = 500  # characters that stay unused, for the odd re-render
@@ -88,6 +95,13 @@ def main() -> int:
     planets = json.loads(planets_p.read_text("utf-8")) if planets_p.exists() else []
     # the text shown on screen (proper spelling, "Finde das M."), not the respelling made for Piper
     shown = gs.collect_phrases(load("speech.json"), load("words.json"), load("sentences.json"), display=True, things=things, planets=planets)
+    spoken = gs.collect_phrases(load("speech.json"), load("words.json"), load("sentences.json"), display=False, things=things, planets=planets)
+    for k in list(shown):
+        if k.startswith(SPOKEN_KEYS) and k in spoken:
+            shown[k] = spoken[k]
+            letter = k.rsplit(".", 1)[1]
+            if k.startswith("thing.letter.") and letter in VOWEL_NAMES:
+                shown[k] = spoken[k].replace(letter, VOWEL_NAMES[letter], 1)
     moods = load("moods.json")
     deferred = load("deferred.json") if (locale_dir / "deferred.json").exists() else []
     audible = gs.audible_phrases(shown, deferred)
@@ -105,15 +119,17 @@ def main() -> int:
         if only_moods and mood not in only_moods:
             continue
         text, stability = render_text(mood, audible[key])
-        if not args.force and manifest.get(key) == gs.digest(settings_tag(stability), text):
+        lang = ENGLISH_KEYS.get(key, args.locale)
+        tag = settings_tag(stability) + (f"|lang:{lang}" if key in ENGLISH_KEYS else "")
+        if not args.force and manifest.get(key) == gs.digest(tag, text):
             continue
-        jobs.append((key, mood, text, stability))
+        jobs.append((key, mood, text, stability, lang, tag))
     if args.limit:
         jobs = jobs[: args.limit]
 
-    chars = sum(len(t) for _, _, t, _ in jobs)
+    chars = sum(len(j[2]) for j in jobs)
     by_mood: dict = {}
-    for _, m, t, _ in jobs:
+    for _, m, t, *_ in jobs:
         n, c = by_mood.get(m, (0, 0))
         by_mood[m] = (n + 1, c + len(t))
     print(f"{len(jobs)} clips, {chars} characters:", ", ".join(f"{m} {n} clips/{c} chars" for m, (n, c) in sorted(by_mood.items())))
@@ -126,10 +142,10 @@ def main() -> int:
         print(f"refusing: this needs {chars} characters, but only {left - RESERVE} are free (reserve {RESERVE}). Use --only/--mood/--limit for a smaller batch.")
         return 1
 
-    for i, (key, mood, text, stability) in enumerate(jobs, 1):
+    for i, (key, mood, text, stability, lang, tag) in enumerate(jobs, 1):
         print(f"[{i}/{len(jobs)}] {key} ({mood}): {text}", flush=True)
-        synthesize(text, stability, out_dir / f"{key}.ogg", args.locale)
-        manifest[key] = gs.digest(settings_tag(stability), text)
+        synthesize(text, stability, out_dir / f"{key}.ogg", lang)
+        manifest[key] = gs.digest(tag, text)
         manifest_p.write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
     used, limit = credits()
     print(f"done: {len(jobs)} clips rendered; credits now {used} of {limit}")
