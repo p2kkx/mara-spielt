@@ -36,7 +36,7 @@
     return () => darkQuery.removeEventListener('change', onChange)
   })
   $effect(() => {
-    const mode = app.save.settings.dark ?? 'off'
+    const mode = app.save.settings.dark ?? 'on' // dark is the default
     document.documentElement.dataset.dark = String(mode === 'on' || (mode === 'system' && systemDark))
   })
 

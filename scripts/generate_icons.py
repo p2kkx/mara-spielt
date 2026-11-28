@@ -7,6 +7,7 @@
 
 The style (prompt) is written down in docs/icon-style.md: keep both in step. Subjects per icon code are in
 scripts/icon_subjects.json (the code is the old OpenMoji hex code, kept as the stable key; avatars are stored by it).
+Icons listed in scripts/icon_placeholders.json are stand-ins (an old picture or a copy of a similar icon) until the real one is generated; the list shrinks by itself.
 Raw renders go to tmp/icons-raw/<code>.png, the optimised result (256 px, palette PNG with alpha) to public/images/icons/<code>.png.
 """
 import argparse, json, re, subprocess, sys, time, threading
@@ -33,7 +34,18 @@ PROMPT = (
     "no text, no letters except where the subject needs them, no border, no frame, transparent background (or if transparency is impossible a plain pure white background). "
     "Copy the result into the current directory as {name} (exact name). Reply with one short line."
 )
+PLACEHOLDERS = ROOT / "scripts" / "icon_placeholders.json"
 lock = threading.Lock()
+
+
+def placeholders() -> set[str]:
+    return set(json.loads(PLACEHOLDERS.read_text("utf-8"))) if PLACEHOLDERS.exists() else set()
+
+
+def done_placeholder(code: str) -> None:
+    with lock:
+        left = placeholders() - {code}
+        PLACEHOLDERS.write_text(json.dumps(sorted(left), indent=1) + "\n", "utf-8")
 wait_until = 0.0
 
 
@@ -91,6 +103,7 @@ def render(code: str, subject: str) -> bool:
         if (RAW / name).exists():
             optimise(RAW / name, OUT / name)
             print(f"ok {code} ({(OUT / name).stat().st_size // 1024} KB)", flush=True)
+            done_placeholder(code)
             return True
         text = r.stdout + r.stderr
         if "usage_limit" in text or "usage limit" in text:
@@ -117,7 +130,8 @@ def main() -> int:
         return 0
     subjects = json.loads((ROOT / "scripts" / "icon_subjects.json").read_text("utf-8"))
     only = {c for c in a.only.split(",") if c}
-    todo = [(c, s) for c, s in subjects.items() if (c in only if only else not (OUT / f"{c}.png").exists())]
+    stand_ins = placeholders()
+    todo = [(c, s) for c, s in subjects.items() if (c in only if only else (c in stand_ins or not (OUT / f"{c}.png").exists()))]
     print(f"{len(todo)} of {len(subjects)} icons to render")
     if a.list:
         print(" ".join(c for c, _ in todo))

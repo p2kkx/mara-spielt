@@ -202,6 +202,34 @@ describe('fillSmart (exact fill, gap closing only against leaks)', () => {
     for (let x = -7; x <= 4; x++) expect(at(res, x, 22), `tip at ${x}`).toBe(1)
   })
 
+  it('a long thin channel that ends in a dead end (the gap between a leaf and a vine) is filled to its end', async () => {
+    // a room with a channel 3 cells wide and 90 long leaving its left wall; only the channel's middle row stays open when the lines grow
+    const CW = 220, CH = 70
+    const b = new Uint8Array(CW * CH)
+    const line = (x0: number, y0: number, x1: number, y1: number) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) b[y * CW + x] = 1 }
+    line(120, 10, 210, 10); line(120, 50, 210, 50); line(210, 10, 210, 50); line(120, 10, 120, 29); line(120, 33, 120, 50) // the room, open to the channel at rows 30 to 32
+    line(20, 29, 120, 29); line(20, 33, 120, 33); line(20, 29, 20, 33) // the channel
+    const { fillSmart } = await import('./fill')
+    const res = fillSmart(b, dilate(b, CW, CH, 1), dilate(b, CW, CH, 4), CW, CH, 160, 30, 4)!
+    for (let x = 22; x < 120; x++) expect(res.mask[31 * CW + x], `channel at ${x}`).toBe(1)
+  })
+
+  it('a small pocket behind a gap of 2 cells (too narrow for the exact fill) is filled with the area it opens into, a big one is not', async () => {
+    const CW = 160, CH = 80
+    const b = new Uint8Array(CW * CH)
+    const line = (x0: number, y0: number, x1: number, y1: number) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) b[y * CW + x] = 1 }
+    line(10, 10, 100, 10); line(10, 70, 100, 70); line(10, 10, 10, 70); line(100, 10, 100, 70) // the room
+    // a small pocket (10 x 10) in the right wall behind a 2 cell gap, and a big one below it (30 x 30) behind a 2 cell gap
+    line(100, 20, 120, 20); line(100, 32, 120, 32); line(120, 20, 120, 32); line(100, 20, 100, 24); line(100, 27, 100, 32)
+    for (let y = 25; y <= 26; y++) b[y * CW + 100] = 0
+    line(100, 40, 140, 40); line(100, 70, 140, 70); line(140, 40, 140, 70); line(100, 40, 100, 52); line(100, 55, 100, 70)
+    for (let y = 53; y <= 54; y++) b[y * CW + 100] = 0
+    const { fillSmart } = await import('./fill')
+    const res = fillSmart(b, dilate(b, CW, CH, 1), dilate(b, CW, CH, 4), CW, CH, 50, 40, 4)!
+    expect(res.mask[26 * CW + 112], 'small pocket').toBe(1)
+    expect(res.mask[56 * CW + 125], 'big pocket').toBe(0)
+  })
+
   it('without gap closing (closed = tight), parts joined by narrow passages are one area (like the meadow between grass blades)', async () => {
     const b = picture()
     // a row of short posts across the wide box (like grass blades), 6 cells apart: narrower than 2R, but many of them

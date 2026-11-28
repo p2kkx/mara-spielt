@@ -22,10 +22,13 @@ test('the theme switch applies and survives a reload', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'blue')
 })
 
-test('dark colours: off by default, on, and following the device', async ({ page }) => {
+test('dark colours: on by default, off, on again, and following the device', async ({ page }) => {
   await createProfile(page, 'Mia')
-  await expect(page.locator('html')).toHaveAttribute('data-dark', 'false')
+  await expect(page.locator('html')).toHaveAttribute('data-dark', 'true')
   await openParent(page)
+  await expect(page.getByTestId('dark-on')).toHaveClass(/active/)
+  await page.getByTestId('dark-off').click()
+  await expect(page.locator('html')).toHaveAttribute('data-dark', 'false')
   await page.getByTestId('dark-on').click()
   await expect(page.locator('html')).toHaveAttribute('data-dark', 'true')
   await page.reload()

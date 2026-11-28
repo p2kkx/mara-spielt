@@ -54,8 +54,7 @@
     busy = true
     celebrations++
     const { offerNextLevel } = api.success() // the child gets the star even when the fox wins
-    api.speak([st.winner === 'child' ? 'cards.child.win' : 'cards.fox.win', ...(st.winner === 'child' ? winSpeech(api.rng) : [])])
-    await sleep(3200)
+    await Promise.all([api.speak([st.winner === 'child' ? 'cards.child.win' : 'cards.fox.win', ...(st.winner === 'child' ? winSpeech(api.rng) : [])]), sleep(3200)])
     if (!alive) return
     if (offerNextLevel) offer = true
     else again()

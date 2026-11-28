@@ -61,9 +61,9 @@
     leaving = []
     if (board.tiles.length === 0) return void (await solved())
     if (freePairs(board).length === 0) {
-      api.speak(['tiles.shuffle'])
+      const said = api.speak(['tiles.shuffle'])
       wiggle = true
-      await sleep(500)
+      await Promise.all([said, sleep(500)]) // the stones are mixed after the voice has said so
       if (!alive) return
       board = shuffleRest(board, api.rng)
       wiggle = false

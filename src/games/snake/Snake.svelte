@@ -94,8 +94,8 @@
   async function crash() {
     busy = true
     crashed = true
-    api.speak(['snake.over'])
-    await sleep(2800)
+    // The new snake starts only after the voice has finished ("... gleich startet eine neue Schlange"), and not before a short pause.
+    await Promise.all([api.speak(['snake.over']), sleep(2800)])
     if (!alive) return
     crashed = false
     restart()

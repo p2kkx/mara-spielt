@@ -167,8 +167,7 @@
     if (!alive) return
     celebrations++
     const { offerNextLevel } = api.success()
-    api.speak(winSpeech(tune!.id, api.rng))
-    await sleep(2600)
+    await Promise.all([api.speak(winSpeech(tune!.id, api.rng)), sleep(2600)])
     if (!alive) return
     busy = false
     if (offerNextLevel) offer = true

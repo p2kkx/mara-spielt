@@ -2,7 +2,8 @@
   import type { Snippet } from 'svelte'
   import { t } from '../core/i18n/i18n'
   import BackButton from './BackButton.svelte'
-  import HoldLock from './HoldLock.svelte'
+  import ParentLock from './ParentLock.svelte'
+  import { hasPin } from './pin.svelte'
   import { takeParentEntry } from './state.svelte'
   import type { Route } from './router'
 
@@ -16,8 +17,8 @@
 {:else}
   <BackButton to={entry.back} />
   <main>
-    <HoldLock onunlock={() => (unlocked = true)} />
-    <p>{t('parent.hold')}</p>
+    <ParentLock onunlock={() => (unlocked = true)} />
+    {#if !hasPin()}<p>{t('parent.hold')}</p>{/if}
   </main>
 {/if}
 

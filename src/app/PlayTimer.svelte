@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { t } from '../core/i18n/i18n'
-  import HoldLock from './HoldLock.svelte'
+  import ParentLock from './ParentLock.svelte'
+  import { hasPin } from './pin.svelte'
   import { MINUTE_CHOICES, clockLabel, pauseEndLabel } from './playTimer'
   import { play, remainingMs, resetTimer, switchOff, switchOn, switchedOff, tick } from './playTimer.svelte'
   import { app, icon } from './state.svelte'
@@ -50,8 +51,8 @@
 
 {#if panel === 'lock'}
   <div class="pause panel" data-testid="timer-panel">
-    <HoldLock testid="timer-off-lock" label={t('timer.off.hold')} onunlock={() => { switchOff(); panel = null }} />
-    <p>{t('timer.off.hold')}</p>
+    <ParentLock testid="timer-off-lock" label={t('timer.off.hold')} onunlock={() => { switchOff(); panel = null }} />
+    {#if !hasPin()}<p>{t('timer.off.hold')}</p>{/if}
     <button class="cancel" data-testid="timer-cancel" onclick={() => (panel = null)}>{t('timer.cancel')}</button>
   </div>
 {:else if panel === 'menu'}
@@ -72,12 +73,12 @@
 
 {#if play.phase === 'over'}
   <div class="pause" data-testid="pause">
-    <img class="moon" src={icon('1F319')} alt="" />
+    <img class="moon" class:small={hasPin()} src={icon('1F319')} alt="" />
     {#if end}
       <p class="until" data-testid="pause-until">{t(end.tomorrow ? 'timer.pause.untilTomorrow' : 'timer.pause.until', { time: end.time })}</p>
     {/if}
-    <HoldLock testid="pause-lock" label={t('timer.pause.hold')} onunlock={resetTimer} />
-    <p>{t('timer.pause.hold')}</p>
+    <ParentLock testid="pause-lock" label={t('timer.pause.hold')} onunlock={resetTimer} />
+    {#if !hasPin()}<p>{t('timer.pause.hold')}</p>{/if}
   </div>
 {/if}
 
@@ -93,6 +94,7 @@
   .choices button, .cancel { font-size: 44px; padding: 22px 0; border-radius: 28px; background: var(--card); color: #111; box-shadow: 0 8px 0 var(--brand); }
   .cancel { padding: 22px 60px; background: var(--brand-soft); }
   .moon { width: 260px; height: 260px; }
+  .moon.small { width: 110px; height: 110px; }
   p { font-size: 40px; margin: 0; color: #111; }
   .until { font-size: 56px; font-weight: 600; }
   @keyframes wobble { 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }

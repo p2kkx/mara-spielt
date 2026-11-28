@@ -100,8 +100,7 @@
     ironed = true
     celebrations++
     const { offerNextLevel } = api.success()
-    api.speak(winSpeech(api.rng, template?.name))
-    await sleep(3200)
+    await Promise.all([api.speak(winSpeech(api.rng, template?.name)), sleep(3200)])
     if (!alive) return
     ironed = false
     busy = false

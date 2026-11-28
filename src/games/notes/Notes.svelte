@@ -37,8 +37,7 @@
     busy = true
     celebrations++
     const { offerNextLevel } = api.success()
-    api.speak(winSpeech(round!, api.rng))
-    await sleep(2400)
+    await Promise.all([api.speak(winSpeech(round!, api.rng)), sleep(2400)])
     if (!alive) return
     busy = false
     if (offerNextLevel) offer = true

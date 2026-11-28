@@ -108,9 +108,9 @@
       if (!alive) return
     }
     if (locked.overflow || topReached(field)) {
-      api.speak(SINK_SPEECH)
+      const said = api.speak(SINK_SPEECH)
       sinking = true
-      await sleep(700)
+      await Promise.all([said, sleep(700)])
       if (!alive) return
       field = sinkAway(field)
       sinking = false

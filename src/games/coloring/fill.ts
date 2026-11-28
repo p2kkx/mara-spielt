@@ -325,6 +325,34 @@ export function fillSmart(barrier: Uint8Array, tight: Uint8Array, closed: Uint8A
       if (i < n - w) reach(i + w, i)
     }
   }
+  // 6. small pockets: a bit of open space of its own that the colour has just missed (the gap between two touching petals, between a leaf
+  // and a vine) and that is not enclosed by lines all around lies right next to the filled area: it belongs to it. Real small areas
+  // (an eye, a star) are bounded by lines on all sides, so they are never next to the filled pixels.
+  const seen = scratch(n, 5)
+  const touches = (i: number, xx: number, yy: number): boolean => {
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const nx = xx + dx, ny = yy + dy
+      if (nx >= 0 && ny >= 0 && nx < w && ny < h && out[ny * w + nx]) return true
+    }
+    return false
+  }
+  for (let yy = tb.y0; yy <= tb.y1; yy++) {
+    for (let xx = tb.x0; xx <= tb.x1; xx++) {
+      const i = yy * w + xx
+      if (out[i] || barrier[i] || seen[i] || !touches(i, xx, yy)) continue
+      const piece = [i]
+      seen[i] = 1
+      for (let k = 0; k < piece.length && piece.length <= POCKET; k++) {
+        const j = piece[k], px = j % w
+        const add = (m: number) => { if (!out[m] && !barrier[m] && !seen[m]) { seen[m] = 1; piece.push(m) } }
+        if (px > 0) add(j - 1)
+        if (px < w - 1) add(j + 1)
+        if (j >= w) add(j - w)
+        if (j < n - w) add(j + w)
+      }
+      if (piece.length <= POCKET) for (const j of piece) out[j] = 1
+    }
+  }
   void r
   return { mask: out, box: tb }
 }
@@ -333,5 +361,7 @@ export function fillSmart(barrier: Uint8Array, tight: Uint8Array, closed: Uint8A
 export const TIP = 16
 /** An open piece of at most this many pixels, cut off by the 1 px line growth, is a bit of a tip. */
 const TINY = 40
+/** An open pocket right next to the filled area of at most this many pixels is filled with it. */
+const POCKET = 220
 /** A piece of the area that the sealed lines cut off is its own area only if it has at least this many pixels (of 1000×1000). */
 const MIN_CORE = 1500

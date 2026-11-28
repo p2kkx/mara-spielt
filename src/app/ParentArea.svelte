@@ -8,6 +8,8 @@
   import type { Route } from './router'
   import { MINUTE_CHOICES, PAUSE_CHOICES } from './playTimer'
   import { autoFullscreenOn, setAutoFullscreen } from './autoFullscreen'
+  import KeyPad from './KeyPad.svelte'
+  import { clearPin, hasPin, setPin } from './pin.svelte'
   import { setPauseMinutes, setPlayMinutes } from './playTimer.svelte'
   import { acceptConsent, app, go, icon, revokeConsentAndDelete, store } from './state.svelte'
 
@@ -48,7 +50,7 @@
 
   const setTheme = (theme: 'pink' | 'blue') => store.update((s) => { s.settings.theme = theme })
   const setDark = (dark: DarkMode) => store.update((s) => { s.settings.dark = dark })
-  const dark = $derived(app.save.settings.dark ?? 'off')
+  const dark = $derived(app.save.settings.dark ?? 'on')
 
   // Usage numbers and feedback exist only when the site was built with an address for them.
   const statsOn = statsAvailable(import.meta.env.VITE_STATS_URL)
@@ -67,6 +69,25 @@
     if (ok) fbText = ''
   }
   let autoFull = $state(autoFullscreenOn())
+  // setting a PIN: enter it twice
+  let pinStep = $state<'idle' | 'new' | 'confirm'>('idle')
+  let pinFirst = ''
+  let pinMessage = $state('')
+  function pinEntered(code: string) {
+    if (pinStep === 'new') {
+      if (code.length < 4) { pinMessage = t('parent.pin.short'); return }
+      pinFirst = code
+      pinMessage = ''
+      pinStep = 'confirm'
+    } else if (code === pinFirst) {
+      setPin(code)
+      pinStep = 'idle'
+      pinMessage = t('parent.pin.saved')
+    } else {
+      pinMessage = t('parent.pin.mismatch')
+      pinStep = 'new'
+    }
+  }
 </script>
 
 <BackButton to={back} />
@@ -84,6 +105,21 @@
     {#each ['off', 'on', 'system'] as const as mode (mode)}
       <button data-testid="dark-{mode}" class:active={dark === mode} onclick={() => setDark(mode)}>{t(`parent.dark.${mode}`)}</button>
     {/each}
+  </section>
+
+  <section data-testid="pin-section">
+    <h2>{t('parent.pin')}</h2>
+    {#if pinStep === 'idle'}
+      <p data-testid="pin-state">{hasPin() ? t('parent.pin.on') : t('parent.pin.off')}</p>
+      <button data-testid="pin-set" onclick={() => { pinStep = 'new'; pinMessage = '' }}>{hasPin() ? t('parent.pin.change') : t('parent.pin.set')}</button>
+      {#if hasPin()}<button data-testid="pin-remove" onclick={() => { clearPin(); pinMessage = '' }}>{t('parent.pin.remove')}</button>{/if}
+      <p class="note">{t('parent.pin.hint')}</p>
+    {:else}
+      <p>{pinStep === 'new' ? t('parent.pin.new') : t('parent.pin.confirm')}</p>
+      <KeyPad masked max={8} onsubmit={pinEntered} testid="pin-new" />
+      <button onclick={() => { pinStep = 'idle'; pinMessage = '' }}>{t('timer.cancel')}</button>
+    {/if}
+    {#if pinMessage}<p role="status" data-testid="pin-message">{pinMessage}</p>{/if}
   </section>
 
   <section>
