@@ -2,14 +2,19 @@
   import { onMount } from 'svelte'
   import { t } from '../core/i18n/i18n'
   import HoldLock from './HoldLock.svelte'
-  import { clockLabel, pauseEndLabel } from './playTimer'
-  import { play, remainingMs, resetTimer, tick } from './playTimer.svelte'
+  import { MINUTE_CHOICES, clockLabel, pauseEndLabel } from './playTimer'
+  import { play, remainingMs, resetTimer, switchOff, switchOn, switchedOff, tick } from './playTimer.svelte'
   import { app, img } from './state.svelte'
 
   const WARN_SHOWN_MS = 5000
 
   /** Small corner display for the parents: only where play time counts. */
-  const left = $derived((play.s, play.phase, ['home', 'levels', 'game'].includes(app.route.name) ? remainingMs() : null))
+  const counts = $derived(['home', 'levels', 'game'].includes(app.route.name))
+  const left = $derived((play.s, play.phase, counts ? remainingMs() : null))
+  /** Switched off with the clock: a small "off" chip stays, so that a parent can switch it on again. */
+  const off = $derived(counts && left === null && play.phase !== 'over' && (app.save.settings.playMinutes ?? 0) === 0 && switchedOff.minutes > 0)
+  let panel = $state<'lock' | 'menu' | null>(null)
+  const openPanel = () => { panel = off ? 'menu' : 'lock' }
   const until = $derived(app.save.pauseUntil)
   const end = $derived(until === undefined ? null : pauseEndLabel(until, Date.now()))
 
@@ -37,8 +42,28 @@
   })
 </script>
 
-{#if left !== null}
-  <div class="left" data-testid="time-left" class:low={play.phase !== 'playing'} aria-hidden="true"><img src={img('23F3')} alt="" />{clockLabel(left)}</div>
+{#if left !== null || off}
+  <button class="left" data-testid="time-left" class:low={play.phase !== 'playing'} class:off aria-label={t('timer.corner')} onclick={openPanel}>
+    <img src={img('23F3')} alt="" />{left !== null ? clockLabel(left) : t('parent.timer.off')}
+  </button>
+{/if}
+
+{#if panel === 'lock'}
+  <div class="pause panel" data-testid="timer-panel">
+    <HoldLock testid="timer-off-lock" label={t('timer.off.hold')} onunlock={() => { switchOff(); panel = null }} />
+    <p>{t('timer.off.hold')}</p>
+    <button class="cancel" data-testid="timer-cancel" onclick={() => (panel = null)}>{t('timer.cancel')}</button>
+  </div>
+{:else if panel === 'menu'}
+  <div class="pause panel" data-testid="timer-menu">
+    <p>{t('timer.menu.title')}</p>
+    <div class="choices">
+      {#each MINUTE_CHOICES.filter((n) => n > 0) as n}
+        <button data-testid="timer-choice-{n}" onclick={() => { switchOn(n); panel = null }}>{t('parent.timer.minutes', { n: String(n) })}</button>
+      {/each}
+    </div>
+    <button class="cancel" data-testid="timer-menu-cancel" onclick={() => { switchOn(); panel = null }}>{t('timer.cancel')}</button>
+  </div>
 {/if}
 
 {#if showWarn}
@@ -57,12 +82,16 @@
 {/if}
 
 <style>
-  .left { position: absolute; left: 24px; bottom: 20px; z-index: 30; display: flex; align-items: center; gap: 6px; padding: 4px 14px 4px 8px; border-radius: 30px; background: var(--card); color: var(--ink); font-size: 28px; font-weight: 600; opacity: 0.75; pointer-events: none; font-variant-numeric: tabular-nums; }
+  .left { position: absolute; left: 24px; bottom: 20px; z-index: 30; display: flex; align-items: center; gap: 6px; padding: 4px 14px 4px 8px; border-radius: 30px; background: var(--card); color: var(--ink); font-size: 28px; font-weight: 600; opacity: 0.75; font-variant-numeric: tabular-nums; border: 0; cursor: pointer; }
   .left img { width: 32px; height: 32px; }
   .left.low { opacity: 1; border: 3px solid var(--brand); }
   .warn { position: absolute; right: 37px; top: 180px; z-index: 40; width: 110px; height: 110px; border-radius: 50%; background: var(--card); color: var(--ink); border: 6px solid var(--brand); display: grid; place-items: center; animation: wobble 1.4s ease-in-out infinite; pointer-events: none; }
   .warn img { width: 70px; height: 70px; }
   .pause { position: absolute; inset: 0; z-index: 90; background: var(--brand-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
+  .panel { z-index: 95; }
+  .choices { display: grid; grid-template-columns: repeat(3, 220px); gap: 24px; }
+  .choices button, .cancel { font-size: 44px; padding: 22px 0; border-radius: 28px; background: var(--card); color: var(--ink); box-shadow: 0 8px 0 var(--brand); }
+  .cancel { padding: 22px 60px; background: var(--brand-soft); }
   .moon { width: 260px; height: 260px; }
   p { font-size: 40px; margin: 0; }
   .until { font-size: 56px; font-weight: 600; }
