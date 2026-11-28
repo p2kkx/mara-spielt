@@ -86,7 +86,15 @@ VITE_FEEDBACK_URL=https://formspree.io/f/<id> \
 
 ## Play timer
 
-Parents set a play time in the parent area (off by default). The child is warned 3 minutes before the end (hourglass and a spoken hint). Then the running game may be finished: it ends after the next completed round, at most 3 minutes later; free play without rounds (`isFree` in the `GameModule`, e.g. free bead designs) ends after 1 minute. Then a pause screen appears that only a parent can end by holding the lock for 3 seconds; that starts the whole time again.
+Parents set a play time in the parent area (off by default). The child is warned 3 minutes before the end (hourglass and a spoken hint). Then the running game may be finished: it ends after the next completed round, at most 3 minutes later; free play without rounds (`isFree` in the `GameModule`, e.g. free bead designs) ends after 1 minute. Then a pause screen appears that only a parent can end by holding the lock for 3 seconds; that starts the whole time again. The remaining time is shown small in the bottom-left corner. When the time is up the lock stays, also after a reload and for every player, until a parent unlocks it (or the set pause is over).
+
+## Parent area
+
+On the home screen, hold the lock for 3 seconds. In the player menu, hold a player for 3 seconds: this opens the same parent area, where players can be renamed and deleted.
+
+## Debug mode
+
+Create a player named `Debug` (any capitalisation) to switch on debug mode. That player also sees the games that are not tested or not finished: mark such a game with `unfinished: true` in its `GameModule` (`src/games/types.ts`). Everyone else only sees the finished games, on the home screen and in random play.
 
 ## Adding a game
 
