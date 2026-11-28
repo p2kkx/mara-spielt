@@ -8,6 +8,7 @@
   <h1>{t('credits.title')}</h1>
   <ul>
     <li>Bilder: <a href="https://openmoji.org/" target="_blank" rel="noreferrer">OpenMoji</a> – Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></li>
+    <li>Notenschlüssel: <a href="https://fonts.google.com/noto/specimen/Noto+Music" target="_blank" rel="noreferrer">Noto Music</a> – Lizenz <a href="https://openfontlicense.org/" target="_blank" rel="noreferrer">SIL OFL 1.1</a></li>
     <li>Schrift: Fredoka – SIL Open Font License</li>
     <li>Sprache: eigene, geklonte Stimme, erzeugt mit ElevenLabs</li>
     <li>Ausmalbilder: mit KI erzeugt</li>
