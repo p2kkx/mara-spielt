@@ -69,18 +69,19 @@ def tasks():
                 yield level, cat, d, f, prompt
 
 
-def optimise(src: str, dst: str, longest: int = 1500, threshold: int = 150) -> int:
-    """Turn a generated page into a small game asset: scale so the longer side is `longest` px, then pure
-    black/white (1 bit). The AI images carry grey noise that makes 8-bit PNGs 0.2 to 3 MB; as 1 bit they
-    are 5 to 20 KB. The game scales the page to 1000 px and smooths the edges itself. The threshold is a
-    bit above the middle so thin lines stay connected. Returns the size of the written file in bytes."""
+def optimise(src: str, dst: str, longest: int = 1500, lo: int = 70, hi: int = 200, levels: int = 8) -> int:
+    """Turn a generated page into a small game asset: scale so the longer side is `longest` px, clean the paper noise
+    (below `lo` black, above `hi` white) and keep a few grey levels (an 8 colour palette PNG) so that the edges of the
+    lines stay smooth. Pure black and white (1 bit) was smaller (5 to 20 KB) but looked pixelated when the game scaled
+    it; this gives about 40 to 90 KB. Returns the size of the written file in bytes."""
     from PIL import Image
     im = Image.open(src).convert("L")
     w, h = im.size
     k = longest / max(w, h)
     if k != 1:
         im = im.resize((round(w * k), round(h * k)), Image.LANCZOS)
-    im = im.point(lambda v: 255 if v > threshold else 0).convert("1")
+    im = im.point(lambda v: 0 if v <= lo else 255 if v >= hi else int((v - lo) * 255 / (hi - lo)))
+    im = im.quantize(colors=levels, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     im.save(dst, optimize=True)
     return os.path.getsize(dst)
 

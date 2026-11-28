@@ -79,17 +79,51 @@ test('clicking the outline itself changes nothing', async ({ page }) => {
   expect(await pixel(page, spot![0], spot![1])).toEqual([255, 255, 255])
 })
 
-test('the paint bucket is chosen at first; with a brush, dragging paints a stroke', async ({ page }) => {
+test('there is only the fill button and a clear button that has to be held', async ({ page }) => {
   await openColoring(page, 1)
   await expect(page.getByTestId('tool-fill')).toHaveClass(/selected/)
-  await page.getByTestId('brush-34').click()
-  await pick(page, '#ff5fa2')
-  const b = (await page.getByTestId('canvas').boundingBox())!
-  await page.mouse.move(b.x + b.width * 0.2, b.y + b.height * 0.5)
+  await expect(page.locator('[data-testid^="brush-"]')).toHaveCount(0)
+  await pick(page, BLUE)
+  await clickCanvas(page, 20, 20)
+  expect(await pixel(page, 30, 30)).toEqual([94, 200, 242])
+  // a short press does not clear ...
+  await page.getByTestId('clear').click()
+  expect(await pixel(page, 30, 30)).toEqual([94, 200, 242])
+  // ... holding it does
+  const box = (await page.getByTestId('clear').boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
-  await page.mouse.move(b.x + b.width * 0.8, b.y + b.height * 0.5, { steps: 8 })
+  await page.waitForTimeout(1600)
   await page.mouse.up()
-  expect(await pixel(page, 500, 500)).toEqual([255, 95, 162])
+  expect(await pixel(page, 30, 30)).toEqual([255, 255, 255])
+})
+
+for (const [level, n] of [[1, 12], [2, 12], [3, 36], [4, 48]]) {
+  test(`level ${level} has ${n} colours, all on the stage (the harder levels have smaller ones)`, async ({ page }) => {
+    await openColoring(page, level)
+    await expect(page.locator('.swatch')).toHaveCount(n)
+    const stage = (await page.locator('.stage').boundingBox())!
+    for (const sw of await page.locator('.swatch').all()) {
+      const b = (await sw.boundingBox())!
+      expect(b.width).toBeGreaterThanOrEqual((level >= 4 ? 50 : 64) * (stage.width / 1600))
+      expect(b.x).toBeGreaterThanOrEqual(stage.x - 1)
+      expect(b.x + b.width).toBeLessThanOrEqual(stage.x + stage.width + 1)
+      expect(b.y + b.height).toBeLessThanOrEqual(stage.y + stage.height + 1)
+    }
+  })
+}
+
+test('the categories sit in a row at the top, between the two arrows', async ({ page }) => {
+  await openColoring(page, 1)
+  const cats = page.locator('.cat')
+  expect(await cats.count()).toBeGreaterThanOrEqual(8)
+  const first = (await cats.first().boundingBox())!
+  const last = (await cats.last().boundingBox())!
+  const stage = (await page.locator('.stage').boundingBox())!
+  expect(first.y).toBeLessThan(stage.y + stage.height * 0.2)
+  expect(Math.abs(first.y - last.y)).toBeLessThan(2) // one row
+  expect(first.x).toBeGreaterThan(stage.x + stage.width * 0.1)
+  expect(last.x + last.width).toBeLessThan(stage.x + stage.width * 0.9)
 })
 
 test('three fills and the check button give one star and a new picture', async ({ page }) => {
