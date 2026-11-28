@@ -1,4 +1,5 @@
 import { browserAudioDeps, createAudio } from '../core/audio/audio'
+import { enableAutoFullscreen } from './autoFullscreen'
 import { grantConsent, hasConsent, revokeConsent } from '../core/storage/consent'
 import { activeProfile, createStore } from '../core/storage/storage'
 import bundledTexts from '../locales/de/texts.json'
@@ -101,12 +102,14 @@ for (const type of ['pointerdown', 'keydown'] as const) {
   window.addEventListener(type, () => void audio.unlock(), { capture: true })
 }
 
+enableAutoFullscreen()
+
 export function go(route: Route): void {
   location.hash = href(route)
 }
 
 export const currentProfile = () => activeProfile(store)
 
-export { img } from '../core/img'
+export { icon, img } from '../core/img'
 
 export const AVATARS = ['1F984', '1F431', '1F436', '1F98A', '1F981', '1F989', '1F69C', '1F478']
