@@ -116,10 +116,17 @@ Create a player named `Debug` (any capitalisation) to switch on debug mode. That
 - Plans: `docs/superpowers/plans/`
 - Open ideas and decisions: `docs/BACKLOG.md`
 
+## Licence
+
+The code is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE): you may use it, change it, fork it and share it for any noncommercial purpose, but not commercially. [Additional terms](LICENSE-ADDITIONAL-TERMS.md): a derived work must not contain advertising or tracking. This is a source-available licence, not an open source one in the sense of the OSI (which does not allow a ban on commercial use).
+
+The parts below keep their own licences; the noncommercial licence does not replace them.
+
 ## Content and licences
 
 - Pictures and icons: OpenMoji (CC BY-SA 4.0), see `public/images/ATTRIBUTION.md`. The colouring pages in `src/content/coloring-pages` (and the Prickeln outline pictures) are not OpenMoji: they were generated with an AI image tool (see `docs/coloring-style.md`); check the terms of that tool for the licence.
 - Speech: the owner's own voice, cloned and rendered with ElevenLabs (the owner's account and terms apply). The first version of the game used Piper TTS with the `de_DE-thorsten-medium` voice; those clips are replaced.
-- Font: Fredoka (SIL OFL).
+- Font: Fredoka (SIL OFL). The treble clef is an outline from the font Noto Music (SIL OFL 1.1).
+- The icons in `public/images/icons`, the colouring pages and the other pictures that were generated for the game are the owner's work (made with an AI image tool); the OpenMoji pictures that are still in use keep CC BY-SA 4.0, which applies to them and to what is made from them (the bead templates).
 
 - Bead templates for the 12, 16 and 20 boards are pixelated OpenMoji pictures (`scripts/bead_templates.mjs`, output `src/games/beads/templates.generated.json`), same licence (CC BY-SA 4.0).
