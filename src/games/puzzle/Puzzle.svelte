@@ -7,9 +7,9 @@
   import { t } from '../../core/i18n/i18n'
   import { draggable } from '../shared/drag'
   import { findPicture, pickPicture, type PuzzlePicture } from './pictures'
-  import { BOARD, HINT_BUTTON, LEVELS, PREVIEW, hintFor, jigsawPath, tabMargin, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect } from './logic'
+  import { BOARD, HINT_BUTTON, ZOOM_BUTTON, LEVELS, PREVIEW, hintFor, jigsawPath, tabMargin, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect } from './logic'
   import { sleep } from '../../core/sleep'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
 
   /** Layers inside the game (it is its own stacking context, so none of these can cover the app's back button or captions). */
   const Z = { placed: 10, loose: 20, dragging: 900 }
@@ -46,6 +46,7 @@
   let order = $state<number[]>(Array.from({ length: count }, (_, i) => i)) // paint order, last on top
   let classes = $state<number[]>(Array.from({ length: count }, (_, i) => i))
   let ready = $state(false)
+  let bigPreview = $state(false) // the whole picture, big, over everything
   let dragging = $state<number | null>(null)
   let celebrations = $state(0)
   let offer = $state(false)
@@ -63,6 +64,7 @@
     tipTimer = setTimeout(clearTip, 10000)
   }
   let alive = true
+  let blobUrl: string | null = null
 
   /** Pieces whose part of the picture looks identical (empty margins, flat colour) get the same class. */
   async function findIdenticalPieces() {
@@ -71,7 +73,20 @@
     const own = shown.id.startsWith('own/')
     const canvas = own ? await rasterizeImage(shown.url, BOARD.w, 'cover') : await rasterizeSvg(shown.url, BOARD.w)
     if (!alive || shown !== picture) return
-    if (own) picture = { ...shown, url: canvas.toDataURL('image/png') } // shown as the square the pieces are cut from
+    if (own) {
+      // The square the pieces are cut from. As a blob (JPEG) it is encoded in a fraction of the time of a PNG data URL, and the browser decodes
+      // it once for all pieces; it is fully decoded before the pieces appear, so they never show up empty.
+      const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', 0.92))
+      if (blob) {
+        if (blobUrl) URL.revokeObjectURL(blobUrl)
+        blobUrl = URL.createObjectURL(blob)
+        const image = new Image()
+        image.src = blobUrl
+        await image.decode().catch(() => {})
+        if (!alive || shown !== picture) return
+        picture = { ...shown, url: blobUrl }
+      }
+    }
     const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data
     const signatures = Array.from({ length: count }, (_, slot) => {
       const r = slotRect(spec, slot)
@@ -85,7 +100,7 @@
     api.speak(['puzzle.start'])
     void findIdenticalPieces().catch((e) => { console.warn('[puzzle] could not compare pieces', e); ready = true })
   })
-  onDestroy(() => { alive = false; clearTimeout(tipTimer) })
+  onDestroy(() => { alive = false; clearTimeout(tipTimer); if (blobUrl) URL.revokeObjectURL(blobUrl) })
 
   function start(i: number) {
     dragging = i
@@ -136,6 +151,7 @@
 </script>
 
 <main data-testid="puzzle" data-level={level} data-ready={ready}>
+  {#if !ready}<div class="loading" data-testid="puzzle-loading" role="status" aria-label="Laden"><span></span><span></span><span></span></div>{/if}
   <div class="board" style:left="{BOARD.x}px" style:top="{BOARD.y}px" style:width="{BOARD.w}px" style:height="{BOARD.h}px">
     {#if spec.ghost}
       <img class="ghost" data-testid="ghost" src={picture.url} alt="" />
@@ -151,7 +167,19 @@
     style:height="{HINT_BUTTON.h}px"
     onclick={giveTip}
   >
-    <img src={img('1F4A1')} alt="" />
+    <img src={icon('1F4A1')} alt="" />
+  </button>
+  <button
+    class="hint zoom"
+    data-testid="zoom"
+    aria-label={t('puzzle.zoom')}
+    style:left="{ZOOM_BUTTON.x}px"
+    style:top="{ZOOM_BUTTON.y}px"
+    style:width="{ZOOM_BUTTON.w}px"
+    style:height="{ZOOM_BUTTON.h}px"
+    onclick={() => (bigPreview = true)}
+  >
+    <img src={icon('1F50D')} alt="" />
   </button>
   <button
     class="preview"
@@ -171,6 +199,10 @@
       <span>?</span>
     {/if}
   </button>
+  {#if bigPreview}
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div class="big" data-testid="preview-big" onclick={() => (bigPreview = false)}><img src={picture.url} alt="" /></div>
+  {/if}
   {#each pieces as p (p.i)}
     {@const r = slotRect(spec, p.i)}
     <div class="slot" class:tip={tip?.slot === p.i} data-testid="slot-{p.i}" style:left="{r.x}px" style:top="{r.y}px" style:width="{r.w}px" style:height="{r.h}px"></div>
@@ -179,6 +211,7 @@
   {#each pieces as p (p.i)}
     <div
       class="piece"
+      style:visibility={ready ? 'visible' : 'hidden'}
       class:placed={p.slot !== null}
       class:dragging={dragging === p.i}
       class:tip={tip?.piece === p.i}
@@ -219,6 +252,14 @@
   main { position: absolute; inset: 0; z-index: 0; isolation: isolate; touch-action: none; }
   .top { position: absolute; inset: 0; z-index: 1000; pointer-events: none; }
   .top :global(.offer) { pointer-events: auto; z-index: auto; }
+  /* three bouncing dots while the picture is being cut into pieces */
+  .loading { position: absolute; left: 720px; top: 322px; width: 840px; height: 608px; display: flex; align-items: center; justify-content: center; gap: 28px; z-index: 600; pointer-events: none; }
+  .loading span { width: 56px; height: 56px; border-radius: 50%; background: var(--brand); animation: bounce 0.8s ease-in-out infinite; }
+  .loading span:nth-child(2) { animation-delay: 0.15s; background: #ffd84a; }
+  .loading span:nth-child(3) { animation-delay: 0.3s; background: #5ec8f2; }
+  @keyframes bounce { 0%, 100% { transform: translateY(0) scale(0.8); } 50% { transform: translateY(-50px) scale(1.1); } }
+  .big { position: absolute; inset: 0; z-index: 950; background: rgba(30, 15, 40, 0.8); display: grid; place-items: center; cursor: zoom-out; }
+  .big img { height: 900px; max-width: 94%; object-fit: contain; background: #fff; border: 10px solid #f5a000; border-radius: 28px; box-sizing: content-box; }
   .hint { position: absolute; z-index: 500; box-sizing: border-box; border-radius: 50%; background: #fff3c4; border: 8px solid #f5a000; box-shadow: 0 8px 0 #c47f00; display: grid; place-items: center; padding: 0; }
   .hint img { width: 70%; height: 70%; }
   .board { position: absolute; background: var(--card); color: var(--ink); box-shadow: 0 0 0 8px var(--brand), 0 12px 0 8px var(--brand-soft); }

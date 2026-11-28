@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte'
   import { attachHoverSpeech } from '../../app/hoverSpeech'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
@@ -56,7 +56,7 @@
 
 <main data-testid="guess" data-level={level} data-word={round?.thing.word ?? ''} data-kind={round?.thing.kind ?? ''}>
   {#if round}
-    <div class="picture" data-testid="picture"><img src={img(round.thing.image)} alt="" /></div>
+    <div class="picture" data-testid="picture"><img src={icon(round.thing.image)} alt="" /></div>
     <div class="fields">
       {#each round.options as o (o.image)}
         <button
@@ -70,7 +70,7 @@
           use:hover={o.word}
           onclick={() => pick(o.word, o.correct)}
         >
-          <img src={img('1F50A')} alt="" />
+          <img src={icon('1F50A')} alt="" />
         </button>
       {/each}
     </div>

@@ -1,9 +1,9 @@
 import { praiseKey } from '../shared/praise'
 export interface Rect { x: number; y: number; w: number; h: number }
-/** Every piece has the typical puzzle shape (tabs and notches). `hard`: a piece only snaps at the border, in the corners or next to a piece that is already placed. */
-export interface LevelSpec { cols: number; rows: number; ghost: boolean; hard?: boolean }
+/** Every piece has the typical puzzle shape (tabs and notches). */
+export interface LevelSpec { cols: number; rows: number; ghost: boolean }
 
-/** 4, 6, 9, 12, 24, 48 and 96 pieces; then the same 24, 48 and 96 again in the hard mode. Only the first level shows a faint picture on the board. */
+/** 4, 6, 9, 12, 24, 48 and 96 pieces. Only the first level shows a faint picture on the board. */
 export const LEVELS: LevelSpec[] = [
   { cols: 2, rows: 2, ghost: true },
   { cols: 3, rows: 2, ghost: false },
@@ -12,9 +12,6 @@ export const LEVELS: LevelSpec[] = [
   { cols: 4, rows: 6, ghost: false },
   { cols: 6, rows: 8, ghost: false },
   { cols: 8, rows: 12, ghost: false },
-  { cols: 4, rows: 6, ghost: false, hard: true },
-  { cols: 6, rows: 8, ghost: false, hard: true },
-  { cols: 8, rows: 12, ghost: false, hard: true },
 ]
 
 /** Stage coordinates (1600×1000): the board on the left, a tray with the loose pieces on the right. */
@@ -24,6 +21,8 @@ export const TRAY: Rect = { x: 720, y: 322, w: 840, h: 608 }
 export const PREVIEW: Rect = { x: 1400, y: 150, w: 160, h: 160 }
 /** The hint button (a light bulb), left of the reference picture. */
 export const HINT_BUTTON: Rect = { x: 1230, y: 170, w: 130, h: 130 }
+/** The magnifier, left of the hint button: shows the whole picture big. */
+export const ZOOM_BUTTON: Rect = { x: 1070, y: 170, w: 130, h: 130 }
 
 /**
  * How close (px) a dropped piece must be to its slot to snap in: a third of the piece, so small pieces
@@ -32,15 +31,6 @@ export const HINT_BUTTON: Rect = { x: 1230, y: 170, w: 130, h: 130 }
 export function snapDistance(spec: LevelSpec, board: Rect = BOARD): number {
   const { w, h } = pieceSize(spec, board)
   return Math.min(80, Math.max(14, Math.min(w, h) / 3))
-}
-
-/** The slots a piece may snap into right now: all of them, or in the hard mode only border slots and slots next to a placed piece. */
-export function snappable(spec: LevelSpec, slot: number, occupied: boolean[]): boolean {
-  if (!spec.hard) return true
-  const col = slot % spec.cols
-  const row = Math.floor(slot / spec.cols)
-  if (col === 0 || row === 0 || col === spec.cols - 1 || row === spec.rows - 1) return true
-  return occupied[slot - 1] || occupied[slot + 1] || occupied[slot - spec.cols] || occupied[slot + spec.cols] || false
 }
 
 export function pieceSize(spec: LevelSpec, board: Rect = BOARD): { w: number; h: number } {
@@ -111,7 +101,7 @@ export function slotFor(
   let best: number | null = null
   let bestDistance = Infinity
   for (let slot = 0; slot < spec.cols * spec.rows; slot++) {
-    if (classes[slot] !== classes[piece] || occupied[slot] || !snappable(spec, slot, occupied)) continue
+    if (classes[slot] !== classes[piece] || occupied[slot]) continue
     const r = slotRect(spec, slot, board)
     const d = Math.hypot(topLeft.x - r.x, topLeft.y - r.y)
     if (d <= snap && d < bestDistance) {
@@ -156,13 +146,13 @@ export function completionSpeech(word: string | undefined, rng: () => number): s
 }
 
 /**
- * A tip when the child asks for one: a random free slot that a piece could snap into right now,
+ * A tip when the child asks for one: a random free slot,
  * and a random loose piece that fits it (its own, or an identical one). Null when the puzzle is done.
  */
 export function hintFor(spec: LevelSpec, classes: number[], slots: (number | null)[], rng: () => number): { slot: number; piece: number } | null {
   const taken = new Set(slots.filter((s): s is number => s !== null))
   const occupied = classes.map((_, s) => taken.has(s))
-  const free = classes.map((_, s) => s).filter((s) => !occupied[s] && snappable(spec, s, occupied))
+  const free = classes.map((_, s) => s).filter((s) => !occupied[s])
   if (free.length === 0) return null
   const slot = free[Math.floor(rng() * free.length)]
   const pieces = classes.map((_, i) => i).filter((i) => slots[i] === null && classes[i] === classes[slot])

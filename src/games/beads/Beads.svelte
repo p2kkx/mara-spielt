@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import { speakOn } from '../../app/speakOn'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
@@ -173,7 +173,7 @@
   {/if}
 
   {#if spec.template}
-    <button class="ctl help" data-testid="help" aria-label="Hilfe" onclick={help} use:speakOn={['beads.help']}><img src={img('2753')} alt="" /></button>
+    <button class="ctl help" data-testid="help" aria-label="Hilfe" onclick={help} use:speakOn={['beads.help']}><img src={icon('2753')} alt="" /></button>
   {/if}
 
   {#if !spec.template}
@@ -187,7 +187,7 @@
           <circle cx="50" cy="44" r="5" fill="#ff6b6b" />
         </svg>
       </button>
-      <button class="ctl" data-testid="clear" aria-label="Alles wegnehmen" onclick={clear}><img src={img('1F5D1')} alt="" /></button>
+      <button class="ctl" data-testid="clear" aria-label="Alles wegnehmen" onclick={clear}><img src={icon('1F5D1')} alt="" /></button>
     </div>
   {/if}
 

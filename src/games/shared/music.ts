@@ -24,7 +24,8 @@ export const degreeOfKey = (key: string): number | null => {
 /** Set by the app when the parent area mutes the sound. */
 export const musicState = { muted: false }
 
-export interface NoteOptions { instrument?: Instrument; at?: number; dur?: number }
+/** `hold`: the note is cut off after `dur` (bell and xylophone otherwise ring out by themselves), so that its length can be heard. */
+export interface NoteOptions { instrument?: Instrument; at?: number; dur?: number; hold?: boolean }
 
 /**
  * A shared output for all notes: a soft limiter (many notes at once never clip) and a little room
@@ -58,14 +59,22 @@ function output(c: BaseAudioContext): AudioNode {
 }
 
 /** Plays one note on the shared Web Audio context. Silent without Web Audio or when muted. */
-export function playNote(midi: number, { instrument = 'bell', at, dur = 0.5 }: NoteOptions = {}): void {
+export function playNote(midi: number, { instrument = 'bell', at, dur = 0.5, hold = false }: NoteOptions = {}): void {
   if (musicState.muted) return
   try {
     const c = getContext()
     if (c.state === 'suspended') void c.resume()
     const t0 = at ?? c.currentTime
     const f = midiFreq(midi)
-    const out = output(c)
+    let out = output(c)
+    if (hold) {
+      const gate = c.createGain()
+      gate.gain.setValueAtTime(1, t0)
+      gate.gain.setValueAtTime(1, t0 + dur)
+      gate.gain.linearRampToValueAtTime(0.0001, t0 + dur + 0.06)
+      gate.connect(out)
+      out = gate
+    }
     /** One sine partial with its own loudness and decay: real instruments lose their high partials first. */
     const partial = (freq: number, peak: number, decay: number, attack = 0.004, dest: AudioNode = out) => {
       const g = c.createGain()

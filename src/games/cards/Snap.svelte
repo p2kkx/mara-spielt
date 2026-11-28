@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
   import { speakOn } from '../../app/speakOn'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
@@ -88,7 +88,7 @@
   {/each}
 
   <button class="bell" class:glow={s.open} data-testid="bell" aria-label="Klingel" use:speakOn={['cards.bell']} onclick={bell}>
-    <img src={img('1F6CE')} alt="" />
+    <img src={icon('1F6CE')} alt="" />
   </button>
   <div class="dots" aria-hidden="true">
     {#each Array.from({ length: SNAP_CARDS }, (_, i) => i) as i}<span class:on={i < s.flipped}></span>{/each}

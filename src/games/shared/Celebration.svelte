@@ -1,11 +1,14 @@
 <script lang="ts">
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
+  import { CELEBRATION_VARIANTS, type CelebrationVariant } from './celebrationVariants'
 
-  const VARIANTS = ['burst', 'rain', 'balloons', 'rings', 'pop', 'rocket', 'hop', 'tumble', 'ducks', 'dance', 'jelly', 'splash'] as const
-  type Variant = (typeof VARIANTS)[number]
+  const VARIANTS = CELEBRATION_VARIANTS
+  type Variant = CelebrationVariant
+  /** `force`: show exactly this animation (the debug gallery). */
+  let { force = null }: { force?: Variant | null } = $props()
   // A different animation each time (the sequence is not part of the game's seeded randomness).
   // `?celebration=<name>` forces one, for checking them while developing.
-  const forced = new URLSearchParams(location.search).get('celebration') as Variant | null
+  const forced = force ?? (new URLSearchParams(location.search).get('celebration') as Variant | null)
   const variant: Variant = forced && VARIANTS.includes(forced) ? forced : VARIANTS[Math.floor(Math.random() * VARIANTS.length)]
   const pick = <T,>(xs: T[], i: number): T => xs[i % xs.length]
   const SPARKLE = ['2B50', '1F31F', '2764', '1F48E']
@@ -30,59 +33,98 @@
   const waves = Array.from({ length: 9 }, (_, i) => ({ left: -40 + i * 200, delay: (i % 3) * 50 }))
   // The dolphin picture faces left, the fish face right: mirror it so all leap nose first.
   const fish = ['1F420', '1F41F', '1F42C'].map((src, i) => ({ src, left: 180 + i * 430, delay: 100 + i * 250, flip: src === '1F42C' ? 'scaleX(-1)' : 'scaleX(1)' }))
+  // fireworks: three bursts one after the other at different places in the sky
+  const fireworks = [{ x: 420, y: 330, d: 0 }, { x: 1180, y: 260, d: 450 }, { x: 800, y: 560, d: 900 }].map((o, k) => ({
+    ...o,
+    bits: Array.from({ length: 12 }, (_, i) => {
+      const a = (i / 12) * Math.PI * 2 + k * 0.3
+      return { x: Math.cos(a) * 230, y: Math.sin(a) * 230, src: pick(SPARKLE, i + k) }
+    }),
+  }))
+  // shooting stars: stars cross the sky from the top left to the bottom right, each with a little sparkle behind it
+  const shooting = Array.from({ length: 7 }, (_, i) => ({ left: -120 + i * 190, top: -120 + (i % 3) * 90, delay: i * 190, src: i % 2 ? '1F31F' : '2B50' }))
+  // parade: five animals walk across the screen one after the other, bobbing along
+  const parade = ['1F984', '1F418', '1F981', '1F98A', '1F989'].map((src, i) => ({ src, delay: i * 420 }))
+  // garden: flowers grow out of the ground one after the other, butterflies and bees fly over them
+  const garden = Array.from({ length: 8 }, (_, i) => ({ left: 60 + i * 190, delay: i * 140, src: pick(['1F337', '1F33B', '1F339', '1F331'], i + (i % 3)) }))
+  const bugs = [{ src: '1F98B', top: 330, delay: 300 }, { src: '1F41D', top: 450, delay: 700 }, { src: '1F98B', top: 250, delay: 1100 }]
+  // gallop: the unicorn gallops across and leaves a trail of hearts and stars
+  const gallop = Array.from({ length: 9 }, (_, i) => ({ left: 120 + i * 150, delay: 250 + i * 190, src: i % 2 ? '2B50' : '2764' }))
 </script>
 
 <div class="wrap" aria-hidden="true">
   {#if variant === 'burst'}
     <div class="origin">
-      {#each burst as s}<img class="fly" src={img(s.src)} alt="" style="--x:{s.x}px; --y:{s.y}px; animation-delay:{s.delay}ms" />{/each}
+      {#each burst as s}<img class="fly" src={icon(s.src)} alt="" style="--x:{s.x}px; --y:{s.y}px; animation-delay:{s.delay}ms" />{/each}
     </div>
   {:else if variant === 'rain'}
-    {#each rain as s}<img class="fall" src={img(s.src)} alt="" style="left:{s.left}px; animation-delay:{s.delay}ms; animation-duration:{s.dur}ms" />{/each}
+    {#each rain as s}<img class="fall" src={icon(s.src)} alt="" style="left:{s.left}px; animation-delay:{s.delay}ms; animation-duration:{s.dur}ms" />{/each}
   {:else if variant === 'balloons'}
-    {#each balloons as s}<img class="rise" src={img(s.src)} alt="" style="left:{s.left}px; animation-delay:{s.delay}ms; animation-duration:{s.dur}ms" />{/each}
+    {#each balloons as s}<img class="rise" src={icon(s.src)} alt="" style="left:{s.left}px; animation-delay:{s.delay}ms; animation-duration:{s.dur}ms" />{/each}
   {:else if variant === 'rings'}
     <div class="origin">
-      {#each rings as s}<img class="ring" src={img(s.src)} alt="" style="--x:{s.x}px; --y:{s.y}px; animation-delay:{s.delay}ms" />{/each}
+      {#each rings as s}<img class="ring" src={icon(s.src)} alt="" style="--x:{s.x}px; --y:{s.y}px; animation-delay:{s.delay}ms" />{/each}
     </div>
   {:else if variant === 'pop'}
     <div class="origin">
-      <img class="hero" src={img(hero)} alt="" />
-      {#each burst.slice(0, 8) as s}<img class="fly" src={img(pick(SPARKLE, s.delay))} alt="" style="--x:{s.x * 0.8}px; --y:{s.y * 0.8}px; animation-delay:{400 + s.delay}ms" />{/each}
+      <img class="hero" src={icon(hero)} alt="" />
+      {#each burst.slice(0, 8) as s}<img class="fly" src={icon(pick(SPARKLE, s.delay))} alt="" style="--x:{s.x * 0.8}px; --y:{s.y * 0.8}px; animation-delay:{400 + s.delay}ms" />{/each}
     </div>
   {:else if variant === 'hop'}
-    <div class="hopx"><img class="hopy" src={img('1F438')} alt="" /></div>
+    <div class="hopx"><img class="hopy" src={icon('1F438')} alt="" /></div>
   {:else if variant === 'tumble'}
     <div class="run">
-      <img class="trip" src={img('1F415')} alt="" />
-      <img class="dizzy" src={img('1F4AB')} alt="" />
-      <img class="dash" src={img('1F4A8')} alt="" />
+      <img class="trip" src={icon('1F415')} alt="" />
+      <img class="dizzy" src={icon('1F4AB')} alt="" />
+      <img class="dash" src={icon('1F4A8')} alt="" />
     </div>
   {:else if variant === 'ducks'}
     <div class="parade">
-      <img class="waddle mom" src={img('1F986')} alt="" />
-      {#each [0, 1, 2, 3, 4] as i}<img class="waddle" src={img('1F425')} alt="" style="left:{190 + i * 135}px; animation-delay:{(i % 2) * 150}ms" />{/each}
+      <img class="waddle mom" src={icon('1F986')} alt="" />
+      {#each [0, 1, 2, 3, 4] as i}<img class="waddle" src={icon('1F425')} alt="" style="left:{190 + i * 135}px; animation-delay:{(i % 2) * 150}ms" />{/each}
     </div>
   {:else if variant === 'dance'}
-    {#each dancers as d}<img class="dancer" src={img(d.src)} alt="" style="left:{d.left}px; --d:{d.delay}ms" />{/each}
-    {#each notes as n}<img class="note" src={img(n.src)} alt="" style="left:{n.left}px; animation-delay:{n.delay}ms" />{/each}
+    {#each dancers as d}<img class="dancer" src={icon(d.src)} alt="" style="left:{d.left}px; --d:{d.delay}ms" />{/each}
+    {#each notes as n}<img class="note" src={icon(n.src)} alt="" style="left:{n.left}px; animation-delay:{n.delay}ms" />{/each}
   {:else if variant === 'jelly'}
     <div class="origin">
       <div class="jelly">
-        <img class="blob" src={img('2B50')} alt="" />
-        <img class="eyes" src={img('1F440')} alt="" />
+        <img class="blob" src={icon('2B50')} alt="" />
+        <img class="eyes" src={icon('1F440')} alt="" />
       </div>
     </div>
   {:else if variant === 'splash'}
     {#each fish as f}
-      <div class="leap" style="left:{f.left}px; animation-delay:{f.delay}ms"><img class="fish" src={img(f.src)} alt="" style="--flip:{f.flip}; animation-delay:{f.delay}ms" /></div>
-      <img class="drop" src={img('1F4A6')} alt="" style="left:{f.left}px; animation-delay:{f.delay}ms" />
-      <img class="drop" src={img('1F4A6')} alt="" style="left:{f.left + 440}px; animation-delay:{f.delay + 1150}ms" />
+      <div class="leap" style="left:{f.left}px; animation-delay:{f.delay}ms"><img class="fish" src={icon(f.src)} alt="" style="--flip:{f.flip}; animation-delay:{f.delay}ms" /></div>
+      <img class="drop" src={icon('1F4A6')} alt="" style="left:{f.left}px; animation-delay:{f.delay}ms" />
+      <img class="drop" src={icon('1F4A6')} alt="" style="left:{f.left + 440}px; animation-delay:{f.delay + 1150}ms" />
     {/each}
-    {#each waves as w}<img class="wave" src={img('1F30A')} alt="" style="left:{w.left}px; animation-delay:{w.delay}ms" />{/each}
+    {#each waves as w}<img class="wave" src={icon('1F30A')} alt="" style="left:{w.left}px; animation-delay:{w.delay}ms" />{/each}
+  {:else if variant === 'fireworks'}
+    {#each fireworks as f}
+      <div class="origin" style="left:{f.x}px; top:{f.y}px">
+        {#each f.bits as b}<img class="fly" src={icon(b.src)} alt="" style="--x:{b.x}px; --y:{b.y}px; animation-delay:{f.d}ms" />{/each}
+        <img class="flash" src={icon('2B50')} alt="" style="animation-delay:{f.d}ms" />
+      </div>
+    {/each}
+  {:else if variant === 'rainbow'}
+    <img class="bow" src={icon('1F308')} alt="" />
+    <img class="cloud" src={icon('2601')} alt="" style="top:160px; left:60px; --from:-500px" />
+    <img class="cloud" src={icon('2601')} alt="" style="top:260px; left:1250px; --from:500px; animation-delay:250ms" />
+    <img class="sunpop" src={icon('2600')} alt="" />
+  {:else if variant === 'shooting'}
+    {#each shooting as s}<img class="shoot" src={icon(s.src)} alt="" style="left:{s.left}px; top:{s.top}px; animation-delay:{s.delay}ms" />{/each}
+  {:else if variant === 'parade'}
+    {#each parade as a}<div class="walker" style="animation-delay:{a.delay}ms"><img class="bob" src={icon(a.src)} alt="" style="animation-delay:{a.delay}ms" /></div>{/each}
+  {:else if variant === 'garden'}
+    {#each garden as g}<img class="grow" src={icon(g.src)} alt="" style="left:{g.left}px; animation-delay:{g.delay}ms" />{/each}
+    {#each bugs as b}<div class="flyer" style="top:{b.top}px; animation-delay:{b.delay}ms"><img class="flutter" src={icon(b.src)} alt="" style="animation-delay:{b.delay}ms" /></div>{/each}
+  {:else if variant === 'gallop'}
+    {#each gallop as h}<img class="trailbit" src={icon(h.src)} alt="" style="left:{h.left}px; animation-delay:{h.delay}ms" />{/each}
+    <div class="galloper"><img class="gallopy" src={icon('1F984')} alt="" /></div>
   {:else}
-    <img class="rocket" src={img('1F680')} alt="" />
-    {#each trail as s}<img class="spark" src={img(s.src)} alt="" style="left:{s.left}px; top:{s.top}px; animation-delay:{s.delay}ms" />{/each}
+    <img class="rocket" src={icon('1F680')} alt="" />
+    {#each trail as s}<img class="spark" src={icon(s.src)} alt="" style="left:{s.left}px; top:{s.top}px; animation-delay:{s.delay}ms" />{/each}
   {/if}
 </div>
 
@@ -101,7 +143,8 @@
   .hero { width: 320px; height: 320px; margin: -160px; animation: hero 1.8s ease-out forwards; }
   @keyframes hero { 0% { transform: scale(0.1) rotate(-30deg); opacity: 1; } 30% { transform: scale(1.2) rotate(10deg); opacity: 1; } 45% { transform: scale(0.95) rotate(-6deg); } 60% { transform: scale(1.08) rotate(4deg); } 80% { transform: scale(1) rotate(0); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
   .rocket { left: -160px; top: 900px; width: 200px; height: 200px; animation: rocket 1.7s ease-in forwards; }
-  @keyframes rocket { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(1850px, -950px) rotate(0); opacity: 1; } }
+  /* The rocket picture points up; the flight goes 1850 px right and 950 px up, so it is turned 90 - atan(950 / 1850) = 63 degrees clockwise to point along its path. */
+  @keyframes rocket { 0% { transform: translate(0, 0) rotate(63deg); opacity: 1; } 100% { transform: translate(1850px, -950px) rotate(63deg); opacity: 1; } }
   .spark { animation: spark 1.1s ease-out forwards; }
   @keyframes spark { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(1.2) rotate(120deg); opacity: 0; } }
 
@@ -186,4 +229,42 @@
   @keyframes fish { 0% { transform: rotate(-60deg) scale(1) var(--flip); } 50% { transform: rotate(0) scale(1.15) var(--flip); } 100% { transform: rotate(60deg) scale(1) var(--flip); } }
   .drop { top: 760px; width: 130px; height: 130px; animation: drop 0.5s ease-out forwards; }
   @keyframes drop { 0% { transform: translateY(40px) scale(0.3); opacity: 1; } 60% { transform: translateY(-60px) scale(1.2); opacity: 1; } 100% { transform: translateY(-90px) scale(1.3); opacity: 0; } }
+
+  /* fireworks */
+  .flash { margin: -60px; width: 120px; height: 120px; animation: flash 0.5s ease-out forwards; }
+  @keyframes flash { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
+
+  /* rainbow: it grows out of the ground between two drifting clouds, the sun peeks out */
+  .bow { left: 300px; top: 160px; width: 1000px; height: 1000px; transform-origin: 50% 70%; animation: bow 2.2s ease-out forwards; }
+  @keyframes bow { 0% { transform: scale(0.1); opacity: 0; } 25% { opacity: 1; } 55% { transform: scale(1.08); opacity: 1; } 75% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+  .cloud { width: 260px; height: 260px; animation: cloud 2.2s ease-out forwards; }
+  @keyframes cloud { 0% { transform: translateX(var(--from)); opacity: 0; } 30% { opacity: 1; } 80% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(0); opacity: 0; } }
+  .sunpop { left: 1250px; top: 60px; width: 260px; height: 260px; animation: sunpop 2.2s ease-out forwards; }
+  @keyframes sunpop { 0%, 20% { transform: scale(0) rotate(0); opacity: 0; } 45% { transform: scale(1.15) rotate(60deg); opacity: 1; } 80% { transform: scale(1) rotate(120deg); opacity: 1; } 100% { transform: scale(1) rotate(150deg); opacity: 0; } }
+
+  /* shooting stars */
+  .shoot { width: 130px; height: 130px; animation: shoot 1.5s ease-in forwards; }
+  @keyframes shoot { 0% { transform: translate(0, 0) scale(0.4) rotate(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(1500px, 1000px) scale(1.1) rotate(540deg); opacity: 0; } }
+
+  /* parade */
+  .walker { position: absolute; left: 0; top: 640px; width: 240px; height: 240px; animation: walker 3s linear forwards; opacity: 0; }
+  @keyframes walker { 0% { transform: translateX(-300px); opacity: 1; } 100% { transform: translateX(1700px); opacity: 1; } }
+  .bob { position: static; display: block; width: 240px; height: 240px; transform-origin: 50% 100%; animation: bob 0.5s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-4deg); opacity: 1; } 50% { transform: translateY(-40px) rotate(4deg); opacity: 1; } }
+
+  /* garden */
+  .grow { top: 700px; width: 170px; height: 170px; transform-origin: 50% 100%; animation: grow 2s ease-out forwards; }
+  @keyframes grow { 0% { transform: translateY(160px) scale(0.1); opacity: 0; } 30% { transform: translateY(0) scale(1.15); opacity: 1; } 45% { transform: scale(0.95) rotate(-6deg); opacity: 1; } 65% { transform: scale(1) rotate(6deg); opacity: 1; } 85% { transform: scale(1) rotate(-3deg); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+  .flyer { position: absolute; left: 0; width: 130px; height: 130px; opacity: 0; animation: flyer 2.4s linear forwards; }
+  @keyframes flyer { 0% { transform: translateX(-200px); opacity: 1; } 100% { transform: translateX(1750px); opacity: 1; } }
+  .flutter { position: static; display: block; width: 130px; height: 130px; animation: flutter 0.7s ease-in-out infinite; }
+  @keyframes flutter { 0%, 100% { transform: translateY(0) rotate(-8deg); opacity: 1; } 50% { transform: translateY(-70px) rotate(8deg); opacity: 1; } }
+
+  /* gallop */
+  .galloper { position: absolute; left: 0; top: 520px; width: 260px; height: 260px; animation: galloper 2.2s linear forwards; }
+  @keyframes galloper { 0% { transform: translateX(-300px); } 100% { transform: translateX(1700px); } }
+  .gallopy { position: static; display: block; width: 260px; height: 260px; animation: gallopy 0.34s ease-in-out infinite; }
+  @keyframes gallopy { 0%, 100% { transform: translateY(0) rotate(-6deg); opacity: 1; } 50% { transform: translateY(-60px) rotate(6deg); opacity: 1; } }
+  .trailbit { top: 640px; width: 100px; height: 100px; animation: trailbit 1.2s ease-out forwards; }
+  @keyframes trailbit { 0% { transform: translateY(0) scale(0.3); opacity: 0; } 20% { opacity: 1; transform: translateY(-20px) scale(1); } 100% { transform: translateY(160px) scale(0.6) rotate(200deg); opacity: 0; } }
 </style>

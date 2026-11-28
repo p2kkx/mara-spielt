@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte'
   import { attachHoverSpeech } from '../../app/hoverSpeech'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
@@ -18,6 +18,12 @@
   let offer = $state(false)
   let alive = true
   let previous: string | undefined
+  let reading = false
+  let asked = 0
+  const hoverDeps = {
+    speak: (k: string[]) => { if (!reading) void api.speak(k) },
+    stop: () => { if (!reading) api.stopSpeech() },
+  }
 
   onMount(startRound)
   onDestroy(() => { alive = false })
@@ -27,17 +33,20 @@
     previous = round.letter
     wrongWord = null
     busy = false
-    api.speak(askSpeech(round.letter))
+    // The question is read to the end once: a pointer that merely passes over a picture or the letter cannot cut it off.
+    const my = ++asked
+    reading = true
+    void api.speak(askSpeech(round.letter)).then(() => { if (my === asked) reading = false })
   }
 
   /** Hovering a picture reads its word (only on real pointer movement or keyboard focus). */
   function hover(node: HTMLElement, word: string) {
-    return attachHoverSpeech(node, sayWord(word), { speak: (k) => void api.speak(k), stop: () => api.stopSpeech() })
+    return attachHoverSpeech(node, sayWord(word), hoverDeps)
   }
 
   /** Hovering the big letter asks the question again: "Was fängt mit U an?" */
   function hoverAsk(node: HTMLElement, keys: string[]) {
-    return attachHoverSpeech(node, keys, { speak: (k) => void api.speak(k), stop: () => api.stopSpeech() })
+    return attachHoverSpeech(node, keys, hoverDeps)
   }
 
   async function pick(word: string, correct: boolean) {
@@ -76,7 +85,7 @@
           use:hover={o.word}
           onclick={() => pick(o.word, o.correct)}
         >
-          <img src={img(o.image)} alt="" />
+          <img src={icon(o.image)} alt="" />
           <span class="word">{o.word}</span>
         </button>
       {/each}

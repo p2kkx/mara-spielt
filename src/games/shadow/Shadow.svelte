@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import { draggable, dropZone } from '../shared/drag'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
@@ -77,7 +77,7 @@
 <main data-testid="shadow" data-level={level}>
   {#each slotRects as r, s (s)}
     <div class="slot" use:dropZone={`slot-${s}`} data-testid="slot-{s}" data-item={round.slots[s]} style:left="{r.x}px" style:top="{r.y}px" style:width="{r.w}px" style:height="{r.h}px">
-      <img class="shade" src={img(round.items.find((it) => it.id === round.slots[s])!.image)} alt="" style:width="{PIC}px" style:height="{PIC}px" />
+      <img class="shade" src={icon(round.items.find((it) => it.id === round.slots[s])!.image)} alt="" style:width="{PIC}px" style:height="{PIC}px" />
     </div>
   {/each}
 
@@ -87,7 +87,7 @@
       class:dragging={dragging === i}
       class:placed={pos[i].slot !== null}
       class:home={dragging !== i}
-      src={img(it.image)}
+      src={icon(it.image)}
       alt=""
       data-testid="item-{it.id}"
       data-placed={pos[i].slot !== null}

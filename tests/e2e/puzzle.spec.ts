@@ -112,9 +112,9 @@ test('the reference picture hides behind a ? and can be shown and hidden again',
   await expect(page.getByTestId('preview')).toHaveCount(0)
 })
 
-test('every level has the typical puzzle-piece shape, and the hard levels 8 to 10 have 24, 48 and 96 pieces', async ({ page }) => {
+test('every level has the typical puzzle-piece shape', async ({ page }) => {
   await createProfile(page, 'Mia')
-  for (const [level, n] of [[1, 4], [4, 12], [5, 24], [6, 48], [7, 96], [8, 24], [9, 48], [10, 96]]) {
+  for (const [level, n] of [[1, 4], [4, 12], [5, 24], [6, 48], [7, 96]]) {
     await page.goto(`?seed=1#/game/puzzle/${level}`)
     await expect(page.getByTestId('piece-0')).toBeVisible()
     await expect(page.locator('[data-testid^="piece-"]')).toHaveCount(n)
@@ -150,18 +150,6 @@ test('there is no tip by itself, only when the hint button is pressed, and then 
   await page.mouse.up()
 })
 
-test('hard mode: a piece snaps only at the border, in the corners and next to a placed piece', async ({ page }) => {
-  await openPuzzle(page, 8) // 4 columns x 6 rows
-  await drag(page, 5, 5) // inside, nothing placed next to it
-  expect(await placed(page, 5)).toBe('false')
-  await drag(page, 0, 0) // corner
-  expect(await placed(page, 0)).toBe('true')
-  await drag(page, 4, 4) // left border
-  expect(await placed(page, 4)).toBe('true')
-  await drag(page, 5, 5) // now it lies next to the placed piece 4
-  expect(await placed(page, 5)).toBe('true')
-})
-
 test('layers: a dragged piece is above the other pieces, and the win animation and the offer are above all pieces', async ({ page }) => {
   await openPuzzle(page, 5)
   const z = (sel: string) => page.locator(sel).first().evaluate((el) => Number(getComputedStyle(el).zIndex))
@@ -175,4 +163,17 @@ test('layers: a dragged piece is above the other pieces, and the win animation a
   expect(await z('.top')).toBeGreaterThan(Math.max(...zs))
   // the game is its own layer: no piece can get above the app's back button or the captions
   expect(await page.getByTestId('puzzle').evaluate((e) => getComputedStyle(e).isolation)).toBe('isolate')
+})
+
+test('the magnifier shows the whole picture big, a click on it closes it again', async ({ page }) => {
+  await openPuzzle(page, 2)
+  await page.getByTestId('zoom').click()
+  await expect(page.getByTestId('preview-big')).toBeVisible()
+  const img = (await page.locator('[data-testid="preview-big"] img').boundingBox())!
+  expect(img.height).toBeGreaterThan(500)
+  await page.getByTestId('preview-big').click({ position: { x: 20, y: 20 } })
+  await expect(page.getByTestId('preview-big')).toHaveCount(0)
+  // the small reference picture still works
+  await page.getByTestId('preview-toggle').click()
+  await expect(page.getByTestId('preview')).toBeVisible()
 })

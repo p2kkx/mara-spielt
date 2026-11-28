@@ -13,7 +13,7 @@ test('the parent area sets the play time', async ({ page }) => {
 test('warning, grace until the round is done, then a pause that only a parent can end', async ({ page }) => {
   test.setTimeout(60_000)
   await createProfile(page, 'Mia')
-  await page.goto('?seed=1&timerSec=4&warnSec=2&graceSec=30&settleSec=1#/game/leftright/2')
+  await page.goto('?seed=1&timerSec=4&warnSec=2&graceSec=30&settleSec=1#/game/leftright/1')
   await expect(page.getByTestId('leftright')).toBeVisible()
   await expect(page.getByTestId('timer-warning')).toBeVisible({ timeout: 6000 })
   // Time is up, but the game keeps running until the round is finished.
@@ -157,19 +157,12 @@ test('a parent switches the timer off with the clock and back on from a menu', a
   await expect(page.getByTestId('timer-panel')).toHaveCount(0)
   expect(await minutes()).toBe(0)
   await expect(page.getByTestId('time-left')).toContainText('Aus')
-  // Cancelling the menu starts the old limit again; choosing a time sets it.
+  // Cancelling the menu leaves the timer off; choosing a time switches it on.
   await page.getByTestId('time-left').click()
   await page.getByTestId('timer-menu-cancel').click()
-  expect(await minutes()).toBe(10)
-  await page.getByTestId('time-left').click()
-  await page.getByTestId('timer-cancel').click()
-  // off again, then pick 30
-  await page.getByTestId('time-left').click()
-  const b2 = (await page.getByTestId('timer-off-lock').boundingBox())!
-  await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2)
-  await page.mouse.down()
-  await page.waitForTimeout(3600)
-  await page.mouse.up()
+  await expect(page.getByTestId('timer-menu')).toHaveCount(0)
+  expect(await minutes()).toBe(0)
+  await expect(page.getByTestId('time-left')).toContainText('Aus')
   await page.getByTestId('time-left').click()
   await page.getByTestId('timer-choice-30').click()
   expect(await minutes()).toBe(30)

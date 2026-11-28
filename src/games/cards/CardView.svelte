@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
 
   export const CARD_COLORS = ['#e53935', '#1e88e5', '#fdd835', '#43a047']
 
@@ -9,7 +9,7 @@
 
 <span class="card {kind}" class:glow class:lifted style:width="{w}px" style:height="{h}px" style:--c={CARD_COLORS[color]}>
   {#if kind === 'pic'}
-    <img src={img(pic)} alt="" style:width="{w * 0.7}px" style:height="{w * 0.7}px" />
+    <img src={icon(pic)} alt="" style:width="{w * 0.7}px" style:height="{w * 0.7}px" />
   {:else if kind === 'num'}
     <b style:font-size="{h * 0.45}px">{n}</b>
     <i style:width="{w * 0.5}px" style:height="{w * 0.5}px"></i>

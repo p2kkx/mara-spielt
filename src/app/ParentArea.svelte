@@ -7,8 +7,9 @@
   import BackButton from './BackButton.svelte'
   import type { Route } from './router'
   import { MINUTE_CHOICES, PAUSE_CHOICES } from './playTimer'
+  import { autoFullscreenOn, setAutoFullscreen } from './autoFullscreen'
   import { setPauseMinutes, setPlayMinutes } from './playTimer.svelte'
-  import { acceptConsent, app, go, img, revokeConsentAndDelete, store } from './state.svelte'
+  import { acceptConsent, app, go, icon, revokeConsentAndDelete, store } from './state.svelte'
 
   let { back }: { back: Route } = $props()
 
@@ -65,6 +66,7 @@
     fbState = ok ? 'sent' : 'failed'
     if (ok) fbText = ''
   }
+  let autoFull = $state(autoFullscreenOn())
 </script>
 
 <BackButton to={back} />
@@ -90,6 +92,9 @@
       {app.save.settings.muted ? t('parent.sound.off') : t('parent.sound.on')}
     </button>
     <button onclick={() => document.documentElement.requestFullscreen?.()}>{t('parent.fullscreen')}</button>
+    <button data-testid="auto-fullscreen" class:active={autoFull} onclick={() => { autoFull = !autoFull; setAutoFullscreen(autoFull) }}>
+      {t('parent.fullscreen.auto')}: {autoFull ? t('parent.timer.on') : t('parent.timer.off')}
+    </button>
   </section>
 
   <section>
@@ -127,7 +132,7 @@
     <h2>{t('parent.profiles')}</h2>
     {#each app.save.profiles as p (p.id)}
       <div class="profile">
-        <img src={img(p.avatar)} alt="" />
+        <img src={icon(p.avatar)} alt="" />
         <input aria-label="Name" value={p.name} onchange={(e) => rename(p.id, e.currentTarget.value)} />
         <button data-testid="delete-{p.name}" onclick={() => remove(p.id)}>{t('parent.delete')}</button>
       </div>
@@ -162,10 +167,6 @@
     </section>
   {/if}
 
-  <section>
-    <button onclick={() => go({ name: 'credits' })}>{t('parent.credits')}</button>
-    <button onclick={() => go({ name: 'check-sounds' })}>{t('parent.developer')}</button>
-  </section>
 </main>
 
 <style>
@@ -173,8 +174,9 @@
   h1 { margin: 0 0 16px; color: var(--brand); font-size: 64px; }
   h2 { margin: 24px 0 8px; font-size: 34px; }
   section { margin-bottom: 8px; }
-  button, .file { font-size: 28px; padding: 12px 28px; border-radius: 24px; background: var(--brand-soft); margin: 4px 12px 4px 0; display: inline-block; cursor: pointer; }
-  button.active { background: var(--brand); color: #fff; }
+  /* black text on the pink buttons, also on the chosen one (white on pink was hard to read) */
+  button, .file { color: #111; font-size: 28px; padding: 12px 28px; border-radius: 24px; background: var(--brand-soft); margin: 4px 12px 4px 0; display: inline-block; cursor: pointer; }
+  button.active { background: var(--brand); color: #111; }
   .profile { display: flex; align-items: center; gap: 16px; }
   .profile img { width: 64px; height: 64px; }
   .profile input { font: inherit; font-size: 28px; padding: 8px 16px; border-radius: 16px; border: 3px solid var(--brand-soft); }

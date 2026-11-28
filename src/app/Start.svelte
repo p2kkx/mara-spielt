@@ -1,11 +1,10 @@
 <script lang="ts">
   import { t } from '../core/i18n/i18n'
-  import { activeProfile } from '../core/storage/storage'
-  import { audio, go, store } from './state.svelte'
+  import { audio, go } from './state.svelte'
 
   async function play() {
     void audio.unlock() // never blocks the start, even where sound is unavailable
-    go({ name: activeProfile(store) ? 'home' : 'profiles' })
+    go({ name: 'profiles' }) // always the player choice first, also with just one player
   }
 </script>
 

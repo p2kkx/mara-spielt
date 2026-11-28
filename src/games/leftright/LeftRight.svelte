@@ -1,17 +1,16 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
-  import { LEVELS, ROUND, askSpeech, hintSpeech, nextSide, winSpeech, type Side } from './logic'
+  import { ROUND, askSpeech, hintSpeech, nextSide, viaKeys, winSpeech, type Side } from './logic'
   import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
-  const spec = untrack(() => LEVELS[level - 1])
   const SIDES: { side: Side; word: string; icon: string }[] = [
-    { side: 'left', word: 'links', icon: '1F448' },
+    { side: 'left', word: 'links', icon: '1F449' }, // the one pointing right, mirrored
     { side: 'right', word: 'rechts', icon: '1F449' },
   ]
 
@@ -24,12 +23,16 @@
   let offer = $state(false)
   let alive = true
   const history: Side[] = []
+  let prompts = 0
+  let asking = $state<'click' | 'keys'>('click')
 
   function ask() {
     target = nextSide(api.rng, history)
     history.push(target)
-    glow = spec.help ? target : null
-    api.speak(askSpeech(level, target))
+    glow = null
+    const keys = viaKeys(prompts++)
+    asking = keys ? 'keys' : 'click'
+    api.speak(askSpeech(keys, target))
   }
 
   onMount(ask)
@@ -76,15 +79,15 @@
 
 <svelte:window onkeydown={onKey} />
 
-<main data-testid="leftright" data-level={level} data-target={target}>
+<main data-testid="leftright" data-level={level} data-target={target} data-asking={asking}>
   {#each SIDES as s (s.side)}
     <button class="panel {s.side}" class:glow={glow === s.side} data-testid="side-{s.side}" onclick={() => choose(s.side)}>
-      <img src={img(s.icon)} alt="" />
+      <img class:mirror={s.side === 'left'} src={icon(s.icon)} alt="" />
       <span>{s.word}</span>
     </button>
   {/each}
 
-  <img class="cat" class:left={hop === 'left'} class:right={hop === 'right'} src={img('1F431')} alt="" />
+  <img class="cat" class:left={hop === 'left'} class:right={hop === 'right'} src={icon('1F431')} alt="" />
 
   <div class="pips" data-testid="pips">
     {#each Array(ROUND) as _, i}<span class:on={i < done}></span>{/each}
@@ -99,6 +102,7 @@
 </main>
 
 <style>
+  .mirror { transform: scaleX(-1); }
   main { position: absolute; inset: 0; }
   .panel { position: absolute; top: 200px; width: 650px; height: 620px; border-radius: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; font-size: 90px; color: #fff; font-weight: 600; box-shadow: 0 14px 0 rgba(0, 0, 0, 0.18); }
   .panel.left { left: 60px; background: #5ec8f2; }

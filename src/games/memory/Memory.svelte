@@ -1,7 +1,7 @@
 <script lang="ts">
   import { praiseKey } from '../shared/praise'
   import { onDestroy, onMount, untrack } from 'svelte'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
@@ -88,12 +88,12 @@
         onclick={() => click(i)}
       >
         <span class="inner">
-          <span class="back"><img src={img('2B50')} alt="" /></span>
+          <span class="back"><img src={icon('2B50')} alt="" /></span>
           <span class="front">
             {#if c.kind === 'letter'}
               <span class="letter" style:font-size="{size * 0.62}px">{c.letter}</span>
             {:else}
-              <img src={img(c.image!)} alt="" />
+              <img src={icon(c.image!)} alt="" />
             {/if}
           </span>
         </span>

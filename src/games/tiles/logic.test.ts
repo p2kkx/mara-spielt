@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
-import { LAYOUTS, blockedBy, freeTiles, freePairs, makeBoard, remove, shuffleRest, solveGreedy, isFree, hintPair, TILE_PICS, hintSpeech, askSpeech, type Board } from './logic'
+import { LAYOUTS, blockedBy, freeTiles, freePairs, makeBoard, remove, shuffleRest, solveGreedy, isFree, hintPair, TILE_PICS, hintSpeech, askSpeech, pairPraise, pairsUntilPraise, type Board } from './logic'
 import { hasText } from '../shared/testKeys'
 
 describe('layouts', () => {
@@ -88,5 +88,22 @@ describe('boards', () => {
   it('has texts', () => {
     for (let l = 1; l <= 3; l++) expect(hasText(askSpeech(l)[0]), askSpeech(l)[0]).toBe(true)
     for (const k of [...hintSpeech('blocked'), ...hintSpeech('different'), 'tiles.shuffle', 'tiles.pair', 'tiles.hint']) expect(hasText(k), k).toBe(true)
+  })
+})
+
+describe('spoken praise for pairs', () => {
+  it('comes after 5 to 12 pairs, at random', () => {
+    const rng = createRng(11)
+    const seen = new Set<number>()
+    for (let i = 0; i < 400; i++) seen.add(pairsUntilPraise(rng))
+    expect(Math.min(...seen)).toBe(5)
+    expect(Math.max(...seen)).toBe(12)
+  })
+  it('is "Ein Paar!" or a general praise line', () => {
+    const rng = createRng(3)
+    const keys = new Set<string>()
+    for (let i = 0; i < 100; i++) keys.add(pairPraise(rng)[0])
+    expect(keys.has('tiles.pair')).toBe(true)
+    expect([...keys].every((k) => k === 'tiles.pair' || k.startsWith('praise.'))).toBe(true)
   })
 })

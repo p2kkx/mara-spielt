@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
 
   // Shown when a level has been played enough: stay (repeat icon) or go harder (rocket icon).
   let { onstay, onharder }: { onstay: () => void; onharder: () => void } = $props()
 </script>
 
 <div class="offer" data-testid="offer">
-  <button aria-label="weiter" onclick={onstay}><img src={img('1F501')} alt="" /></button>
-  <button aria-label="schwerer" onclick={onharder}><img src={img('1F680')} alt="" /></button>
+  <button aria-label="weiter" onclick={onstay}><img src={icon('1F501')} alt="" /></button>
+  <button aria-label="schwerer" onclick={onharder}><img src={icon('1F680')} alt="" /></button>
 </div>
 
 <style>

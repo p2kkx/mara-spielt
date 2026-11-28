@@ -4,7 +4,7 @@
   import BackButton from './BackButton.svelte'
   import { onMount } from 'svelte'
   import { startClimb, stopAutoplay } from './autoplay.svelte'
-  import { app, captionState, currentProfile, go, img, speech, store } from './state.svelte'
+  import { app, captionState, currentProfile, go, icon, speech, store } from './state.svelte'
   import { speakOn } from './speakOn'
 
   let { gameId }: { gameId: string } = $props()
@@ -43,10 +43,10 @@
 {#if game}
   <main>
     <button class="fav" class:on={isFav} data-testid="favorite" aria-label={t('ui.favorite')} aria-pressed={isFav} onclick={toggleFav} use:speakOn={['ui.favorite']}>
-      <img src={img('2764')} alt="" />
+      <img src={icon('2764')} alt="" />
     </button>
     <button class="play" data-testid="play" aria-label={t('ui.play')} onclick={() => startClimb(gameId)} use:speakOn={['ui.play']}>
-      <img src={img('25B6')} alt="" />
+      <img src={icon('25B6')} alt="" />
     </button>
     <div class="tiles" style:--size="{tileSize(game.levels.length)}px">
       {#each game.levels as l, i (l.id)}
@@ -58,7 +58,7 @@
           onclick={() => go({ name: 'game', gameId, level: l.id })}
           use:speakOn={[l.labelKey]}
         >
-          <img src={img(l.icon)} alt="" />
+          <img src={icon(l.icon)} alt="" />
           <span>{i + 1}</span>
         </button>
       {/each}
@@ -78,6 +78,7 @@
   @keyframes breathe { 50% { transform: scale(1.06); } }
   /* The single levels in one row along the bottom edge. */
   .tiles { position: absolute; left: 0; right: 0; bottom: 40px; display: flex; gap: 24px; justify-content: center; }
-  .tile { width: var(--size); height: var(--size); }
-  .tile img { width: calc(var(--size) * 0.57); height: calc(var(--size) * 0.57); }
+  /* picture and number are sized from the tile, so that the whole thing sits centred with room above and below at every tile size */
+  .tile { width: var(--size); height: var(--size); font-size: calc(var(--size) * 0.17); line-height: 1; gap: calc(var(--size) * 0.05); }
+  .tile img { width: calc(var(--size) * 0.52); height: calc(var(--size) * 0.52); }
 </style>

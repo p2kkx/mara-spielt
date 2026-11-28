@@ -3,11 +3,13 @@ import { getContext } from './context'
 
 type Note = { f: number; t: number; d: number; gain?: number }
 
-const C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5
+const C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5, E6 = 1318.5, G6 = 1568, C7 = 2093
 
 const MELODIES: Record<Exclude<JingleName, 'pop'>, Note[]> = {
   success: [C5, E5, G5, C6].map((f, i) => ({ f, t: i * 0.12, d: 0.14 })),
   levelUp: [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77, 1046.5].map((f, i) => ({ f, t: i * 0.09, d: 0.12 })),
+  // a short, bright sparkle (three quick rising bell tones) for "that was right", quieter and shorter than the success jingle
+  match: [E6, G6, C7].map((f, i) => ({ f, t: i * 0.08, d: 0.1 + i * 0.05, gain: 0.13 })),
   gentle: [{ f: 440, t: 0, d: 0.18, gain: 0.08 }, { f: 349.23, t: 0.2, d: 0.25, gain: 0.08 }],
 }
 

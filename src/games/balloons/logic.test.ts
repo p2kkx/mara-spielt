@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LETTERS } from '../../content/letters'
 import { createRng } from '../../core/random'
-import { BALLOON, LEVELS, NEEDED, SKY, askSpeech, hintSpeech, popSpeech, labelPool, pickLabel, spawn, step, type Balloon } from './logic'
+import { BALLOON, LEVELS, NEEDED, SKY, askSpeech, hintSpeech, popSpeech, hitsForTarget, labelPool, pickLabel, spawn, step, type Balloon } from './logic'
 
 describe('levels', () => {
   it('level 1 pops anything, levels 2 and 3 need the right balloon, level 3 is faster', () => {
@@ -85,5 +85,15 @@ describe('pop speech', () => {
     expect(popSpeech('M')).toEqual(['thing.letter.M'])
     expect(popSpeech('7')).toEqual(['numwin.7'])
     for (const level of [1, 2, 3]) for (const l of labelPool(level)) for (const k of popSpeech(l)) expect(texts[k], k).toBeTruthy()
+  })
+})
+
+describe('hitsForTarget', () => {
+  it('is one, two or three in the rotating level and five in the others', () => {
+    const rng = createRng(3)
+    const seen = new Set<number>()
+    for (let i = 0; i < 200; i++) seen.add(hitsForTarget(LEVELS[2], rng))
+    expect([...seen].sort()).toEqual([1, 2, 3])
+    expect(hitsForTarget(LEVELS[1], rng)).toBe(NEEDED)
   })
 })

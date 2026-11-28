@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
@@ -108,7 +108,7 @@
   {#if shown !== null}
     <div class="number" data-testid="big-number">{shown}</div>
   {:else if level === 1}
-    <img class="idle" src={img('2328')} alt="" />
+    <img class="idle" src={icon('2328')} alt="" />
   {/if}
 
   {#if objects !== null && (level !== 1 || shown !== null)}
@@ -117,7 +117,7 @@
         <div class="empty" data-testid="empty-tray"></div>
       {:else}
         {#each Array.from({ length: count }, (_, i) => i) as i (i)}
-          <img src={img(objects)} alt="" data-testid="object-{i}" />
+          <img src={icon(objects)} alt="" data-testid="object-{i}" />
         {/each}
       {/if}
     </div>

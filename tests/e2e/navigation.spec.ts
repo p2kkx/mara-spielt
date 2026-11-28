@@ -20,10 +20,13 @@ test('create a profile, open a game and navigate back out', async ({ page }) => 
   await expect(page.getByTestId('game-letter-hunt')).toBeVisible()
 })
 
-test('the profile is remembered after a reload', async ({ page }) => {
+test('the profile is remembered after a reload, but the player choice always comes first', async ({ page }) => {
   await createProfile(page, 'Mia')
   await page.goto('')
   await page.getByRole('button', { name: 'Spielen' }).click()
+  await expect(page.getByTestId('profile-Mia')).toBeVisible()
+  await expect(page.getByTestId('play-random')).toHaveCount(0)
+  await page.getByTestId('profile-Mia').click()
   await expect(page.getByTestId('play-random')).toBeVisible()
 })
 

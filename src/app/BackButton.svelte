@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from '../core/i18n/i18n'
-  import { go, img } from './state.svelte'
+  import { go, icon } from './state.svelte'
   import { speakOn } from './speakOn'
   import type { Route } from './router'
 
@@ -13,7 +13,7 @@
   onclick={() => go(to)}
   use:speakOn={['ui.back']}
 >
-  <img src={img('2B05')} alt="" />
+  <img src={icon('2B05')} alt="" />
 </button>
 
 <style>

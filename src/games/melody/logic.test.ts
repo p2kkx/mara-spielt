@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
-import { COLS, ROWS, GRID, TUNES, cellAt, countNotes, drawLine, emptyMelody, nextTune, shouldReward, signature, toggleNote, tuneGhost, hintSpeech, askSpeech } from './logic'
+import { COLS, ROWS, GRID, TUNES, cellAt, countNotes, drawLine, emptyMelody, nextTune, shouldReward, signature, toggleNote, tuneGhost, hintSpeech, askSpeech, nextNoteCol } from './logic'
 import { hasText } from '../shared/testKeys'
 
 describe('melody grid', () => {
@@ -67,5 +67,22 @@ describe('tunes', () => {
   })
   it('has texts for asks and hints', () => {
     for (const k of [...askSpeech(1), ...askSpeech(2), ...askSpeech(3), ...hintSpeech(), ...TUNES.map((t) => `melody.tune.${t.id}`)]) expect(hasText(k), k).toBe(true)
+  })
+})
+
+describe('nextNoteCol', () => {
+  it('finds the next note to the right, skips empty columns and wraps around', () => {
+    const m = emptyMelody()
+    m[2] = 3
+    m[5] = 1
+    expect(nextNoteCol(m, -1)).toBe(2)
+    expect(nextNoteCol(m, 2)).toBe(5)
+    expect(nextNoteCol(m, 5)).toBe(2)
+  })
+  it('is null for an empty grid and finds a single note again', () => {
+    expect(nextNoteCol(emptyMelody(), -1)).toBeNull()
+    const m = emptyMelody()
+    m[7] = 0
+    expect(nextNoteCol(m, 7)).toBe(7)
   })
 })

@@ -7,6 +7,7 @@ export type Route =
   | { name: 'parent' }
   | { name: 'credits' }
   | { name: 'check-sounds' }
+  | { name: 'debug' }
 
 const HOME: Route = { name: 'home' }
 
@@ -18,6 +19,7 @@ export function parseRoute(hash: string): Route {
     case 'profiles': return parts.length === 1 ? { name: 'profiles' } : HOME
     case 'parent': return parts.length === 1 ? { name: 'parent' } : HOME
     case 'credits': return parts.length === 1 ? { name: 'credits' } : HOME
+    case 'debug': return parts.length === 1 ? { name: 'debug' } : HOME
     case 'check-sounds': return parts.length === 1 ? { name: 'check-sounds' } : HOME
     case 'game': {
       if (parts.length === 2) return { name: 'levels', gameId: parts[1] }
@@ -38,5 +40,6 @@ export function href(r: Route): string {
     case 'parent': return '#/parent'
     case 'credits': return '#/credits'
     case 'check-sounds': return '#/check-sounds'
+    case 'debug': return '#/debug'
   }
 }

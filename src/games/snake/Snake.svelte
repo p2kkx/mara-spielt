@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import type { GameApi } from '../types'
   import { dirFromKey, type Dir } from '../dig/logic'
   import { COLS, GOAL, ROWS, canMove, facing, newSnake, speedMs, steer, step, tailAngle } from './snake'
@@ -15,11 +15,11 @@
   /** A star for every this many apples. The game never ends by itself: the snake keeps growing. */
   const base = untrack(() => Number(api.param('apples') ?? GOAL))
   const baseMs = untrack(() => Number(api.param('snakeMs') ?? 1300))
-  const ARROWS: { dir: Dir; icon: string }[] = [
-    { dir: 'up', icon: '2B06' },
-    { dir: 'left', icon: '2B05' },
-    { dir: 'down', icon: '2B07' },
-    { dir: 'right', icon: '27A1' },
+  const ARROWS: { dir: Dir; rot: number }[] = [
+    { dir: 'up', rot: 90 },
+    { dir: 'left', rot: 0 },
+    { dir: 'down', rot: -90 },
+    { dir: 'right', rot: 180 },
   ]
 
   let crashed = $state(false)
@@ -140,11 +140,11 @@
   data-dir={dir ?? ''}
 >
   <div class="field" data-testid="maze" style:left="{LEFT}px" style:top="{TOP}px" style:width="{COLS * CELL}px" style:height="{ROWS * CELL}px">
-    <img class="apple" src={img('1F34E')} alt="" style:left="{snake.apple.x * CELL}px" style:top="{snake.apple.y * CELL}px" />
+    <img class="apple" src={icon('1F34E')} alt="" style:left="{snake.apple.x * CELL}px" style:top="{snake.apple.y * CELL}px" />
     {#each snake.body as c, i (i)}
       {#if i === 0}
         <div class="head" class:bump class:crashed data-testid="vehicle" style:left="{c.x * CELL}px" style:top="{c.y * CELL}px" style:transform="rotate({face}deg)">
-          <span class="eye top"></span><span class="eye bottom"></span><span class="tongue"></span>
+          <span class="eye top"></span><span class="eye bottom"></span><span class="cheek" style="top: 31px"></span><span class="cheek" style="bottom: 31px"></span><span class="tongue"></span>
         </div>
       {:else}
         {@const isTail = i === snake.body.length - 1}
@@ -152,13 +152,13 @@
       {/if}
     {/each}
   </div>
-  <div class="count" data-testid="count">{snake.eaten} <img src={img('1F34E')} alt="" /></div>
-  {#if crashed}<div class="over" data-testid="snake-over">{snake.eaten} <img src={img('1F34E')} alt="" /></div>{/if}
+  <div class="count" data-testid="count">{snake.eaten} <img src={icon('1F34E')} alt="" /></div>
+  {#if crashed}<div class="over" data-testid="snake-over">{snake.eaten} <img src={icon('1F34E')} alt="" /></div>{/if}
 
   <div class="pad">
     {#each ARROWS as a (a.dir)}
       <button class="arrow {a.dir}" data-testid="pad-{a.dir}" aria-label={a.dir} onclick={() => press(a.dir)}>
-        <img src={img(a.icon)} alt="" />
+        <img src={icon('2B05')} alt="" style:transform="rotate({a.rot}deg)" />
       </button>
     {/each}
   </div>
@@ -169,16 +169,21 @@
   main { position: absolute; inset: 0; }
   .field { position: absolute; background: #eaf7e4; border-radius: 20px; box-shadow: 0 0 0 8px var(--brand), 0 12px 0 8px var(--brand-soft); overflow: hidden; }
   .apple { position: absolute; width: 90px; height: 90px; padding: 4px; box-sizing: border-box; }
-  .seg { position: absolute; width: 90px; height: 90px; border-radius: 28%; background: #43b852; border: 5px solid #eaf7e4; box-sizing: border-box; transition: left 0.15s, top 0.15s; }
-  .seg.alt { background: #2f9e44; }
+  /* A soft green body: round segments with a light top, a darker belly shade and a lighter spot in the middle, in two alternating greens (like a pattern on the skin). */
+  .seg { position: absolute; width: 90px; height: 90px; border-radius: 40%; box-sizing: border-box; border: 4px solid #eaf7e4; background: radial-gradient(circle at 36% 28%, #8eea9b 0 14%, transparent 15%), radial-gradient(circle at 50% 56%, rgba(255, 255, 255, 0.28) 0 26%, transparent 28%), linear-gradient(160deg, #55c966, #35a548); box-shadow: inset 0 -7px 0 rgba(0, 70, 20, 0.2); transition: left 0.15s, top 0.15s; }
+  .seg.alt { background: radial-gradient(circle at 36% 28%, #a4ee9b 0 14%, transparent 15%), radial-gradient(circle at 50% 56%, rgba(255, 255, 255, 0.28) 0 26%, transparent 28%), linear-gradient(160deg, #6fd35f, #4aae3c); }
   /* rounded and narrowing towards its tip, turned to point away from the body */
-  .seg.tail { border-radius: 28% 60% 60% 28%; transform: rotate(var(--tail)) scale(0.85); }
-  .head { position: absolute; width: 90px; height: 90px; border-radius: 30% 48% 48% 30%; background: #1f8a3a; border: 4px solid #eaf7e4; box-sizing: border-box; z-index: 2; transition: left 0.15s, top 0.15s, transform 0.15s; }
+  .seg.tail { border-radius: 40% 70% 70% 40%; transform: rotate(var(--tail)) scale(0.85); }
+  /* The head: a bigger, friendlier face with big eyes (white with a pupil and a sparkle), rosy cheeks and a smile, turned to face the way it goes. */
+  .head { position: absolute; width: 90px; height: 90px; border-radius: 34% 50% 50% 34%; background: radial-gradient(circle at 38% 26%, #7ee08c 0 12%, transparent 13%), linear-gradient(150deg, #3bbd50, #208b3a); border: 4px solid #eaf7e4; box-sizing: border-box; box-shadow: inset 0 -8px 0 rgba(0, 70, 20, 0.22); z-index: 2; transition: left 0.15s, top 0.15s, transform 0.15s; }
+  .head::before { content: ''; position: absolute; right: 10px; top: 50%; width: 10px; height: 5px; margin-top: -2px; border-radius: 0 0 10px 10px; border-bottom: 3px solid #14562a; }
   .head.bump { animation: bump 0.35s; }
-  .head.crashed { background: #c9503c; }
-  .eye { position: absolute; right: 16px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); color: var(--ink); box-shadow: inset -4px 0 0 #222; }
-  .eye.top { top: 14px; }
-  .eye.bottom { bottom: 14px; }
+  .head.crashed { background: linear-gradient(150deg, #e26a55, #b8402e); }
+  .eye { position: absolute; right: 14px; width: 24px; height: 26px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.12); }
+  .eye::after { content: ''; position: absolute; right: 3px; top: 6px; width: 13px; height: 14px; border-radius: 50%; background: #1b1b2a; box-shadow: -3px -3px 0 -1px #fff; }
+  .eye.top { top: 9px; }
+  .eye.bottom { bottom: 9px; }
+  .cheek { position: absolute; right: 22px; width: 12px; height: 8px; border-radius: 50%; background: rgba(255, 130, 150, 0.55); }
   /* A forked tongue that flicks out twice now and then, like a real snake's. */
   .tongue { position: absolute; right: -28px; top: 50%; width: 30px; height: 6px; margin-top: -3px; background: #e0457b; border-radius: 3px; transform-origin: left center; animation: flick 2.4s ease-in-out infinite; }
   .tongue::before, .tongue::after { content: ''; position: absolute; right: -8px; width: 12px; height: 5px; background: #e0457b; border-radius: 3px; }

@@ -4,6 +4,7 @@
   import Captions from './app/Captions.svelte'
   import Consent from './app/Consent.svelte'
   import Credits from './app/Credits.svelte'
+  import FullscreenExit from './app/FullscreenExit.svelte'
   import GameHost from './app/GameHost.svelte'
   import Home from './app/Home.svelte'
   import LevelPicker from './app/LevelPicker.svelte'
@@ -12,8 +13,10 @@
   import ParentGate from './app/ParentGate.svelte'
   import ProfilePicker from './app/ProfilePicker.svelte'
   import CheckSounds from './app/CheckSounds.svelte'
+  import DebugAssets from './app/DebugAssets.svelte'
   import Start from './app/Start.svelte'
   import { installGuards } from './app/guards'
+  import { isDebugName } from './games/registry'
   import { app, currentProfile, go } from './app/state.svelte'
 
   const ready = loadLocale('de')
@@ -38,9 +41,15 @@
   })
 
   // Screens that need a profile send you to the picker when there is none.
-  const needsProfile = $derived(['home', 'levels', 'game', 'parent', 'credits'].includes(app.route.name))
+  const needsProfile = $derived(['home', 'levels', 'game', 'parent', 'credits', 'debug'].includes(app.route.name))
   $effect(() => {
     if (needsProfile && !currentProfile()) go({ name: 'profiles' })
+  })
+  // A player named Debug does not get the game menu but the asset overview (it lists and opens every game); everybody else cannot enter it.
+  $effect(() => {
+    const debug = isDebugName(currentProfile()?.name)
+    if (app.route.name === 'debug' && currentProfile() && !debug) go({ name: 'home' })
+    else if (app.route.name === 'home' && debug) go({ name: 'debug' })
   })
 </script>
 
@@ -61,11 +70,14 @@
         <GameHost gameId={app.route.gameId} level={app.route.level} />
       {:else if app.route.name === 'parent'}
         <ParentGate>{#snippet children(back)}<ParentArea {back} />{/snippet}</ParentGate>
+      {:else if app.route.name === 'debug'}
+        <DebugAssets />
       {:else if app.route.name === 'credits'}
         <Credits />
       {/if}
       <Captions />
       <PlayTimer />
+      <FullscreenExit />
       {#if app.consent === 'undecided'}
         <Consent />
       {/if}

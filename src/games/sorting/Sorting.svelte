@@ -2,7 +2,7 @@
   import { onDestroy, onMount, untrack } from 'svelte'
   import { fade } from 'svelte/transition'
   import { speakOn } from '../../app/speakOn'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import { draggable, dropZone } from '../shared/drag'
@@ -93,7 +93,7 @@
   {#if look.type === 'ball'}
     <span class="ball" style:width="{120 * k}px" style:height="{120 * k}px" style:background="radial-gradient(circle at 35% 30%, #fff8 0 12%, {COLORS[look.color]} 45%, {COLORS[look.color]}cc)"></span>
   {:else if look.type === 'pic'}
-    <img src={img(look.code)} alt="" style:width="{(look.size === 'small' ? 80 : 150) * k}px" style:height="{(look.size === 'small' ? 80 : 150) * k}px" />
+    <img src={icon(look.code)} alt="" style:width="{(look.size === 'small' ? 80 : 150) * k}px" style:height="{(look.size === 'small' ? 80 : 150) * k}px" />
   {:else if look.type === 'card'}
     <span class="card" style:width="{100 * k}px" style:height="{130 * k}px">
       {#each Array.from({ length: look.n }) as _, i}<i style:width="{26 * k}px" style:height="{26 * k}px"></i>{/each}

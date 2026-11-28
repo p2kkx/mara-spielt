@@ -2,7 +2,7 @@
   import { onDestroy, onMount, untrack } from 'svelte'
   import { fade } from 'svelte/transition'
   import { speakOn } from '../../app/speakOn'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import { draggable, dropZone } from '../shared/drag'
@@ -115,10 +115,10 @@
     {#if withSun || round?.kind === 'orbit'}
       {#if !round || round.kind === 'find'}
         <button class="sun" class:picked={picked === 'sun'} style:left="{SUN.x}px" style:top="{ROW_Y - SUN.size / 2}px" style:width="{SUN.size}px" style:height="{SUN.size}px" data-testid="planet-sun" use:speakOn={['planets.say.sun']} onclick={() => tap('sun')}>
-          <img src={img('2600')} alt="" />
+          <img src={icon('2600')} alt="" />
         </button>
       {:else}
-        <img class="sunimg" src={img('2600')} alt="" style:left="{SUN.x}px" style:top="{ROW_Y - SUN.size / 2}px" style:width="{SUN.size}px" style:height="{SUN.size}px" />
+        <img class="sunimg" src={icon('2600')} alt="" style:left="{SUN.x}px" style:top="{ROW_Y - SUN.size / 2}px" style:width="{SUN.size}px" style:height="{SUN.size}px" />
         <svg class="orbits" viewBox="0 0 1600 1000" aria-hidden="true">
           {#each Array.from({ length: laneN }, (_, k) => k) as k}<circle cx="155" cy={ROW_Y} r={laneX(k) - 155} />{/each}
         </svg>

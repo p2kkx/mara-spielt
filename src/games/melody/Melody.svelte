@@ -1,12 +1,12 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
   import { speakOn } from '../../app/speakOn'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import { INSTRUMENTS, NOTE_COLORS, noteName, playNote, scaleMidi, type Instrument } from '../shared/music'
   import type { GameApi } from '../types'
-  import { CELL, COLS, GRID, ROWS, askSpeech, cellAt, countNotes, drawLine, emptyMelody, hintSpeech, nextTune, shouldReward, signature, toggleNote, tuneGhost, winSpeech, type Melody, type Tune } from './logic'
+  import { CELL, COLS, GRID, ROWS, askSpeech, cellAt, countNotes, drawLine, emptyMelody, hintSpeech, nextNoteCol, nextTune, shouldReward, signature, toggleNote, tuneGhost, winSpeech, type Melody, type Tune } from './logic'
   import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
@@ -34,17 +34,19 @@
   let timer: ReturnType<typeof setTimeout> | undefined
   let holdTimer: ReturnType<typeof setTimeout> | undefined
   let runId = 0
+  let stepCol = $state(-1) // the column of the note played last by the step button
 
   // Levels 1 and 2 play from the start (after the task is said): every tap is heard in the running loop.
-  onMount(() => { void api.speak(askSpeech(level)).then(() => { if (alive && level < 3 && !playing) startLoop() }) })
+  onMount(() => { void api.speak(askSpeech(level)).then(() => { if (alive && level < 3 && !playing && stepCol < 0) startLoop() }) })
   onDestroy(() => { alive = false; clearTimeout(timer); clearTimeout(holdTimer) })
 
   const stepMs = () => baseMs * speed
-  function persist() { if (level < 3) api.saveState<Saved>({ notes: [...notes], instrument, speed }) }
+  function persist() { if (level < 3) api.saveState({ ...(api.loadState<object>() ?? {}), notes: [...notes], instrument, speed }) }
 
   // ---- playing
   function startLoop() {
     if (playing) return stopLoop()
+    stepCol = -1
     playing = true
     const my = ++runId
     let step = 0
@@ -73,6 +75,16 @@
     playhead = null
     runId++
     clearTimeout(timer)
+  }
+
+  /** One note at a time: plays the next note to the right (empty columns are skipped) and starts again at the left after the last one. */
+  function stepOnce() {
+    if (playing) stopLoop()
+    const next = nextNoteCol(notes, stepCol)
+    if (next === null) return void api.jingle('gentle')
+    stepCol = next
+    playhead = next
+    playNote(scaleMidi(notes[next]!), { instrument, dur: 0.6 })
   }
 
   /** Level 3: plays the finished tune once, from the first step to the last note. */
@@ -182,7 +194,7 @@
   const rows = Array.from({ length: ROWS }, (_, i) => ROWS - 1 - i)
 </script>
 
-<main data-testid="melody" data-level={level} data-playing={playing} data-notes={countNotes(notes)} data-tune={tune?.id ?? ''}>
+<main data-testid="melody" data-level={level} data-playing={playing} data-notes={countNotes(notes)} data-tune={tune?.id ?? ''} data-step={stepCol}>
   {#each rows as r (r)}
     <div class="rowlabel" style:left="{GRID.x - 86}px" style:top="{GRID.y + (ROWS - 1 - r) * CELL.h + 4}px" style:height="{CELL.h - 8}px" style:background={NOTE_COLORS[noteName(r)]}>{noteName(r)}</div>
   {/each}
@@ -214,17 +226,26 @@
 
   <div class="bar">
     {#if level < 3}
-      <button class="play" class:on={playing} data-testid="play" aria-label="Abspielen" use:speakOn={[playing ? 'melody.stop' : 'melody.play']} onclick={startLoop}>
-        <img src={img(playing ? '23F9' : '25B6')} alt="" />
-      </button>
+      <div class="group">
+        <button class="play" class:on={playing} data-testid="play" aria-label="Abspielen" use:speakOn={[playing ? 'melody.stop' : 'melody.play']} onclick={startLoop}>
+          <img src={icon(playing ? '23F9' : '25B6')} alt="" />
+        </button>
+        <button class="tool" data-testid="step" aria-label="Eine Note weiter" use:speakOn={['melody.step']} onclick={stepOnce}><img src={icon('23ED')} alt="" /></button>
+      </div>
     {/if}
-    {#each INSTRUMENTS as i (i)}
-      <button class="tool" class:on={instrument === i} data-testid="instrument-{i}" aria-label={i} use:speakOn={[`melody.${i}`]} onclick={() => pickInstrument(i)}><img src={img(ICON[i])} alt="" /></button>
-    {/each}
+    <div class="group">
+      {#each INSTRUMENTS as i (i)}
+        <button class="tool" class:on={instrument === i} data-testid="instrument-{i}" aria-label={i} use:speakOn={[`melody.${i}`]} onclick={() => pickInstrument(i)}><img src={icon(ICON[i])} alt="" /></button>
+      {/each}
+    </div>
     {#if level < 3}
-      <button class="tool" class:on={speed > 1} data-testid="speed-slow" aria-label="langsam" use:speakOn={['melody.slow']} onclick={() => pickSpeed(1.7)}><img src={img('1F40C')} alt="" /></button>
-      <button class="tool" class:on={speed < 1} data-testid="speed-fast" aria-label="schnell" use:speakOn={['melody.fast']} onclick={() => pickSpeed(0.6)}><img src={img('1F407')} alt="" /></button>
-      <button class="tool clear" class:holding data-testid="clear" aria-label="löschen" use:speakOn={['melody.clear']} onpointerdown={holdStart} onpointerup={holdEnd} onpointerleave={holdEnd} onpointercancel={holdEnd}><img src={img('1F5D1')} alt="" /><i></i></button>
+      <div class="group">
+        <button class="tool" class:on={speed > 1} data-testid="speed-slow" aria-label="langsam" use:speakOn={['melody.slow']} onclick={() => pickSpeed(1.7)}><img src={icon('1F40C')} alt="" /></button>
+        <button class="tool" class:on={speed < 1} data-testid="speed-fast" aria-label="schnell" use:speakOn={['melody.fast']} onclick={() => pickSpeed(0.6)}><img src={icon('1F407')} alt="" /></button>
+      </div>
+      <div class="group trash">
+        <button class="tool clear" class:holding data-testid="clear" aria-label="löschen" use:speakOn={['melody.clear']} onpointerdown={holdStart} onpointerup={holdEnd} onpointerleave={holdEnd} onpointercancel={holdEnd}><img src={icon('1F5D1')} alt="" /><i></i></button>
+      </div>
     {/if}
   </div>
 
@@ -246,13 +267,14 @@
   .cell.glow { opacity: 0.95; animation: pulse 0.8s ease-in-out infinite; }
   .head { position: absolute; top: 0; bottom: 0; background: rgba(255, 216, 74, 0.35); border-left: 4px solid #f5a000; pointer-events: none; }
   .rowlabel { position: absolute; width: 74px; border-radius: 16px; display: grid; place-items: center; font-size: 40px; font-weight: 700; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); pointer-events: none; }
-  .bar { position: absolute; left: 200px; top: 850px; width: 1200px; display: flex; gap: 24px; align-items: center; }
+  .bar { position: absolute; left: 130px; top: 850px; width: 1340px; display: flex; gap: 60px; align-items: center; }
+  .group { display: flex; gap: 20px; }
+  .trash { margin-left: auto; }
   .bar button { height: 120px; border-radius: 30px; background: var(--card); color: var(--ink); box-shadow: 0 7px 0 var(--brand-soft); display: grid; place-items: center; position: relative; overflow: hidden; }
   .play { width: 180px; }
   .tool { width: 120px; }
   .bar button.on { background: #ffe38a; box-shadow: 0 7px 0 #f5a000; }
   .bar img { width: 76px; height: 76px; pointer-events: none; }
-  .clear { margin-left: auto; }
   .clear i { position: absolute; left: 0; bottom: 0; height: 100%; width: 0; background: rgba(229, 57, 53, 0.35); transition: none; }
   .clear.holding i { width: 100%; transition: width 1s linear; }
   @keyframes pulse { 50% { transform: scale(1.12); } }
