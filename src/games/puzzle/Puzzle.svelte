@@ -7,8 +7,12 @@
   import { t } from '../../core/i18n/i18n'
   import { draggable } from '../shared/drag'
   import { findPicture, pickPicture, type PuzzlePicture } from './pictures'
-  import { BOARD, LEVELS, PREVIEW, hintFor, jigsawPath, tabMargin, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect } from './logic'
+  import { BOARD, HINT_BUTTON, LEVELS, PREVIEW, hintFor, jigsawPath, tabMargin, classesFromSignatures, completionSpeech, isComplete, pieceSize, scatter, sliceSignature, slotFor, slotRect } from './logic'
   import { sleep } from '../../core/sleep'
+  import { img } from '../../core/img'
+
+  /** Layers inside the game (it is its own stacking context, so none of these can cover the app's back button or captions). */
+  const Z = { placed: 10, loose: 20, dragging: 900 }
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
@@ -16,9 +20,9 @@
   const spec = untrack(() => LEVELS[level - 1])
   const { w: pw, h: ph } = pieceSize(spec)
   const count = spec.cols * spec.rows
-  /** Room around a jigsaw piece for its tabs (0 for plain rectangles). */
-  const M = spec.jigsaw ? tabMargin(spec) : 0
-  const shapes = spec.jigsaw ? Array.from({ length: count }, (_, i) => `path('${jigsawPath(spec, i, untrack(() => level))}')`) : []
+  /** Room around a piece for its tabs. */
+  const M = tabMargin(spec)
+  const shapes = Array.from({ length: count }, (_, i) => `path('${jigsawPath(spec, i, untrack(() => level))}')`)
   /** The reference picture stays hidden behind a "?" until the child taps it. */
   let showPreview = $state(false)
 
@@ -45,21 +49,18 @@
   let dragging = $state<number | null>(null)
   let celebrations = $state(0)
   let offer = $state(false)
-  /** After a while without progress one loose piece and its slot glow. */
+  /** A tip, only when the child presses the hint button: one loose piece and its slot glow. */
   let tip = $state<{ slot: number; piece: number } | null>(null)
-  const hintMs = untrack(() => Number(api.param('hintMs') ?? 15000))
-  let idleTimer: ReturnType<typeof setTimeout> | undefined
-  function armTip() {
-    clearTimeout(idleTimer)
-    tip = null
-    if (offer || !alive) return
-    idleTimer = setTimeout(() => {
-      const h = hintFor(classes, pieces.map((p) => p.slot))
-      if (!h || dragging !== null) return armTip()
-      tip = h
-      api.speak(['puzzle.tip'])
-      idleTimer = setTimeout(armTip, hintMs)
-    }, hintMs)
+  let tipTimer: ReturnType<typeof setTimeout> | undefined
+  const clearTip = () => { clearTimeout(tipTimer); tip = null }
+  function giveTip() {
+    if (offer || !alive || !ready || dragging !== null) return
+    clearTip()
+    const h = hintFor(spec, classes, pieces.map((p) => p.slot), api.rng)
+    if (!h) return
+    tip = h
+    api.speak(['puzzle.tip'])
+    tipTimer = setTimeout(clearTip, 10000)
   }
   let alive = true
 
@@ -83,13 +84,12 @@
   onMount(() => {
     api.speak(['puzzle.start'])
     void findIdenticalPieces().catch((e) => { console.warn('[puzzle] could not compare pieces', e); ready = true })
-    armTip()
   })
-  onDestroy(() => { alive = false; clearTimeout(idleTimer) })
+  onDestroy(() => { alive = false; clearTimeout(tipTimer) })
 
   function start(i: number) {
     dragging = i
-    armTip()
+    clearTip()
     order = [...order.filter((k) => k !== i), i]
   }
 
@@ -98,7 +98,6 @@
     dragging = null
     pieces[i].x = Math.min(1600 - pw - M, Math.max(M, pieces[i].x + d.x))
     pieces[i].y = Math.min(1000 - ph - M, Math.max(M, pieces[i].y + d.y))
-    armTip()
     const occupied = Array.from({ length: count }, (_, slot) => pieces.some((p) => p.slot === slot))
     const target = slotFor(spec, i, pieces[i], classes, occupied)
     if (target === null) return true
@@ -112,8 +111,7 @@
   }
 
   async function finish() {
-    clearTimeout(idleTimer)
-    tip = null
+    clearTip()
     celebrations++
     const { offerNextLevel } = api.success()
     const spoken = api.speak(completionSpeech(picture.word, api.rng))
@@ -130,8 +128,8 @@
     order = Array.from({ length: count }, (_, i) => i)
     showPreview = false
     api.speak(['puzzle.start'])
+    clearTip()
     void findIdenticalPieces().catch((e) => { console.warn('[puzzle] could not compare pieces', e); ready = true })
-    armTip()
   }
 
   const slice = (i: number) => `${M - (i % spec.cols) * pw}px ${M - Math.floor(i / spec.cols) * ph}px`
@@ -143,6 +141,18 @@
       <img class="ghost" data-testid="ghost" src={picture.url} alt="" />
     {/if}
   </div>
+  <button
+    class="hint"
+    data-testid="hint"
+    aria-label={t('puzzle.hint')}
+    style:left="{HINT_BUTTON.x}px"
+    style:top="{HINT_BUTTON.y}px"
+    style:width="{HINT_BUTTON.w}px"
+    style:height="{HINT_BUTTON.h}px"
+    onclick={giveTip}
+  >
+    <img src={img('1F4A1')} alt="" />
+  </button>
   <button
     class="preview"
     class:open={showPreview}
@@ -172,8 +182,7 @@
       class:placed={p.slot !== null}
       class:dragging={dragging === p.i}
       class:tip={tip?.piece === p.i}
-      class:jigsaw={spec.jigsaw}
-      data-testid="piece-{p.i}"
+            data-testid="piece-{p.i}"
       data-placed={p.slot !== null}
       data-slot={p.slot ?? ''}
       data-class={classes[p.i]}
@@ -181,12 +190,12 @@
       style:top="{p.y - M}px"
       style:width="{pw + 2 * M}px"
       style:height="{ph + 2 * M}px"
-      style:z-index={p.slot !== null ? 1 : 2 + order.indexOf(p.i)}
+      style:z-index={p.slot !== null ? Z.placed : dragging === p.i ? Z.dragging : Z.loose + order.indexOf(p.i)}
     >
       <div
         class="face"
         role="presentation"
-        style:clip-path={spec.jigsaw ? shapes[p.i] : undefined}
+        style:clip-path={shapes[p.i]}
         style:background-image="url({picture.url})"
         style:background-size="{BOARD.w}px {BOARD.h}px"
         style:background-position={slice(p.i)}
@@ -195,32 +204,40 @@
     </div>
   {/each}
 
-  {#if celebrations > 0}
-    {#key celebrations}<Celebration />{/key}
-  {/if}
-  {#if offer}
-    <NextLevelOffer onstay={() => { offer = false; restart() }} onharder={() => api.goLevel(level + 1)} />
-  {/if}
+  <!-- Topmost layer, above every piece: the win animation and the offer for the next level. -->
+  <div class="top">
+    {#if celebrations > 0}
+      {#key celebrations}<Celebration />{/key}
+    {/if}
+    {#if offer}
+      <NextLevelOffer onstay={() => { offer = false; restart() }} onharder={() => api.goLevel(level + 1)} />
+    {/if}
+  </div>
 </main>
 
 <style>
-  main { position: absolute; inset: 0; touch-action: none; }
+  main { position: absolute; inset: 0; z-index: 0; isolation: isolate; touch-action: none; }
+  .top { position: absolute; inset: 0; z-index: 1000; pointer-events: none; }
+  .top :global(.offer) { pointer-events: auto; z-index: auto; }
+  .hint { position: absolute; z-index: 500; box-sizing: border-box; border-radius: 50%; background: #fff3c4; border: 8px solid #f5a000; box-shadow: 0 8px 0 #c47f00; display: grid; place-items: center; padding: 0; }
+  .hint img { width: 70%; height: 70%; }
   .board { position: absolute; background: var(--card); color: var(--ink); box-shadow: 0 0 0 8px var(--brand), 0 12px 0 8px var(--brand-soft); }
   .preview { position: absolute; box-sizing: border-box; padding: 8px; display: grid; place-items: center; background: #fff3c4; border: 8px solid #f5a000; border-radius: 36px; box-shadow: 0 8px 0 #c47f00; transform: rotate(3deg); }
   .preview span { font-size: 110px; font-weight: 700; color: #c47f00; line-height: 1; }
   .preview.open { background: var(--card); color: var(--ink); }
   .preview img { width: 100%; height: 100%; object-fit: contain; }
-  .slot.tip { opacity: 1; border-color: #f5a000; animation: pulse 0.9s ease-in-out infinite; }
-  .piece.tip { filter: drop-shadow(0 0 8px #f5a000) drop-shadow(0 0 4px #f5a000); animation: pulse 0.9s ease-in-out infinite; }
-  @keyframes pulse { 50% { transform: scale(1.06); } }
+  /* The tip: a solid bright frame with a wide glow on the slot, and a strong glow around the piece. */
+  .slot.tip { opacity: 1; border: 8px solid #ff8a00; background: rgba(255, 214, 0, 0.5); box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.9), 0 0 30px 14px rgba(255, 160, 0, 0.9); z-index: 5; animation: pulse 0.9s ease-in-out infinite; }
+  .piece.tip { filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px #ff8a00) drop-shadow(0 0 28px #ffd000); animation: pulse 0.9s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.08); } }
   .ghost { width: 100%; height: 100%; opacity: 0.2; }
   .slot { position: absolute; box-sizing: border-box; border: 3px dashed var(--brand); opacity: 0.5; }
-  .piece { position: absolute; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3)); }
-  .piece.dragging { filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.35)); }
-  .piece.jigsaw { filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.7)) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.25)); }
+  .piece { position: absolute; pointer-events: none; }
+  .piece.dragging { filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.7)) drop-shadow(0 14px 14px rgba(0, 0, 0, 0.35)); }
+  .piece { filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.7)) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.25)); }
   .piece.placed { filter: none; }
-  .face { position: absolute; inset: 0; pointer-events: auto; background-repeat: no-repeat; background-color: #fff; border-radius: 6px; cursor: grab; touch-action: none; }
-  .piece.jigsaw .face { border-radius: 0; }
+  .piece.tip:not(.placed) { filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px #ff8a00) drop-shadow(0 0 28px #ffd000); }
+  .face { position: absolute; inset: 0; pointer-events: auto; background-repeat: no-repeat; background-color: #fff; border-radius: 0; cursor: grab; touch-action: none; }
   .piece.dragging .face { cursor: grabbing; }
   .piece.placed .face { border-radius: 0; cursor: default; pointer-events: none; }
 </style>

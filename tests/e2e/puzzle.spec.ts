@@ -112,17 +112,14 @@ test('the reference picture hides behind a ? and can be shown and hidden again',
   await expect(page.getByTestId('preview')).toHaveCount(0)
 })
 
-test('levels 5 to 7 have 24, 48 and 96 pieces with puzzle shapes; level 4 and below are rectangles', async ({ page }) => {
+test('every level has the typical puzzle-piece shape, and the hard levels 8 to 10 have 24, 48 and 96 pieces', async ({ page }) => {
   await createProfile(page, 'Mia')
-  for (const [level, n] of [[5, 24], [6, 48], [7, 96]]) {
+  for (const [level, n] of [[1, 4], [4, 12], [5, 24], [6, 48], [7, 96], [8, 24], [9, 48], [10, 96]]) {
     await page.goto(`?seed=1#/game/puzzle/${level}`)
     await expect(page.getByTestId('piece-0')).toBeVisible()
     await expect(page.locator('[data-testid^="piece-"]')).toHaveCount(n)
     await expect(page.locator('.piece .face').first()).toHaveCSS('clip-path', /path/)
   }
-  await page.goto('?seed=1#/game/puzzle/4')
-  await expect(page.getByTestId('piece-0')).toBeVisible()
-  await expect(page.locator('.piece .face').first()).toHaveCSS('clip-path', 'none')
 })
 
 test('a jigsaw piece snaps in too, and its transparent corner does not grab clicks', async ({ page }) => {
@@ -131,12 +128,51 @@ test('a jigsaw piece snaps in too, and its transparent corner does not grab clic
   await expect(page.getByTestId('piece-0')).toHaveAttribute('data-placed', 'true')
 })
 
-test('the whole picture is available as a reference, and a tip appears when nothing happens', async ({ page }) => {
+test('there is no tip by itself, only when the hint button is pressed, and then a random piece and its slot glow', async ({ page }) => {
   await createProfile(page, 'Mia')
-  await page.goto('?seed=1&hintMs=1500#/game/puzzle/2')
+  await page.goto('?seed=1#/game/puzzle/2')
   await expect(page.getByTestId('puzzle')).toBeVisible()
   await expect(page.getByTestId('preview-toggle')).toBeVisible()
+  await page.waitForTimeout(3000)
   await expect(page.locator('.piece.tip')).toHaveCount(0)
-  await expect(page.locator('.piece.tip')).toHaveCount(1, { timeout: 5000 })
+  await expect(page.getByTestId('puzzle')).toHaveAttribute('data-ready', 'true')
+  await page.getByTestId('hint').click()
+  await expect(page.locator('.piece.tip')).toHaveCount(1)
   await expect(page.locator('.slot.tip')).toHaveCount(1)
+  // the glowing piece belongs to the glowing slot, and grabbing a piece ends the tip
+  const piece = await page.locator('.piece.tip').getAttribute('data-testid')
+  const slot = await page.locator('.slot.tip').getAttribute('data-testid')
+  expect(piece!.replace('piece-', '')).toBe(slot!.replace('slot-', ''))
+  const from = await center(page, piece!)
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await expect(page.locator('.piece.tip')).toHaveCount(0)
+  await page.mouse.up()
+})
+
+test('hard mode: a piece snaps only at the border, in the corners and next to a placed piece', async ({ page }) => {
+  await openPuzzle(page, 8) // 4 columns x 6 rows
+  await drag(page, 5, 5) // inside, nothing placed next to it
+  expect(await placed(page, 5)).toBe('false')
+  await drag(page, 0, 0) // corner
+  expect(await placed(page, 0)).toBe('true')
+  await drag(page, 4, 4) // left border
+  expect(await placed(page, 4)).toBe('true')
+  await drag(page, 5, 5) // now it lies next to the placed piece 4
+  expect(await placed(page, 5)).toBe('true')
+})
+
+test('layers: a dragged piece is above the other pieces, and the win animation and the offer are above all pieces', async ({ page }) => {
+  await openPuzzle(page, 5)
+  const z = (sel: string) => page.locator(sel).first().evaluate((el) => Number(getComputedStyle(el).zIndex))
+  const from = await center(page, 'piece-3')
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  const zs = await page.locator('.piece').evaluateAll((els) => els.map((e) => Number(getComputedStyle(e).zIndex)))
+  const dragged = await page.getByTestId('piece-3').evaluate((e) => Number(getComputedStyle(e).zIndex))
+  expect(dragged).toBe(Math.max(...zs))
+  await page.mouse.up()
+  expect(await z('.top')).toBeGreaterThan(Math.max(...zs))
+  // the game is its own layer: no piece can get above the app's back button or the captions
+  expect(await page.getByTestId('puzzle').evaluate((e) => getComputedStyle(e).isolation)).toBe('isolate')
 })
