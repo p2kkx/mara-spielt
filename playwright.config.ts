@@ -6,7 +6,7 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:4173/mara-spielt/', locale: 'de-DE' },
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
   webServer: {
-    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+    command: 'VITE_BASE=/mara-spielt/ npm run build && npm run preview -- --port 4173 --strictPort',
     url: 'http://localhost:4173/mara-spielt/',
     reuseExistingServer: false,
     timeout: 120_000,

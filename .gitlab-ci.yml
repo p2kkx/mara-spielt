@@ -1,5 +1,5 @@
 # Builds the game and publishes it on GitLab Pages.
-# The Vite base is /mara-spielt/, which matches https://longman3.gitlab.io/mara-spielt/
+# The Vite base is relative (./), so the same build serves https://longman3.gitlab.io/mara-spielt/ and a custom domain at its root
 pages:
   image: node:22
   cache:
