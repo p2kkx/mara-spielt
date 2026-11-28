@@ -4,7 +4,7 @@
   import { icon } from '../../core/img'
   import { getContext } from '../../core/audio/context'
   import Celebration from '../shared/Celebration.svelte'
-  import { playNote } from '../shared/music'
+  import { playNote, textOn } from '../shared/music'
   import type { GameApi } from '../types'
   import { dragLen } from '../lengths/logic'
   import Knob from './Knob.svelte'
@@ -165,7 +165,7 @@
 
 <main data-testid="acid" data-level={level} data-playing={playing} data-notes={countNotes(pattern)} data-beat={beat ?? ''} data-bpm={bpm} data-wave={wave}>
   {#each rows as r (r)}
-    <div class="rowlabel" style:left="{GRID.x - 86}px" style:top="{GRID.y + (ROWS - 1 - r) * CELL.h + 3}px" style:height="{CELL.h - 6}px" style:background={ROW_COLORS[r]}>{ROW_NAMES[r]}</div>
+    <div class="rowlabel" style:left="{GRID.x - 86}px" style:top="{GRID.y + (ROWS - 1 - r) * CELL.h + 3}px" style:height="{CELL.h - 6}px" style:background={ROW_COLORS[r]} style:color={textOn(ROW_COLORS[r])}>{ROW_NAMES[r]}</div>
   {/each}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="grid" style:left="{GRID.x}px" style:top="{GRID.y}px" style:width="{GRID.w}px" style:height="{GRID.h}px" data-testid="grid" onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up}>
@@ -260,7 +260,7 @@
   .note { position: absolute; box-sizing: border-box; background: var(--col); border-radius: 14px; border: 3px solid #fff; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.2); pointer-events: none; }
   .note.draft { opacity: 0.75; }
   .head { position: absolute; top: 0; bottom: 0; background: rgba(255, 216, 74, 0.28); border-left: 4px solid #f5a000; pointer-events: none; }
-  .rowlabel { position: absolute; width: 74px; border-radius: 14px; display: grid; place-items: center; font-size: 34px; font-weight: 700; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); pointer-events: none; }
+  .rowlabel { position: absolute; width: 74px; border-radius: 14px; display: grid; place-items: center; font-size: 34px; font-weight: 700;  pointer-events: none; }
   .flaglabel { position: absolute; width: 74px; height: 64px; border-radius: 14px; background: var(--brand-soft); color: var(--ink); font-size: 34px; font-weight: 700; padding: 0; }
   .flag { position: absolute; height: 64px; border-radius: 12px; background: var(--card); color: var(--ink); border: 3px solid var(--brand-soft); font-size: 32px; font-weight: 700; padding: 0; }
   .flag.dim { opacity: 0.35; }

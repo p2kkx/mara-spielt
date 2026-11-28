@@ -102,7 +102,7 @@
 
 <style>
   main { position: absolute; inset: 0; }
-  .letter { position: absolute; left: 640px; top: 150px; width: 320px; height: 300px; border-radius: 60px; background: var(--card); box-shadow: 0 10px 0 var(--brand); display: grid; place-items: center; font-size: 250px; font-weight: 600; color: var(--brand); line-height: 1; }
+  .letter { position: absolute; left: 640px; top: 150px; width: 320px; height: 300px; border-radius: 60px; background: var(--card); box-shadow: 0 10px 0 var(--brand); display: grid; place-items: center; font-size: 250px; font-weight: 600; color: var(--brand-ink); line-height: 1; }
   .options { position: absolute; left: 0; right: 0; top: 520px; display: flex; gap: 40px; justify-content: center; }
   .option { width: 330px; height: 400px; border-radius: 48px; background: var(--card); color: var(--ink); box-shadow: 0 10px 0 var(--brand-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
   .option:hover { transform: scale(1.04); }

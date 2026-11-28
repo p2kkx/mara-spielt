@@ -69,7 +69,7 @@
 <style>
   main { height: 100%; display: grid; place-items: center; }
   .grid { display: flex; flex-wrap: wrap; gap: 48px; justify-content: center; max-width: 1400px; }
-  .plus { font-size: 200px; line-height: 1; color: var(--brand); }
+  .plus { font-size: 200px; line-height: 1; color: var(--brand-ink); }
   form { display: flex; flex-direction: column; align-items: center; gap: 40px; }
   input { font: inherit; font-size: 56px; padding: 16px 28px; border-radius: 32px; border: 6px solid var(--brand); text-align: center; width: 640px; }
   .avatars { display: grid; grid-template-columns: repeat(4, 180px); gap: 28px; }

@@ -44,9 +44,11 @@
 
 <style>
   .box { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  p { font-size: 34px; margin: 0; color: #111; text-align: center; max-width: 1000px; }
+  p { font-size: 34px; margin: 0; color: inherit; text-align: center; max-width: 1000px; }
   .sum { font-size: 40px; font-weight: 700; }
-  .wrong { color: #c62828; font-weight: 600; }
-  .note { font-weight: 600; color: #2e7d32; }
+  .wrong { color: #b71c1c; font-weight: 700; }
+  :global(:root[data-dark='true']) .wrong { color: #ff8a80; }
+  :global(:root[data-dark]) :global(.pause) .wrong { color: #b71c1c; }
+  .note { font-weight: 600; }
   .forgot { font-size: 28px; padding: 10px 24px; border-radius: 22px; background: var(--brand-soft); color: #111; }
 </style>

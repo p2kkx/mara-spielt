@@ -17,7 +17,7 @@
 <style>
   .overlay { position: absolute; inset: 0; z-index: 100; background: rgba(59, 47, 74, 0.55); display: grid; place-items: center; }
   .card { width: 1100px; background: var(--card); color: var(--ink); border-radius: 48px; padding: 56px 72px; font-size: 38px; line-height: 1.4; }
-  h2 { margin: 0 0 24px; font-size: 56px; color: var(--brand); }
+  h2 { margin: 0 0 24px; font-size: 56px; color: var(--brand-text); }
   p { margin: 0 0 40px; }
   .buttons { display: flex; gap: 32px; justify-content: flex-end; }
   button { font-size: 40px; padding: 20px 48px; border-radius: 36px; }

@@ -247,7 +247,7 @@
   .slot.glow { background: #ffe38a; animation: pulse 0.9s ease-in-out infinite; }
   .thing { position: absolute; cursor: grab; user-select: none; transition: left 0.25s, top 0.25s; }
   .pat { position: absolute; top: 300px; width: 120px; height: 120px; border-radius: 24px; box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.15); display: grid; place-items: center; font-size: 72px; font-weight: 700; color: #aaa; }
-  .pat.ghost { background: var(--card); box-shadow: inset 0 0 0 6px #f5a000; color: #f5a000; }
+  .pat.ghost { background: var(--card); box-shadow: inset 0 0 0 6px #f5a000; color: #a86100; }
   .choices { position: absolute; left: 0; right: 0; top: 640px; display: flex; justify-content: center; gap: 50px; }
   .choice { width: 150px; height: 150px; border-radius: 32px; box-shadow: inset 0 -12px 0 rgba(0, 0, 0, 0.15), 0 8px 0 var(--brand-soft); }
   .choice.glow { animation: pulse 0.8s ease-in-out infinite; outline: 8px solid #ffe38a; }

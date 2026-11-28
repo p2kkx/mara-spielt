@@ -104,7 +104,7 @@
 <style>
   .mirror { transform: scaleX(-1); }
   main { position: absolute; inset: 0; }
-  .panel { position: absolute; top: 200px; width: 650px; height: 620px; border-radius: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; font-size: 90px; color: #fff; font-weight: 600; box-shadow: 0 14px 0 rgba(0, 0, 0, 0.18); }
+  .panel { position: absolute; top: 200px; width: 650px; height: 620px; border-radius: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; font-size: 90px; color: #1f1530; font-weight: 600; box-shadow: 0 14px 0 rgba(0, 0, 0, 0.18); }
   .panel.left { left: 60px; background: #5ec8f2; }
   .panel.right { right: 60px; background: #ff9f43; }
   .panel img { width: 260px; height: 260px; }

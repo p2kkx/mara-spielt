@@ -264,7 +264,7 @@
   .hint img { width: 70%; height: 70%; }
   .board { position: absolute; background: var(--card); color: var(--ink); box-shadow: 0 0 0 8px var(--brand), 0 12px 0 8px var(--brand-soft); }
   .preview { position: absolute; box-sizing: border-box; padding: 8px; display: grid; place-items: center; background: #fff3c4; border: 8px solid #f5a000; border-radius: 36px; box-shadow: 0 8px 0 #c47f00; transform: rotate(3deg); }
-  .preview span { font-size: 110px; font-weight: 700; color: #c47f00; line-height: 1; }
+  .preview span { font-size: 110px; font-weight: 700; color: #8a5200; line-height: 1; }
   .preview.open { background: var(--card); color: var(--ink); }
   .preview img { width: 100%; height: 100%; object-fit: contain; }
   /* The tip: a solid bright frame with a wide glow on the slot, and a strong glow around the piece. */

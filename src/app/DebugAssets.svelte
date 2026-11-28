@@ -262,7 +262,7 @@
 
 <style>
   main { position: absolute; inset: 0; padding: 24px 150px 24px 150px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; }
-  h1 { margin: 0; font-size: 44px; color: var(--brand); }
+  h1 { margin: 0; font-size: 44px; color: var(--brand-text); }
   nav { display: flex; gap: 10px; flex-wrap: wrap; }
   nav button, .bar button, .folder { padding: 10px 22px; border-radius: 20px; background: var(--card); color: var(--ink); font-size: 26px; box-shadow: 0 5px 0 var(--brand-soft); }
   nav button.on { background: #ffe38a; box-shadow: 0 5px 0 #f5a000; }

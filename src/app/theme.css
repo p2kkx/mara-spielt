@@ -10,11 +10,16 @@
   --brand: #ff5fa2;
   --brand-soft: #ffd6e8;
   --bg: #fff5fa;
+  /* brand colour for text: darker than the fill colour, so that it reads on white and on the light background; --brand-ink stays that dark in dark mode (cards are light there) */
+  --brand-text: #d92d78;
+  --brand-ink: #d92d78;
 }
 :root[data-theme='blue'] {
   --brand: #5ec8f2;
   --brand-soft: #cfefff;
   --bg: #f3fbff;
+  --brand-text: #0f7fb5;
+  --brand-ink: #0f7fb5;
 }
 /* Dark colours: the background goes dark, cards stay light so pictures, letters and captions keep high contrast. */
 :root[data-dark='true'] {
@@ -24,6 +29,9 @@
   --on-bg: #f6f1fb;
   color-scheme: dark;
 }
+/* text straight on the dark background: the bright brand colour */
+:root[data-dark='true'][data-theme='pink'] { --brand-text: #ff8ec0; }
+:root[data-dark='true'][data-theme='blue'] { --brand-text: #8ad8f8; }
 html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); }
 button { font: inherit; color: var(--ink); border: 0; cursor: pointer; }
 button:focus-visible { outline: 8px solid var(--ink); outline-offset: 4px; }

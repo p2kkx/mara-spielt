@@ -22,7 +22,7 @@
   .card { display: grid; place-items: center; border-radius: 18px; box-sizing: border-box; pointer-events: none; transition: transform 0.2s; }
   .pic { background: var(--card); color: var(--ink); box-shadow: 0 5px 0 var(--brand-soft), inset 0 0 0 4px #f1e6f3; }
   .num { background: var(--card); color: var(--ink); box-shadow: 0 5px 0 var(--brand-soft), inset 0 0 0 8px var(--c); grid-template-rows: 1fr auto; padding-bottom: 14px; }
-  .num b { color: var(--c); font-weight: 700; line-height: 1; align-self: end; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.15); }
+  .num b { color: var(--c); font-weight: 700; line-height: 1; align-self: end; -webkit-text-stroke: 5px #1f1530; paint-order: stroke fill; }
   .num i { border-radius: 50%; background: var(--c); opacity: 0.6; }
   .back { background: var(--brand); box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2), inset 0 0 0 6px #fff; }
   .back em { width: 50%; height: 50%; border-radius: 50%; background: var(--card); color: var(--ink); opacity: 0.5; }

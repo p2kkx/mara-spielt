@@ -100,10 +100,10 @@
 
 <style>
   main { position: absolute; inset: 0; }
-  h1 { position: absolute; left: 0; right: 0; top: 150px; margin: 0; text-align: center; font-size: 72px; color: var(--brand); }
-  .todaytext { position: absolute; left: 0; right: 0; top: 235px; margin: 0; text-align: center; font-size: 44px; color: #666; }
+  h1 { position: absolute; left: 0; right: 0; top: 150px; margin: 0; text-align: center; font-size: 72px; color: var(--brand-text); }
+  .todaytext { position: absolute; left: 0; right: 0; top: 235px; margin: 0; text-align: center; font-size: 44px; color: var(--on-bg); opacity: 0.85; }
   .grid { position: absolute; left: 250px; top: 290px; width: 1100px; display: grid; grid-template-columns: repeat(7, 150px); grid-auto-rows: 92px; gap: 6px; }
-  .head { display: grid; background: transparent; place-items: center; font-size: 48px; font-weight: 600; color: var(--brand); border-radius: 24px; }
+  .head { display: grid; background: transparent; place-items: center; font-size: 48px; font-weight: 600; color: var(--brand-text); border-radius: 24px; }
   .head.glow { background: #ffe38a; animation: pulse 0.9s ease-in-out infinite; }
   .day { font-size: 52px; font-weight: 600; background: var(--card); color: #444; border-radius: 24px; box-shadow: 0 6px 0 var(--brand-soft); }
   .day.weekend { color: #d6457b; }

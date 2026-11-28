@@ -86,7 +86,7 @@
 
 <style>
   main { position: absolute; inset: 0; }
-  .ask { position: absolute; left: 690px; top: 130px; width: 220px; height: 220px; border-radius: 50%; background: var(--card); color: var(--brand); box-shadow: 0 10px 0 var(--brand); display: grid; place-items: center; }
+  .ask { position: absolute; left: 690px; top: 130px; width: 220px; height: 220px; border-radius: 50%; background: var(--card); color: var(--brand-ink); box-shadow: 0 10px 0 var(--brand); display: grid; place-items: center; }
   .ask :global(svg) { width: 90px; height: 144px; }
   .ask span { display: none; }
   .cards { position: absolute; left: 430px; right: 430px; top: 410px; display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; }

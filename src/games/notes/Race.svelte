@@ -109,7 +109,7 @@
   .dots span.done { background: var(--brand); }
   .clock { position: absolute; right: 70px; top: 330px; font-size: 64px; font-weight: 700; color: var(--on-bg, var(--ink)); font-variant-numeric: tabular-nums; }
   .best { position: absolute; right: 70px; top: 420px; font-size: 44px; font-weight: 600; color: var(--on-bg, var(--ink)); opacity: 0.8; }
-  .result { position: absolute; left: 0; right: 0; top: 300px; display: flex; justify-content: center; align-items: center; gap: 30px; font-size: 150px; font-weight: 800; color: var(--brand); }
+  .result { position: absolute; left: 0; right: 0; top: 300px; display: flex; justify-content: center; align-items: center; gap: 30px; font-size: 150px; font-weight: 800; color: var(--brand-text); }
   .result.record { animation: pop 0.6s ease-out; }
   .cup { width: 150px; height: 150px; }
   .best { display: flex; align-items: center; gap: 10px; }

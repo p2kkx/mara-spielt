@@ -146,7 +146,7 @@
 
 <style>
   main { position: absolute; inset: 0; }
-  .letter { position: absolute; left: 230px; top: 120px; width: 700px; text-align: center; font-size: 400px; line-height: 1.05; font-weight: 600; color: var(--brand); }
+  .letter { position: absolute; left: 230px; top: 120px; width: 700px; text-align: center; font-size: 400px; line-height: 1.05; font-weight: 600; color: var(--brand-text); }
   .cap { font-size: 0.6em; margin-left: 24px; opacity: 0.85; color: #e0457b; }
   .idle { position: absolute; left: 600px; top: 170px; width: 400px; height: 400px; opacity: 0.8; }
   .example { position: absolute; left: 880px; top: 150px; width: 420px; display: flex; flex-direction: column; align-items: center; font-size: 64px; }

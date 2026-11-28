@@ -207,7 +207,7 @@
 
 <style>
   main { height: 100%; box-sizing: border-box; padding: 40px 80px 40px 200px; overflow-y: auto; font-size: 30px; }
-  h1 { margin: 0 0 16px; color: var(--brand); font-size: 64px; }
+  h1 { margin: 0 0 16px; color: var(--brand-text); font-size: 64px; }
   h2 { margin: 24px 0 8px; font-size: 34px; }
   section { margin-bottom: 8px; }
   /* black text on the pink buttons, also on the chosen one (white on pink was hard to read) */

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { speakOn } from '../../app/speakOn'
-  import { NOTE_COLORS, noteName } from '../shared/music'
+  import { NOTE_COLORS, noteName, textOn } from '../shared/music'
 
   /** Eight coloured keys C to C, with the five black keys hinted at between them. `lit`: the key that sounds; `glowName`: keys with this note name glow; `shake`: a key that was wrong. */
   let { onpress, lit = null, glowName = null, shake = null, speak = true }: { onpress: (degree: number) => void; lit?: number | null; glowName?: string | null; shake?: number | null; speak?: boolean } = $props()
@@ -21,6 +21,7 @@
       class:shake={shake === d}
       style:left="{keyX(d)}px"
       style:background={NOTE_COLORS[noteName(d)]}
+      style:color={textOn(NOTE_COLORS[noteName(d)])}
       data-testid="key-{d}"
       aria-label={noteName(d)}
       use:say={[`notes.say.${noteName(d)}`]}
@@ -34,7 +35,7 @@
 
 <style>
   .piano { position: absolute; inset: 0; pointer-events: none; }
-  .key { position: absolute; top: 700px; width: 144px; height: 230px; border-radius: 0 0 28px 28px; color: #fff; font-size: 72px; font-weight: 700; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3); box-shadow: inset 0 -14px 0 rgba(0, 0, 0, 0.18), 0 6px 0 rgba(0, 0, 0, 0.15); display: grid; align-items: end; justify-items: center; padding-bottom: 20px; pointer-events: auto; }
+  .key { position: absolute; top: 700px; width: 144px; height: 230px; border-radius: 0 0 28px 28px; font-size: 72px; font-weight: 700; box-shadow: inset 0 -14px 0 rgba(0, 0, 0, 0.18), 0 6px 0 rgba(0, 0, 0, 0.15); display: grid; align-items: end; justify-items: center; padding-bottom: 20px; pointer-events: auto; }
   .black { position: absolute; top: 700px; width: 88px; height: 140px; border-radius: 0 0 18px 18px; background: linear-gradient(#3a3a48, #1d1d28); box-shadow: inset 0 -10px 0 rgba(255, 255, 255, 0.08), 0 6px 0 rgba(0, 0, 0, 0.25); pointer-events: none; z-index: 2; }
   .key:active { transform: translateY(6px); }
   .key.lit { filter: brightness(1.25) saturate(1.2); transform: translateY(6px); }

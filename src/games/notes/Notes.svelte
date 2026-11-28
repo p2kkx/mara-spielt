@@ -113,5 +113,5 @@
   main { position: absolute; inset: 0; }
   .hit { position: absolute; width: 90px; height: 76px; background: transparent; border-radius: 40px; }
   .hit:hover { background: rgba(255, 216, 74, 0.35); }
-  .name { position: absolute; left: 0; right: 0; top: 200px; text-align: center; font-size: 110px; font-weight: 700; color: var(--brand); height: 130px; }
+  .name { position: absolute; left: 0; right: 0; top: 200px; text-align: center; font-size: 110px; font-weight: 700; color: var(--brand-text); height: 130px; }
 </style>

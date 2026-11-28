@@ -149,3 +149,13 @@ export function playNote(midi: number, { instrument = 'bell', at, dur = 0.5, hol
     console.warn('[music] note not played', e) // no Web Audio: the game still works without sound
   }
 }
+
+/** The text colour that reads best on a note colour (or any other colour): dark on the light ones (yellow, orange, cyan, green), white on the dark ones. */
+export function textOn(hex: string): string {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  })
+  const l = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return (l + 0.05) / 0.05 > 1.05 / (l + 0.05) ? '#1f1530' : '#ffffff'
+}

@@ -103,7 +103,7 @@
 
 <style>
   main { position: absolute; inset: 0; }
-  .score { position: absolute; font-size: 54px; font-weight: 700; color: var(--brand); }
+  .score { position: absolute; font-size: 54px; font-weight: 700; color: var(--brand-text); }
   .score.fox { right: 140px; top: 330px; }
   .score.you { left: 140px; top: 420px; }
   .pile { position: absolute; top: 230px; width: 200px; height: 280px; }

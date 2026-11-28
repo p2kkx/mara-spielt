@@ -200,11 +200,11 @@
   .seg.glow { animation: pulse 0.9s ease-in-out infinite; outline: 8px solid #ffe38a; }
   .season { grid-area: a; justify-self: start; }
   .season img { width: 38px; height: 38px; display: block; }
-  .num { grid-area: b; justify-self: end; font-size: 26px; font-weight: 700; color: #777; }
+  .num { grid-area: b; justify-self: end; font-size: 26px; font-weight: 700; color: #3d3d3d; }
   .name { grid-area: c; font-size: 28px; font-weight: 700; color: #444; }
   .centre { position: absolute; left: 520px; top: 405px; width: 560px; text-align: center; pointer-events: none; }
-  .big { font-size: 84px; font-weight: 700; color: var(--brand); min-height: 100px; }
-  .today { font-size: 44px; color: #666; }
+  .big { font-size: 84px; font-weight: 700; color: var(--brand-text); min-height: 100px; }
+  .today { font-size: 44px; color: var(--on-bg); opacity: 0.85; }
   .card { position: absolute; background: var(--card); border-radius: 22px; display: grid; place-items: center; font-size: 36px; font-weight: 700; color: #444; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15); cursor: grab; user-select: none; transition: left 0.25s, top 0.25s; }
   .card.placed { cursor: default; pointer-events: none; font-size: 30px; }
   .box { position: absolute; border-radius: 40px; box-shadow: inset 0 0 0 8px rgba(0, 0, 0, 0.08), 0 8px 0 rgba(0, 0, 0, 0.1); }

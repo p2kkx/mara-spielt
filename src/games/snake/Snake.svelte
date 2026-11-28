@@ -191,8 +191,8 @@
   .tongue::after { bottom: -3px; transform: rotate(32deg); }
   @keyframes flick { 0%, 58%, 100% { transform: scaleX(0.12); } 64% { transform: scaleX(1); } 70% { transform: scaleX(0.5); } 76% { transform: scaleX(1); } 84% { transform: scaleX(0.12); } }
   .over img { width: 160px; height: 160px; margin-left: 20px; }
-  .over { position: absolute; left: 80px; top: 200px; width: 1080px; height: 720px; display: flex; align-items: center; justify-content: center; font-size: 200px; font-weight: 600; color: var(--brand); background: rgba(255, 255, 255, 0.55); border-radius: 20px; }
-  .count { position: absolute; left: 1240px; top: 230px; width: 330px; display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 90px; font-weight: 600; color: var(--brand); }
+  .over { position: absolute; left: 80px; top: 200px; width: 1080px; height: 720px; display: flex; align-items: center; justify-content: center; font-size: 200px; font-weight: 600; color: var(--brand-text); background: rgba(255, 255, 255, 0.55); border-radius: 20px; }
+  .count { position: absolute; left: 1240px; top: 230px; width: 330px; display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 90px; font-weight: 600; color: var(--brand-text); }
   .count img { width: 80px; height: 80px; }
   .pad { position: absolute; left: 1240px; top: 380px; width: 330px; height: 300px; }
   .arrow { position: absolute; width: 120px; height: 120px; border-radius: 30px; background: var(--card); color: var(--ink); box-shadow: 0 8px 0 var(--brand-soft); display: grid; place-items: center; }

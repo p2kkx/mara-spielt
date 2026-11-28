@@ -54,5 +54,5 @@
   .dial { position: relative; width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5a5a66, #222230); border: 6px solid var(--c); box-shadow: 0 7px 0 rgba(0, 0, 0, 0.25); touch-action: none; padding: 0; }
   .dial i { position: absolute; left: 50%; top: 50%; width: 8px; height: 42px; margin-left: -4px; margin-top: -42px; border-radius: 4px; background: #fff; transform-origin: 50% 42px; transform: rotate(var(--a)); }
   .dial.dragging { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25); }
-  span { font-size: 28px; font-weight: 600; color: var(--ink); }
+  span { font-size: 28px; font-weight: 600; color: var(--on-bg); }
 </style>

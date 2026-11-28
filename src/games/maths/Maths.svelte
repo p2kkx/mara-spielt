@@ -130,5 +130,5 @@
   .cell.empty { background: #fff7d6; }
   .plate { position: absolute; top: 280px; width: 340px; height: 240px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #fff 0 62%, #e9e4f0 64% 100%); box-shadow: 0 10px 0 var(--brand-soft); }
   .plate img { position: absolute; width: 110px; height: 110px; }
-  .sum { position: absolute; left: 0; right: 0; top: 590px; text-align: center; font-size: 110px; font-weight: 700; color: var(--brand); }
+  .sum { position: absolute; left: 0; right: 0; top: 590px; text-align: center; font-size: 110px; font-weight: 700; color: var(--brand-text); }
 </style>

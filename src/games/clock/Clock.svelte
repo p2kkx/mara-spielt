@@ -154,6 +154,6 @@
   .hidden { display: none; }
   g { cursor: grab; }
   g.sel circle { stroke-width: 12; }
-  .digital { position: absolute; left: 1120px; top: 300px; width: 420px; text-align: center; font-size: 190px; font-weight: 600; color: var(--brand); }
-  .now { position: absolute; left: 1120px; top: 560px; width: 420px; text-align: center; font-size: 100px; color: #999; }
+  .digital { position: absolute; left: 1120px; top: 300px; width: 420px; text-align: center; font-size: 190px; font-weight: 600; color: var(--brand-text); }
+  .now { position: absolute; left: 1120px; top: 560px; width: 420px; text-align: center; font-size: 100px; color: var(--on-bg); opacity: 0.8; }
 </style>

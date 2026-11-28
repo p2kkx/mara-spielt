@@ -120,7 +120,7 @@
   .back img { width: 55%; height: 55%; }
   .front { background: var(--card); color: var(--ink); transform: rotateY(180deg); }
   .front img { width: 80%; height: 80%; }
-  .letter { font-weight: 600; color: var(--brand); line-height: 1; }
+  .letter { font-weight: 600; color: var(--brand-ink); line-height: 1; }
   .matched .front { background: #e4f9e6; box-shadow: 0 0 0 8px #7ee08a; }
   .card:hover .inner:not(:where(.up *, .matched *)) { transform: scale(1.04); }
 </style>

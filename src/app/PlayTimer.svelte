@@ -88,7 +88,7 @@
   .left.low { opacity: 1; border: 3px solid var(--brand); }
   .warn { position: absolute; right: 37px; top: 180px; z-index: 40; width: 110px; height: 110px; border-radius: 50%; background: var(--card); color: var(--ink); border: 6px solid var(--brand); display: grid; place-items: center; animation: wobble 1.4s ease-in-out infinite; pointer-events: none; }
   .warn img { width: 70px; height: 70px; }
-  .pause { position: absolute; inset: 0; z-index: 90; background: var(--brand-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
+  .pause { position: absolute; inset: 0; z-index: 90; background: var(--brand-soft); color: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
   .panel { z-index: 95; }
   .choices { display: grid; grid-template-columns: repeat(3, 220px); gap: 24px; }
   .choices button, .cancel { font-size: 44px; padding: 22px 0; border-radius: 28px; background: var(--card); color: #111; box-shadow: 0 8px 0 var(--brand); }

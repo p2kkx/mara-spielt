@@ -17,7 +17,7 @@
 
 <style>
   main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 40px; }
-  h1 { color: var(--brand); font-size: 72px; }
+  h1 { color: var(--brand-text); font-size: 72px; }
   ul { line-height: 1.8; }
-  a { color: var(--ink); }
+  a { color: var(--on-bg); text-decoration: underline; }
 </style>

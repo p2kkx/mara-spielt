@@ -4,7 +4,7 @@
   import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
-  import { INSTRUMENTS, NOTE_COLORS, noteName, playNote, scaleMidi, type Instrument } from '../shared/music'
+  import { INSTRUMENTS, NOTE_COLORS, noteName, playNote, scaleMidi, textOn, type Instrument } from '../shared/music'
   import type { GameApi } from '../types'
   import { CELL, COLS, GRID, ROWS, askSpeech, cellAt, countNotes, drawLine, emptyMelody, hintSpeech, nextNoteCol, nextTune, shouldReward, signature, toggleNote, tuneGhost, winSpeech, type Melody, type Tune } from './logic'
   import { sleep } from '../../core/sleep'
@@ -195,7 +195,7 @@
 
 <main data-testid="melody" data-level={level} data-playing={playing} data-notes={countNotes(notes)} data-tune={tune?.id ?? ''} data-step={stepCol}>
   {#each rows as r (r)}
-    <div class="rowlabel" style:left="{GRID.x - 86}px" style:top="{GRID.y + (ROWS - 1 - r) * CELL.h + 4}px" style:height="{CELL.h - 8}px" style:background={NOTE_COLORS[noteName(r)]}>{noteName(r)}</div>
+    <div class="rowlabel" style:left="{GRID.x - 86}px" style:top="{GRID.y + (ROWS - 1 - r) * CELL.h + 4}px" style:height="{CELL.h - 8}px" style:background={NOTE_COLORS[noteName(r)]} style:color={textOn(NOTE_COLORS[noteName(r)])}>{noteName(r)}</div>
   {/each}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="grid" style:left="{GRID.x}px" style:top="{GRID.y}px" style:width="{GRID.w}px" style:height="{GRID.h}px" data-testid="grid" onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up}>
@@ -265,7 +265,7 @@
   .cell.faint { background: var(--col); opacity: 0.3; border-radius: 18px; border-color: #fff; }
   .cell.glow { opacity: 0.95; animation: pulse 0.8s ease-in-out infinite; }
   .head { position: absolute; top: 0; bottom: 0; background: rgba(255, 216, 74, 0.35); border-left: 4px solid #f5a000; pointer-events: none; }
-  .rowlabel { position: absolute; width: 74px; border-radius: 16px; display: grid; place-items: center; font-size: 40px; font-weight: 700; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); pointer-events: none; }
+  .rowlabel { position: absolute; width: 74px; border-radius: 16px; display: grid; place-items: center; font-size: 40px; font-weight: 700;  pointer-events: none; }
   .bar { position: absolute; left: 130px; top: 850px; width: 1340px; display: flex; gap: 60px; align-items: center; }
   .group { display: flex; gap: 20px; }
   .trash { margin-left: auto; }

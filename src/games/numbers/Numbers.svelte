@@ -135,7 +135,7 @@
 
 <style>
   main { position: absolute; inset: 0; }
-  .number { position: absolute; left: 150px; top: 120px; width: 520px; text-align: center; font-size: 520px; line-height: 1.05; font-weight: 600; color: var(--brand); }
+  .number { position: absolute; left: 150px; top: 120px; width: 520px; text-align: center; font-size: 520px; line-height: 1.05; font-weight: 600; color: var(--brand-text); }
   .idle { position: absolute; left: 600px; top: 170px; width: 400px; height: 400px; opacity: 0.8; }
   .things { position: absolute; left: 760px; top: 220px; width: 780px; min-height: 420px; display: grid; gap: 22px; align-content: center; justify-content: center; }
   .things img { width: 130px; height: 130px; }
