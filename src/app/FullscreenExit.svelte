@@ -2,8 +2,9 @@
   import { onMount } from 'svelte'
   import { t } from '../core/i18n/i18n'
   import HoldLock from './HoldLock.svelte'
+  import { app } from './state.svelte'
 
-  /** Small exit button for full screen, bottom right; like every parent control it needs a 3 second hold. */
+  /** Small exit button for full screen, bottom right, only on the very first page (the start screen, where there is no way back); like every parent control it needs a 3 second hold. */
   let full = $state(!!document.fullscreenElement)
   onMount(() => {
     const sync = () => { full = !!document.fullscreenElement }
@@ -12,7 +13,7 @@
   })
 </script>
 
-{#if full}
+{#if full && app.route.name === 'start'}
   <div class="exit">
     <HoldLock small symbol="FULLSCREEN-EXIT" testid="fullscreen-exit" label={t('fullscreen.exit')} onunlock={() => void document.exitFullscreen?.()} />
   </div>
