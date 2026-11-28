@@ -81,3 +81,9 @@ export function pauseEndLabel(until: number, now: number): { time: string; tomor
   const time = `${end.getHours()}:${String(end.getMinutes()).padStart(2, '0')}`
   return { time, tomorrow: end.toDateString() !== new Date(now).toDateString() }
 }
+
+/** "12:05": the play time left, rounded up to whole seconds. */
+export function clockLabel(ms: number): string {
+  const sec = Math.ceil(ms / 1000)
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`
+}
