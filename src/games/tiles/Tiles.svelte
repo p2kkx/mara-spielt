@@ -139,11 +139,12 @@
 <style>
   main { position: absolute; inset: 0; }
   /* A tile is a block with a visible thickness; every layer up has a lighter face, a thicker side and a longer shadow on what lies below. */
-  .tile { --face: #ecdfbf; --face2: #dccfa9; --side: #a89468; --lift: 12px; position: absolute; padding: 0; border-radius: 18px; border: 2px solid rgba(255, 255, 255, 0.7); background: linear-gradient(160deg, var(--face), var(--face2)); box-shadow: 0 var(--lift) 0 var(--side), 0 calc(var(--lift) + 6px) 14px rgba(0, 0, 0, 0.3); display: grid; place-items: center; filter: brightness(0.86); transition: transform 0.2s, opacity 0.3s; }
-  .tile.l1 { --face: #f8eed4; --face2: #ebdcb4; --side: #b9a47a; --lift: 16px; }
-  .tile.l2 { --face: #fffbea; --face2: #f5e8c6; --side: #c9b588; --lift: 20px; }
+  /* A Mahjong stone: ivory face, a green back that shows as the thickness, the picture on a framed plate. Every layer up is lighter, thicker and casts a longer shadow. */
+  .tile { --face: #f3ead0; --face2: #e2d6b0; --side: #2f7d4f; --lift: 14px; position: absolute; padding: 0; border-radius: 16px; border: 3px solid #fffdf2; background: linear-gradient(160deg, var(--face), var(--face2)); box-shadow: 0 var(--lift) 0 var(--side), 0 calc(var(--lift) + 6px) 14px rgba(0, 0, 0, 0.35), inset 0 0 0 5px rgba(120, 90, 40, 0.18); display: grid; place-items: center; filter: brightness(0.82); transition: transform 0.2s, opacity 0.3s; }
+  .tile.l1 { --face: #f9f2dc; --face2: #eadfbc; --side: #3a9462; --lift: 18px; }
+  .tile.l2 { --face: #fffdf0; --face2: #f4e9c8; --side: #47a874; --lift: 22px; }
   .tile.free { filter: none; transform: translateY(-5px); box-shadow: 0 calc(var(--lift) + 5px) 0 var(--side), 0 calc(var(--lift) + 14px) 16px rgba(0, 0, 0, 0.3); }
-  .tile img { width: 80%; height: 80%; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25)); }
+  .tile img { width: 76%; height: 76%; padding: 4%; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 3px #c8b88e; pointer-events: none; }
   .tile.sel { background: linear-gradient(160deg, #fff3b0, #ffe070); animation: pulse 0.8s ease-in-out infinite; }
   .tile.hint { animation: pulse 0.7s ease-in-out infinite; outline: 8px solid #ffe38a; }
   .tile.leaving { transform: scale(0.2) rotate(18deg); opacity: 0; }
