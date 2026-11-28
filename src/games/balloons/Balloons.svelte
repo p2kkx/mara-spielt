@@ -133,8 +133,7 @@
       data-testid="balloon-{b.id}"
       data-label={b.label}
       aria-label={b.label}
-      style:left="{b.x}px"
-      style:top="{b.y}px"
+      style:transform="translate({b.x}px, {b.y}px)"
       style:width="{BALLOON.w}px"
       style:height="{BALLOON.h}px"
       onpointerdown={() => press(b)}
@@ -154,10 +153,10 @@
 
 <style>
   main { position: absolute; inset: 0; overflow: hidden; }
-  .balloon { position: absolute; padding: 0; background: none; touch-action: none; }
+  .balloon { position: absolute; left: 0; top: 0; will-change: transform; padding: 0; background: none; touch-action: none; }
   .balloon img { width: 100%; height: 100%; pointer-events: none; }
   .balloon span { position: absolute; inset: 0 0 50px; display: grid; place-items: center; font-size: 110px; font-weight: 600; color: #fff; text-shadow: 0 4px 0 rgba(0, 0, 0, 0.3); pointer-events: none; }
   .wobble { animation: wobble 0.5s; }
   .glow { filter: drop-shadow(0 0 22px #ffd84a) drop-shadow(0 0 10px #ffd84a); }
-  @keyframes wobble { 20% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } 80% { transform: rotate(-5deg); } }
+  @keyframes wobble { 20% { rotate: -9deg; } 50% { rotate: 9deg; } 80% { rotate: -5deg; } }
 </style>
