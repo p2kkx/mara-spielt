@@ -1,6 +1,10 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import { CLEF_BOUNDS, CLEF_PATH } from './clef'
   import { STAVE, needsLedger, noteY } from './logic'
+
+  /** One staff space (`STAVE.step * 2`, the distance between two lines) is 250 font units. */
+  const CLEF_SCALE = (STAVE.step * 2) / 250
 
   /** A treble clef stave with notes. `halo`: a pulsing ring behind the note, `faded`: already played. */
   export interface StaveNote { x: number; d: number; color: string; halo?: boolean; faded?: boolean }
@@ -11,11 +15,8 @@
 <svg class="stave" viewBox="0 0 1600 1000" aria-hidden="true">
   {#each [0, 1, 2, 3, 4] as i}<line x1={STAVE.left} x2={STAVE.right} y1={STAVE.bottom - i * STAVE.step * 2} y2={STAVE.bottom - i * STAVE.step * 2} stroke="#333" stroke-width="4" />{/each}
   <line x1={STAVE.left} x2={STAVE.left} y1={STAVE.bottom - 160} y2={STAVE.bottom} stroke="#333" stroke-width="6" />
-  <!-- treble clef, drawn as a path: it curls around the G line -->
-  <g transform="translate(290 {STAVE.bottom - 205}) scale(1.35)" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M32 112 C 16 98 14 78 32 70 C 50 64 58 84 44 96 C 34 104 20 98 22 86" transform="translate(-4 4)" />
-    <path d="M36 4 C 50 18 46 44 36 66 C 30 80 32 110 32 140 C 32 158 12 160 10 146 C 10 136 24 134 26 146" />
-  </g>
+  <!-- treble clef: a font outline, its origin sits on the G line (the second line from the bottom); a staff space is 250 font units -->
+  <path d={CLEF_PATH} transform="translate({STAVE.left + 28 - CLEF_BOUNDS.x * CLEF_SCALE} {STAVE.bottom - 2 * STAVE.step * 1}) scale({CLEF_SCALE} {-CLEF_SCALE})" fill="#333" />
   {#each notes as n, i (i)}
     <g opacity={n.faded ? 0.45 : 1}>
       {#if n.halo}<circle cx={n.x} cy={noteY(n.d)} r="46" fill="#ffd84a" opacity="0.8" class="pulse" />{/if}
