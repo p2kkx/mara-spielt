@@ -112,4 +112,4 @@ export const currentProfile = () => activeProfile(store)
 
 export { icon, img } from '../core/img'
 
-export const AVATARS = ['1F984', '1F431', '1F436', '1F98A', '1F981', '1F989', '1F69C', '1F478', 'MARA']
+export const AVATARS = ['1F984', '1F431', '1F436', '1F98A', '1F981', '1F989', '1F69C', 'MARA']
