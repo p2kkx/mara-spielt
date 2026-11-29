@@ -11,7 +11,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 API = "https://commons.wikimedia.org/w/api.php"
-UA = {"User-Agent": "mara-spielt/0.1 (kids game; https://gitlab.com/longman3/mara-spielt)"}
+UA = {"User-Agent": "mara-spielt/0.1 (kids game; https://github.com/p2kkx/mara-spielt)"}
 OK = re.compile(r"^(Public domain|CC0|CC BY(-SA)? [0-9.]+)$")
 SIZE = 1000
 
