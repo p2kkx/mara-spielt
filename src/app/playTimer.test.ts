@@ -71,3 +71,9 @@ describe('clock label', () => {
     expect(clockLabel(0)).toBe('0:00')
   })
 })
+
+describe('locking right now', () => {
+  it('shows the pause even when no time limit is set', () => {
+    expect(phaseOf({ ...newTimer(), over: true }, { ...cfg, limitMs: 0 })).toBe('over')
+  })
+})

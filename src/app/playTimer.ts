@@ -31,8 +31,8 @@ export const newTimer = (): TimerState => ({ elapsed: 0, graceElapsed: 0, roundD
 export const DEFAULTS: Omit<TimerConfig, 'limitMs'> = { warnMs: 3 * 60_000, graceMs: 3 * 60_000, freeGraceMs: 60_000, settleMs: 3500 }
 
 export function phaseOf(s: TimerState, cfg: TimerConfig): Phase {
+  if (s.over) return 'over' // also without a time limit: a parent can lock the device right away
   if (cfg.limitMs <= 0) return 'off'
-  if (s.over) return 'over'
   const left = cfg.limitMs - s.elapsed
   return left <= 0 ? 'grace' : left <= cfg.warnMs ? 'warning' : 'playing'
 }
@@ -66,7 +66,7 @@ export function configFrom(minutes: number, param: (name: string) => string | nu
   }
 }
 
-export const MINUTE_CHOICES = [0, 10, 15, 20, 30, 45, 60]
+export const MINUTE_CHOICES = [0, 5, 10, 15, 20, 30, 45, 60, 90, 120]
 
 export const PAUSE_CHOICES = [0, 30, 60, 120, 180, 240, 360, 720, 1440]
 

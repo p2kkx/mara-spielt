@@ -32,13 +32,22 @@ export function tick(dt: number): void {
   refresh()
   if (play.phase === before) return
   if (play.phase === 'warning') void speech.speak(['timer.warn'])
-  if (play.phase === 'over') {
-    go({ name: 'home' }) // the game is closed, so nothing keeps running under the pause screen
-    const pauseMs = pauseMsFrom(app.save.settings.pauseMinutes ?? 0, (n) => params.get(n))
-    // Without a pause the lock stays until a parent unlocks it; either way it survives a reload and holds for every player.
-    store.update((s) => { if (pauseMs > 0) s.pauseUntil = Date.now() + pauseMs; else s.timeUp = true })
-    void speech.speak(['timer.over'])
-  }
+  if (play.phase === 'over') startPause()
+}
+
+function startPause(): void {
+  go({ name: 'home' }) // the game is closed, so nothing keeps running under the pause screen
+  const pauseMs = pauseMsFrom(app.save.settings.pauseMinutes ?? 0, (n) => params.get(n))
+  // Without a pause the lock stays until a parent unlocks it; either way it survives a reload and holds for every player.
+  store.update((s) => { if (pauseMs > 0) s.pauseUntil = Date.now() + pauseMs; else s.timeUp = true })
+  void speech.speak(['timer.over'])
+}
+
+/** A parent locks the device right now, whatever the timer says. */
+export function lockNow(): void {
+  play.s = { ...newTimer(), over: true }
+  refresh()
+  startPause()
 }
 
 /** Play time left in ms (0 once the limit is reached), or null when the timer is off or the pause screen is up. */

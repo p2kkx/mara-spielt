@@ -118,7 +118,7 @@
   function holdStart() { holding = true; holdTimer = setTimeout(() => { blocks = []; holding = false; persist() }, 1000) }
   function holdEnd() { holding = false; clearTimeout(holdTimer) }
 
-  const ICON: Record<Instrument, string> = { bell: '1F514', flute: '1FA88', xylophone: '1F3B9' }
+  const ICON: Record<Instrument, string> = { bell: '1F514', flute: '1FA88', xylophone: 'XYLOPHONE' }
   const rows = Array.from({ length: ROWS }, (_, i) => ROWS - 1 - i)
   const shown = $derived(draft ? [...blocks, draft] : blocks)
 </script>

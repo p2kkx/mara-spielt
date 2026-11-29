@@ -10,7 +10,7 @@
   import { autoFullscreenOn, setAutoFullscreen } from './autoFullscreen'
   import KeyPad from './KeyPad.svelte'
   import { clearPin, hasPin, setPin } from './pin.svelte'
-  import { setPauseMinutes, setPlayMinutes } from './playTimer.svelte'
+  import { lockNow, setPauseMinutes, setPlayMinutes } from './playTimer.svelte'
   import { acceptConsent, app, go, icon, revokeConsentAndDelete, store } from './state.svelte'
 
   let { back }: { back: Route } = $props()
@@ -140,6 +140,7 @@
         {n === 0 ? t('parent.timer.off') : t('parent.timer.minutes', { n: String(n) })}
       </button>
     {/each}
+    <button data-testid="lock-now" onclick={lockNow}>{t('parent.lockNow')}</button>
     <p class="note">{t('parent.timer.hint')}</p>
   </section>
 

@@ -41,7 +41,7 @@ def render(kind: str, n: int) -> None:
         return
     prompt = (AVATAR if kind == "avatar" else FAVICON).format(look=LOOK, name=name)
     for _ in range(2):
-        subprocess.run([CODEX, "exec", "-s", "workspace-write", "--skip-git-repo-check", "-i", str(DIR / "source.png"), prompt],
+        subprocess.run([CODEX, "exec", "-s", "workspace-write", "--skip-git-repo-check", prompt, "-i", str(DIR / "source.png")],  # -i is variadic: the prompt must come first
                        cwd=DIR, capture_output=True, text=True, timeout=900)
         if (DIR / name).exists():
             print("ok", name, flush=True)

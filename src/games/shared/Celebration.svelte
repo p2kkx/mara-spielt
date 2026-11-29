@@ -1,18 +1,19 @@
 <script lang="ts">
   import { icon } from '../../core/img'
-  import { CELEBRATION_VARIANTS, type CelebrationVariant } from './celebrationVariants'
+  import { CELEBRATION_VARIANTS, variantsFor, type CelebrationVariant } from './celebrationVariants'
 
-  const VARIANTS = CELEBRATION_VARIANTS
+  const blue = document.documentElement.dataset.theme === 'blue'
+  const VARIANTS = variantsFor(blue ? 'blue' : 'pink')
   type Variant = CelebrationVariant
   /** `force`: show exactly this animation (the debug gallery). */
   let { force = null }: { force?: Variant | null } = $props()
   // A different animation each time (the sequence is not part of the game's seeded randomness).
   // `?celebration=<name>` forces one, for checking them while developing.
   const forced = force ?? (new URLSearchParams(location.search).get('celebration') as Variant | null)
-  const variant: Variant = forced && VARIANTS.includes(forced) ? forced : VARIANTS[Math.floor(Math.random() * VARIANTS.length)]
+  const variant: Variant = forced && CELEBRATION_VARIANTS.includes(forced) ? forced : VARIANTS[Math.floor(Math.random() * VARIANTS.length)]
   const pick = <T,>(xs: T[], i: number): T => xs[i % xs.length]
   const SPARKLE = ['2B50', '1F31F', '2764', '1F48E']
-  const BLOOMS = ['1F337', '1F33B', '1F423', '1F431', '1F984', '1F451']
+  const BLOOMS = blue ? ['1F69C', '1F692', '1F69A', '1F681', '1F415', '1F3C6'] : ['1F337', '1F33B', '1F423', '1F431', '1F984', '1F451']
 
   const burst = Array.from({ length: 14 }, (_, i) => {
     const a = (i / 14) * Math.PI * 2
@@ -44,12 +45,22 @@
   // shooting stars: stars cross the sky from the top left to the bottom right, each with a little sparkle behind it
   const shooting = Array.from({ length: 7 }, (_, i) => ({ left: -120 + i * 190, top: -120 + (i % 3) * 90, delay: i * 190, src: i % 2 ? '1F31F' : '2B50' }))
   // parade: five animals walk across the screen one after the other, bobbing along
-  const parade = ['1F984', '1F418', '1F981', '1F98A', '1F989'].map((src, i) => ({ src, delay: i * 420 }))
+  const parade = [blue ? '1F995' : '1F984', '1F418', '1F981', '1F98A', '1F989'].map((src, i) => ({ src, delay: i * 420 }))
   // garden: flowers grow out of the ground one after the other, butterflies and bees fly over them
   const garden = Array.from({ length: 8 }, (_, i) => ({ left: 60 + i * 190, delay: i * 140, src: pick(['1F337', '1F33B', '1F339', '1F331'], i + (i % 3)) }))
   const bugs = [{ src: '1F98B', top: 330, delay: 300 }, { src: '1F41D', top: 450, delay: 700 }, { src: '1F98B', top: 250, delay: 1100 }]
   // gallop: the unicorn gallops across and leaves a trail of hearts and stars
   const gallop = Array.from({ length: 9 }, (_, i) => ({ left: 120 + i * 150, delay: 250 + i * 190, src: i % 2 ? '2B50' : '2764' }))
+  // convoy: five vehicles drive across one after the other
+  const convoy = ['1F69A', '1F68C', '1F693', '1F697', '1F686'].map((src, i) => ({ src, delay: i * 420 }))
+  // tractor: it drives across at 1800 px in 2.4 s (starting 300 px left of the screen); a stalk of corn grows where it has just been
+  const corn = Array.from({ length: 7 }, (_, i) => ({ left: 100 + i * 210, delay: Math.round(((100 + i * 210 + 300) / 2000) * 2400) + 150 }))
+  // firetruck: water sprays up from it every so often while it drives across
+  const spray = Array.from({ length: 6 }, (_, i) => ({ left: 200 + i * 240, delay: Math.round(((200 + i * 240 + 300) / 2000) * 2400) }))
+  // helicopter: it flies across and drops presents that sway down
+  const gifts = Array.from({ length: 6 }, (_, i) => ({ left: 200 + i * 230, delay: Math.round(((200 + i * 230 + 300) / 2000) * 2400), src: i % 2 ? '1F381' : '1F388' }))
+  // digger: the excavator nods three times and every nod throws a rock into the pile on the right
+  const rocks = [0, 1, 2].map((i) => ({ delay: 700 + i * 450, x: 560 + i * 70 }))
 </script>
 
 <div class="wrap" aria-hidden="true">
@@ -119,6 +130,21 @@
   {:else if variant === 'garden'}
     {#each garden as g}<img class="grow" src={icon(g.src)} alt="" style="left:{g.left}px; animation-delay:{g.delay}ms" />{/each}
     {#each bugs as b}<div class="flyer" style="top:{b.top}px; animation-delay:{b.delay}ms"><img class="flutter" src={icon(b.src)} alt="" style="animation-delay:{b.delay}ms" /></div>{/each}
+  {:else if variant === 'convoy'}
+    {#each convoy as a}<div class="walker" style="animation-delay:{a.delay}ms"><img class="bob" src={icon(a.src)} alt="" style="animation-delay:{a.delay}ms" /></div>{/each}
+  {:else if variant === 'tractor'}
+    {#each corn as c}<img class="grow" src={icon('1F33D')} alt="" style="left:{c.left}px; animation-delay:{c.delay}ms" />{/each}
+    <div class="driver"><img class="rumble" src={icon('1F69C')} alt="" /></div>
+  {:else if variant === 'firetruck'}
+    {#each spray as s}<img class="spray" src={icon('1F4A6')} alt="" style="left:{s.left}px; animation-delay:{s.delay}ms" />{/each}
+    <div class="driver"><img class="rumble" src={icon('1F692')} alt="" /></div>
+  {:else if variant === 'helicopter'}
+    {#each gifts as g}<img class="gift" src={icon(g.src)} alt="" style="left:{g.left}px; animation-delay:{g.delay}ms" />{/each}
+    <div class="flyer heli"><img class="flutter" src={icon('1F681')} alt="" /></div>
+  {:else if variant === 'digger'}
+    <div class="digin"><img class="nod" src={icon('EXCAVATOR')} alt="" /></div>
+    {#each rocks as r}<img class="rock" src={icon('1FAA8')} alt="" style="--x:{r.x}px; animation-delay:{r.delay}ms" />{/each}
+    {#each rocks as r, i}<img class="pile" src={icon('1F48E')} alt="" style="left:{1130 + i * 90}px; animation-delay:{r.delay + 500}ms" />{/each}
   {:else if variant === 'gallop'}
     {#each gallop as h}<img class="trailbit" src={icon(h.src)} alt="" style="left:{h.left}px; animation-delay:{h.delay}ms" />{/each}
     <div class="galloper"><img class="gallopy" src={icon('1F984')} alt="" /></div>
@@ -267,4 +293,28 @@
   @keyframes gallopy { 0%, 100% { transform: translateY(0) rotate(-6deg); opacity: 1; } 50% { transform: translateY(-60px) rotate(6deg); opacity: 1; } }
   .trailbit { top: 640px; width: 100px; height: 100px; animation: trailbit 1.2s ease-out forwards; }
   @keyframes trailbit { 0% { transform: translateY(0) scale(0.3); opacity: 0; } 20% { opacity: 1; transform: translateY(-20px) scale(1); } 100% { transform: translateY(160px) scale(0.6) rotate(200deg); opacity: 0; } }
+
+  /* tractor and firetruck: a vehicle drives straight across and rumbles along */
+  .driver { position: absolute; left: 0; top: 560px; width: 300px; height: 300px; animation: driver 2.4s linear forwards; }
+  @keyframes driver { 0% { transform: translateX(-300px); } 100% { transform: translateX(1700px); } }
+  .rumble { position: static; display: block; width: 300px; height: 300px; transform-origin: 50% 100%; animation: rumble 0.25s ease-in-out infinite; }
+  @keyframes rumble { 0%, 100% { transform: translateY(0) rotate(-1.5deg); opacity: 1; } 50% { transform: translateY(-14px) rotate(1.5deg); opacity: 1; } }
+  .spray { top: 440px; width: 130px; height: 130px; animation: spray 0.9s ease-out forwards; }
+  @keyframes spray { 0% { transform: translateY(160px) scale(0.3); opacity: 1; } 55% { transform: translateY(-120px) scale(1.2); opacity: 1; } 100% { transform: translateY(80px) scale(0.8); opacity: 0; } }
+
+  /* helicopter: it flies along high up and drops presents */
+  .heli { top: 100px; width: 240px; height: 240px; animation-duration: 2.4s; }
+  .heli .flutter { width: 240px; height: 240px; }
+  .gift { top: 260px; width: 110px; height: 110px; animation: gift 1.3s ease-in forwards; }
+  @keyframes gift { 0% { transform: translateY(0) rotate(-12deg) scale(0.5); opacity: 1; } 30% { transform: translateY(160px) rotate(12deg) scale(1); opacity: 1; } 60% { transform: translateY(360px) rotate(-12deg); opacity: 1; } 100% { transform: translateY(620px) rotate(8deg); opacity: 0; } }
+
+  /* digger: the excavator drives in, nods three times and every nod throws a rock into a pile of gems */
+  .digin { position: absolute; left: 0; top: 520px; width: 340px; height: 340px; animation: digin 2.6s ease-out forwards; }
+  @keyframes digin { 0% { transform: translateX(-400px); } 25% { transform: translateX(260px); } 100% { transform: translateX(260px); } }
+  .nod { position: static; display: block; width: 340px; height: 340px; transform-origin: 50% 100%; animation: nod 0.45s ease-in-out 0.7s 3 both; }
+  @keyframes nod { 0% { transform: rotate(0); opacity: 1; } 40% { transform: rotate(-9deg) scale(1.04, 0.96); opacity: 1; } 100% { transform: rotate(0); opacity: 1; } }
+  .rock { left: 520px; top: 560px; width: 90px; height: 90px; animation: rock 0.9s ease-out forwards; }
+  @keyframes rock { 0% { transform: translate(0, 0) scale(0.5); opacity: 1; } 50% { transform: translate(calc(var(--x) * 0.5), -300px) rotate(180deg); opacity: 1; } 100% { transform: translate(var(--x), 120px) rotate(360deg); opacity: 0; } }
+  .pile { top: 760px; width: 110px; height: 110px; animation: pile 1.3s ease-out forwards; }
+  @keyframes pile { 0% { transform: scale(0.2); opacity: 0; } 25% { transform: scale(1.3); opacity: 1; } 50% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 </style>
