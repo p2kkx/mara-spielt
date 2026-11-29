@@ -5,14 +5,14 @@
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
-  import { LEVELS, TEMPLATES, beadCount, boardSize, fitRows, isValidBoard, cellsToFill, emptyBoard, isComplete, findMistake, nextTemplate, paletteFor, place, progress, startSpeech, winSpeech, type Board, type Template } from './logic'
+  import { LEVELS, TEMPLATES, beadCount, boardSize, fitRows, isValidBoard, cellsToFill, emptyBoard, isComplete, findMistake, nextTemplate, templateByName, paletteFor, place, progress, startSpeech, winSpeech, type Board, type Template } from './logic'
   import { sleep } from '../../core/sleep'
 
   let { level, api }: { level: number; api: GameApi } = $props()
 
   const spec = untrack(() => LEVELS[level - 1])
 
-  let templateIndex = $state(untrack(() => (spec.template ? nextTemplate(level, api.rng) : 0)))
+  let templateIndex = $state(untrack(() => (spec.template ? (templateByName(level, api.param('template')) ?? nextTemplate(level, api.rng)) : 0)))
   const raw = $derived(spec.template ? TEMPLATES[level][templateIndex] : null)
   /** An imported pattern may need a bigger board than the level's; the template sits in its middle. */
   const size = $derived(boardSize(level, raw))

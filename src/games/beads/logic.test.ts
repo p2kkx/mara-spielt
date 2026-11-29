@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
 import { clockTemplate, glyphTemplate } from './glyphs'
-import { COLORS, LEVELS, TEMPLATES, beadCount, isValidBoard, cellsToFill, emptyBoard, isComplete, findMistake, nextTemplate, place, progress, startSpeech, winSpeech } from './logic'
+import { COLORS, LEVELS, TEMPLATES, beadCount, isValidBoard, cellsToFill, emptyBoard, isComplete, findMistake, nextTemplate, templateByName, place, progress, startSpeech, winSpeech } from './logic'
 
 describe('levels and templates', () => {
   it('boards grow from 8x8 to 20x20; levels 3 and 6 are free, the others use templates', () => {
@@ -104,6 +104,17 @@ describe('copying a template', () => {
     b = place(place(place(emptyBoard(2), 0, 0, 'R'), 1, 1, 'B'), 0, 0, 'R')
     b = place(b, 0, 0, 'R')
     expect(findMistake(b, t)).toBeNull()
+  })
+})
+
+describe('opening a template by name', () => {
+  it('a template is found by its name, an unknown or missing name picks nothing', () => {
+    expect(templateByName(1, TEMPLATES[1][3].name)).toBe(3)
+    expect(templateByName(1, null)).toBeNull()
+    expect(templateByName(1, 'no such picture')).toBeNull()
+  })
+  it('the imported pink face is among the big templates', () => {
+    expect(TEMPLATES[5].some((t) => t.name === 'pink face' && t.kind === 'imported')).toBe(true)
   })
 })
 

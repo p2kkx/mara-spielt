@@ -156,6 +156,12 @@ export function findMistake(board: Board, t: Template): Mistake | null {
   return missing ? { x: missing.x, y: missing.y, kind: 'missing' } : null
 }
 
+/** The index of the template called `name` (the `template` query parameter, for tests and for opening a pattern directly); null if there is none. */
+export function templateByName(level: number, name: string | null): number | null {
+  const i = name ? TEMPLATES[level].findIndex((t) => t.name === name) : -1
+  return i >= 0 ? i : null
+}
+
 export function nextTemplate(level: number, rng: () => number, previous?: number): number {
   const all = TEMPLATES[level]
   const kinds = [...new Set(all.map((t) => t.kind ?? 'picture'))]
