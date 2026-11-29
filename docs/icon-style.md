@@ -26,4 +26,4 @@ The exact prompt is in `scripts/generate_icons.py` (`STYLE` and `PROMPT`); this 
 
 ## Player picture, favicon and start screen picture (MARA)
 
-All three come from one picture, `favicon-2` of the variants made with `scripts/generate_avatar.py` from a private photo (the photo and the raw variants stay in the git-ignored `tmp/avatar/`): the simple head on a pink rounded square. `generate_avatar.py pick avatar|favicon N` writes `public/images/icons/MARA.png` (avatar code `MARA`) and `public/favicon*.png` / `apple-touch-icon.png`; `public/images/start.png` (512 px) is the picture on the start screen.
+All three come from one picture, `favicon-2` of the variants made with `scripts/generate_avatar.py` from a private photo (the photo and the raw variants stay in the git-ignored `tmp/avatar/`): the simple head on a pink rounded square (the avatar itself, `MARA.png`, has the background removed). `generate_avatar.py pick avatar|favicon N` writes `public/images/icons/MARA.png` (avatar code `MARA`) and `public/favicon*.png` / `apple-touch-icon.png`; the start screen has its own painting, see `docs/start-screen-style.md`.
