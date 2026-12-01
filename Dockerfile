@@ -1,6 +1,6 @@
 # Dev/build image for mara-spielt. Host needs only Docker + git.
-# Playwright base ships Node 22 and Chromium with system deps.
-FROM mcr.microsoft.com/playwright:v1.49.1-noble
+# Playwright base ships a current Node and Chromium with system deps.
+FROM mcr.microsoft.com/playwright:v1.65.1-noble
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 python3-pip python3-venv ffmpeg \
