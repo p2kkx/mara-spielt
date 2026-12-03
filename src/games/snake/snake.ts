@@ -120,3 +120,13 @@ export function tailAngle(s: Snake): number {
   const [prev, tail] = [s.body[n - 2], s.body[n - 1]]
   return tail.x > prev.x ? 0 : tail.x < prev.x ? 180 : tail.y > prev.y ? 90 : -90
 }
+
+/** Which picture a middle segment needs and how far to turn it (degrees, clockwise): the straight piece lies horizontal, the bend joins its left and bottom edge. */
+export function segmentLook(s: Snake, i: number): { kind: 'body' | 'corner'; rot: number } {
+  const [a, c, b] = [s.body[i - 1], s.body[i], s.body[i + 1]]
+  if (a.y === b.y) return { kind: 'body', rot: 0 }
+  if (a.x === b.x) return { kind: 'body', rot: 90 }
+  const sides = new Set([a, b].map((n) => (n.x < c.x ? 'L' : n.x > c.x ? 'R' : n.y < c.y ? 'T' : 'B')))
+  const has = (x: string, y: string) => sides.has(x) && sides.has(y)
+  return { kind: 'corner', rot: has('L', 'B') ? 0 : has('T', 'L') ? 90 : has('R', 'T') ? 180 : 270 }
+}

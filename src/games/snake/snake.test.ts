@@ -101,3 +101,16 @@ describe('tail', () => {
     expect(angle({ x: 3, y: 3 }, { x: 3, y: 2 })).toBe(-90)
   })
 })
+
+import { segmentLook } from './snake'
+describe('segmentLook', () => {
+  const at = (...c: number[][]) => ({ body: c.map(([x, y]) => ({ x, y })), apple: { x: 9, y: 9 }, eaten: 0 })
+  it('turns straight pieces and picks the bend by the sides it joins', () => {
+    expect(segmentLook(at([2, 1], [1, 1], [0, 1]), 1)).toEqual({ kind: 'body', rot: 0 })
+    expect(segmentLook(at([1, 2], [1, 1], [1, 0]), 1)).toEqual({ kind: 'body', rot: 90 })
+    expect(segmentLook(at([0, 1], [1, 1], [1, 2]), 1)).toEqual({ kind: 'corner', rot: 0 }) // left + bottom
+    expect(segmentLook(at([0, 1], [1, 1], [1, 0]), 1)).toEqual({ kind: 'corner', rot: 90 }) // top + left
+    expect(segmentLook(at([2, 1], [1, 1], [1, 0]), 1)).toEqual({ kind: 'corner', rot: 180 }) // right + top
+    expect(segmentLook(at([2, 1], [1, 1], [1, 2]), 1)).toEqual({ kind: 'corner', rot: 270 }) // bottom + right
+  })
+})

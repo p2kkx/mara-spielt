@@ -3,7 +3,7 @@
   import { icon } from '../../core/img'
   import type { GameApi } from '../types'
   import { dirFromKey, type Dir } from '../dig/logic'
-  import { COLS, GOAL, ROWS, canMove, facing, newSnake, speedMs, steer, step, tailAngle } from './snake'
+  import { COLS, GOAL, ROWS, canMove, facing, newSnake, speedMs, steer, step, tailAngle, segmentLook } from './snake'
   import { praiseKey } from '../shared/praise'
   import { sleep } from '../../core/sleep'
 
@@ -146,7 +146,8 @@
         <img class="head" class:bump class:crashed src={icon('SNAKE-HEAD')} alt="" data-testid="vehicle" style:left="{c.x * CELL}px" style:top="{c.y * CELL}px" style:transform="rotate({face}deg)" />
       {:else}
         {@const isTail = i === snake.body.length - 1}
-        <img class="seg" class:tail={isTail} src={icon(isTail ? 'SNAKE-TAIL' : 'SNAKE-BODY')} alt="" style:left="{c.x * CELL}px" style:top="{c.y * CELL}px" style:--tail="{isTail ? tailAngle(snake) : 0}deg" data-testid={isTail ? 'tail' : undefined} />
+        {@const look = isTail ? null : segmentLook(snake, i)}
+        <img class="seg" src={icon(isTail ? 'SNAKE-TAIL' : look!.kind === 'corner' ? 'SNAKE-CORNER' : 'SNAKE-BODY')} alt="" style:left="{c.x * CELL}px" style:top="{c.y * CELL}px" style:transform="rotate({isTail ? tailAngle(snake) : look!.rot}deg)" data-testid={isTail ? 'tail' : undefined} />
       {/if}
     {/each}
   </div>
@@ -169,8 +170,6 @@
   .apple { position: absolute; width: 90px; height: 90px; padding: 4px; box-sizing: border-box; }
   .seg, .head { position: absolute; width: 90px; height: 90px; transition: left 0.15s, top 0.15s; }
   .head { z-index: 2; transition: left 0.15s, top 0.15s, transform 0.15s; }
-  /* the tail picture points right; it is turned to point away from the body */
-  .seg.tail { transform: rotate(var(--tail)); }
   .head.bump { animation: bump 0.35s; }
   .head.crashed { filter: hue-rotate(-90deg) saturate(1.3); }
   .over img { width: 160px; height: 160px; margin-left: 20px; }
