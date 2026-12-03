@@ -132,10 +132,24 @@
     return [...root.dirs, ...(root.pics.length ? [{ ...root, name: '(top level)', path: '.', count: root.pics.length }] : [])]
   })()
   // One picture shown large over the whole page; a click on it puts it back.
-  let zoom = $state<{ url: string; name: string } | null>(null)
+  let zoom = $state<Pic | null>(null)
+  /** The pictures next to the zoomed one (same folder or icon list): the arrow keys step through them. */
+  let zoomList: Pic[] = []
+  function show(list: Pic[], p: Pic) { zoomList = list; zoom = p }
+  function zoomKey(e: KeyboardEvent) {
+    if (!zoom) return
+    if (e.key === 'Escape') { zoom = null; return }
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+    if (!d) return
+    e.preventDefault()
+    const i = zoomList.findIndex((p) => p.url === zoom!.url)
+    zoom = zoomList[(i + d + zoomList.length) % zoomList.length] ?? zoom
+  }
 
   const JINGLES = ['success', 'levelUp', 'gentle', 'pop', 'match'] as const
 </script>
+
+<svelte:window onkeydown={zoomKey} />
 
 {#snippet folder(d: Dir, level: number)}
   <details class="node" class:sub={level > 0} data-testid="debug-dir-{d.path}">
@@ -143,7 +157,7 @@
     {#each d.dirs as c (c.path)}{@render folder(c, level + 1)}{/each}
     {#if d.pics.length}
       <div class="grid pics">
-        {#each d.pics as p (p.url)}<button class="thumb" title={p.name} data-testid="debug-pic-{p.name}" onclick={() => (zoom = p)}><img class="pic" src={p.url} alt="" loading="lazy" /><span class="pname">{p.name}</span></button>{/each}
+        {#each d.pics as p (p.url)}<button class="thumb" title={p.name} data-testid="debug-pic-{p.name}" onclick={() => show(d.pics, p)}><img class="pic" src={p.url} alt="" loading="lazy" /><span class="pname">{p.name}</span></button>{/each}
       </div>
     {/if}
   </details>
@@ -183,7 +197,7 @@
       <p>Each icon with the subject it was made from and its code (the file name). Regenerate one with <code>python3 scripts/generate_icons.py --only CODE</code>.</p>
       <div class="grid">
         {#each shownIcons as [code, subject] (code)}
-          <button class="card" title={subject} data-testid="debug-icon-{code}" onclick={() => (zoom = { url: icon(code), name: code })}><img src={icon(code)} alt="" loading="lazy" /><span class="name">{subject.length > 48 ? subject.slice(0, 46) + '…' : subject}</span><code>{code}</code></button>
+          <button class="card" title={subject} data-testid="debug-icon-{code}" onclick={() => show(shownIcons.map(([c]) => ({ url: icon(c), name: c })), { url: icon(code), name: code })}><img src={icon(code)} alt="" loading="lazy" /><span class="name">{subject.length > 48 ? subject.slice(0, 46) + '…' : subject}</span><code>{code}</code></button>
         {/each}
       </div>
     {:else if tab === 'animations'}
