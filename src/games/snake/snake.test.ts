@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../core/random'
-import { COLS, ROWS, canMove, tailAngle, facing, heading, newSnake, placeApple, speedMs, steer, step } from './snake'
+import { COLS, ROWS, canMove, facing, heading, newSnake, placeApple, speedMs, steer, step } from './snake'
 
 const rng = () => createRng(7)
 const snake = (body: [number, number][], apple: [number, number], eaten = 0) => ({ body: body.map(([x, y]) => ({ x, y })), apple: { x: apple[0], y: apple[1] }, eaten })
@@ -92,25 +92,17 @@ describe('stuck', () => {
   })
 })
 
-describe('tail', () => {
-  it('the tail tip points away from the body', () => {
-    const angle = (prev: { x: number; y: number }, tail: { x: number; y: number }) => tailAngle({ body: [{ x: 9, y: 9 }, prev, tail], apple: { x: 0, y: 0 }, eaten: 0 })
-    expect(angle({ x: 3, y: 3 }, { x: 4, y: 3 })).toBe(0) // tail right of the body
-    expect(angle({ x: 3, y: 3 }, { x: 2, y: 3 })).toBe(180)
-    expect(angle({ x: 3, y: 3 }, { x: 3, y: 4 })).toBe(90)
-    expect(angle({ x: 3, y: 3 }, { x: 3, y: 2 })).toBe(-90)
+import { snakePaths } from './snake'
+describe('snakePaths', () => {
+  const at = (...c: number[][]) => c.map(([x, y]) => ({ x, y }))
+  it('runs from the head through a rounded corner to the edge of the tail cell', () => {
+    // head (2,0), corner (1,0), then down to the tail (1,1)
+    expect(snakePaths(at([2, 0], [1, 0], [1, 1])).spine).toBe('M2.5,0.5 L2,0.5 Q1.5,0.5 1.5,1 L1.5,1')
   })
-})
-
-import { segmentLook } from './snake'
-describe('segmentLook', () => {
-  const at = (...c: number[][]) => ({ body: c.map(([x, y]) => ({ x, y })), apple: { x: 9, y: 9 }, eaten: 0 })
-  it('turns straight pieces and picks the bend by the sides it joins', () => {
-    expect(segmentLook(at([2, 1], [1, 1], [0, 1]), 1)).toEqual({ kind: 'body', rot: 0 })
-    expect(segmentLook(at([1, 2], [1, 1], [1, 0]), 1)).toEqual({ kind: 'body', rot: 90 })
-    expect(segmentLook(at([0, 1], [1, 1], [1, 2]), 1)).toEqual({ kind: 'corner', rot: 0 }) // left + bottom
-    expect(segmentLook(at([0, 1], [1, 1], [1, 0]), 1)).toEqual({ kind: 'corner', rot: 90 }) // top + left
-    expect(segmentLook(at([2, 1], [1, 1], [1, 0]), 1)).toEqual({ kind: 'corner', rot: 180 }) // right + top
-    expect(segmentLook(at([2, 1], [1, 1], [1, 2]), 1)).toEqual({ kind: 'corner', rot: 270 }) // bottom + right
+  it('a snake of one cell is just the head, without a tail', () => {
+    expect(snakePaths(at([3, 3]))).toEqual({ spine: 'M3.5,3.5', tail: '' })
+  })
+  it('the tail ends in a tip past the tail cell centre, pointing away from the body', () => {
+    expect(snakePaths(at([0, 0], [1, 0])).tail).toContain(' 1.8,0.5 ')
   })
 })

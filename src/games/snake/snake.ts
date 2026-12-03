@@ -113,20 +113,30 @@ export function canMove(s: Snake, cols = COLS, rows = ROWS): boolean {
   })
 }
 
-/** Which way the tail tip points (degrees, the drawing points right): away from the segment before it. */
-export function tailAngle(s: Snake): number {
-  const n = s.body.length
-  if (n < 2) return 0
-  const [prev, tail] = [s.body[n - 2], s.body[n - 1]]
-  return tail.x > prev.x ? 0 : tail.x < prev.x ? 180 : tail.y > prev.y ? 90 : -90
-}
+const pt = (x: number, y: number) => `${+x.toFixed(3)},${+y.toFixed(3)}`
 
-/** Which picture a middle segment needs and how far to turn it (degrees, clockwise): the straight piece lies horizontal, the bend joins its left and bottom edge. */
-export function segmentLook(s: Snake, i: number): { kind: 'body' | 'corner'; rot: number } {
-  const [a, c, b] = [s.body[i - 1], s.body[i], s.body[i + 1]]
-  if (a.y === b.y) return { kind: 'body', rot: 0 }
-  if (a.x === b.x) return { kind: 'body', rot: 90 }
-  const sides = new Set([a, b].map((n) => (n.x < c.x ? 'L' : n.x > c.x ? 'R' : n.y < c.y ? 'T' : 'B')))
-  const has = (x: string, y: string) => sides.has(x) && sides.has(y)
-  return { kind: 'corner', rot: has('L', 'B') ? 0 : has('T', 'L') ? 90 : has('R', 'T') ? 180 : 270 }
+/**
+ * SVG paths (in cell units) for drawing the snake: `spine` runs from the head's centre through every
+ * cell centre, bending in a quarter circle in each corner cell, to the edge where the tail cell starts;
+ * `tail` is the outline of a tail that narrows from there to a round tip a little past the tail cell's centre.
+ */
+export function snakePaths(body: Cell[]): { spine: string; tail: string } {
+  const c = body.map((b) => ({ x: b.x + 0.5, y: b.y + 0.5 }))
+  const n = c.length
+  if (n < 2) return { spine: `M${pt(c[0].x, c[0].y)}`, tail: '' }
+  const mid = (i: number) => ({ x: (c[i].x + c[i + 1].x) / 2, y: (c[i].y + c[i + 1].y) / 2 })
+  let spine = `M${pt(c[0].x, c[0].y)}`
+  for (let i = 1; i < n - 1; i++) {
+    const [a, b] = [mid(i - 1), mid(i)]
+    spine += ` L${pt(a.x, a.y)} Q${pt(c[i].x, c[i].y)} ${pt(b.x, b.y)}`
+  }
+  const m = mid(n - 2)
+  spine += ` L${pt(m.x, m.y)}`
+  const d = { x: c[n - 1].x - c[n - 2].x, y: c[n - 1].y - c[n - 2].y }
+  const side = (k: number, s: number) => ({ x: -d.y * k * s, y: d.x * k * s })
+  const at = (o: { x: number; y: number }, along: number, k: number, s: number) => pt(o.x + d.x * along + side(k, s).x, o.y + d.y * along + side(k, s).y)
+  const tip = { x: c[n - 1].x + d.x * 0.3, y: c[n - 1].y + d.y * 0.3 }
+  const w = 0.29
+  const tail = `M${at(m, 0, w, 1)} C${at(m, 0.35, w, 1)} ${at(tip, -0.12, 0.12, 1)} ${pt(tip.x, tip.y)} C${at(tip, -0.12, 0.12, -1)} ${at(m, 0.35, w, -1)} ${at(m, 0, w, -1)} Z`
+  return { spine, tail }
 }
