@@ -3,7 +3,7 @@ import { createProfile, toAllGames } from './helpers'
 
 const route = (page: Page) => page.evaluate(() => location.hash)
 
-test('page 1 has the random Play button; a heart puts a game among the favourites', async ({ page }) => {
+test('the last page has the random Play button; a heart puts a game among the favourites', async ({ page }) => {
   await createProfile(page, 'Mia')
   await expect(page.getByTestId('favorites')).toHaveCount(0)
   await toAllGames(page)
@@ -19,12 +19,14 @@ test('page 1 has the random Play button; a heart puts a game among the favourite
   await page.getByTestId('favorite').click()
   await page.getByRole('button', { name: 'Zurück' }).click()
   await page.goto('#/home')
+  await page.getByTestId('page-prev').click()
   await expect(page.getByTestId('play-random')).toBeVisible()
   await expect(page.getByTestId('fav-memory')).toHaveCount(0)
 })
 
 test('random play opens a game, and the forward arrow opens another one', async ({ page }) => {
   await createProfile(page, 'Mia')
+  await page.getByTestId('page-prev').click()
   await page.getByTestId('play-random').click({ force: true })
   await expect.poll(() => route(page)).toMatch(/^#\/game\/[a-z-]+\/1$/)
   const first = await route(page)

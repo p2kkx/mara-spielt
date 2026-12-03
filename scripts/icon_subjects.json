@@ -230,7 +230,7 @@
  "2764": "a big red heart",
  "2795": "a thick plus sign on a rounded tile",
  "2796": "a thick minus sign on a rounded tile",
- "2B05": "a thick arrow pointing left in a single turquoise colour with a dark navy outline (it is rotated and mirrored for every other direction, so it must look the same from all sides, no rainbow colours, no gradient)",
+ "2B05": "a thick arrow pointing left in a single turquoise colour (it is rotated and mirrored for every other direction, so it must look the same from all sides, no rainbow colours, no gradient)",
  "2B22": "a hexagon tile in orange",
  "2B50": "a golden yellow star",
  "ACID-303": "a cute retro silver bass synthesizer box with a smiling face, four round colourful knobs on top and a row of small square buttons",
@@ -254,6 +254,10 @@
  "PRICK-1": "a simple heart shape drawn only with round dots on a white card, the dots form the outline of the heart: exactly 6 very BIG round red dots, wide gaps between them, easy",
  "PRICK-2": "a simple heart shape drawn only with round dots on a white card, the dots form the outline of the heart: about 12 medium-small round blue dots with clear gaps",
  "PRICK-3": "a simple heart shape drawn only with round dots on a white card, the dots form the outline of the heart: about 24 small round purple dots close together",
+ "PRICK-5": "a simple heart shape drawn only with round dots on a white card, the dots form the outline of the heart: about 60 tiny round green dots touching almost, a very dense dotted line",
  "PRICK-4": "a simple heart shape drawn only with round dots on a white card, the dots form the outline of the heart: about 48 tiny round yellow-orange dots almost touching, a dense dotted line",
- "TILES-GAME": "mahjong tiles: three ivory-white rectangular mahjong stones stacked in a small pyramid (two below, one on top), each with a thick green back edge, the top stone shows a small red apple on its face; clearly a stack of game stones, not playing cards"
+ "TILES-GAME": "mahjong tiles: three ivory-white rectangular mahjong stones stacked in a small pyramid (two below, one on top), each with a thick green back edge, the top stone shows a small red apple on its face; clearly a stack of game stones, not playing cards",
+ "SNAKE-HEAD": "the head of a friendly green snake seen from above, looking to the RIGHT: a rounded head with two big eyes, rosy cheeks, a happy smile and a small forked pink tongue sticking out at the right edge; fills the whole square",
+ "SNAKE-BODY": "one round segment of a friendly green snake's body seen from above, a rounded green square with soft lighter green scale spots and a lighter belly shade, NO face, filling the whole square edge to edge so that many of them can be placed side by side as a long snake",
+ "SNAKE-TAIL": "the tail tip of a friendly green snake seen from above, pointing to the RIGHT: a green rounded segment that narrows to a small rounded point at the right edge, same soft scale spots as the body, NO face, the left edge fills the full height of the square so it joins the body"
 }

@@ -6,6 +6,7 @@ import bundledTexts from '../locales/de/texts.json'
 import { musicState } from '../games/shared/music'
 import { browserDoNotTrack, browserSend, createStats } from '../core/stats'
 import { createCaptionController } from './captions'
+import { setIconDir } from '../core/img'
 import { href, parseRoute, type Route } from './router'
 
 const consented = hasConsent()
@@ -110,6 +111,13 @@ export function go(route: Route): void {
 
 export const currentProfile = () => activeProfile(store)
 
+/** Colour and picture set: the active player's own choice, else the setting of the whole app. */
+const activeLook = () => app.save.profiles.find((p) => p.id === app.save.activeProfileId)
+export const effectiveTheme = () => activeLook()?.theme ?? app.save.settings.theme
+export const effectiveIconSet = () => activeLook()?.iconSet ?? app.save.settings.iconSet ?? 'new'
+
 export { icon, img } from '../core/img'
+// New icons unless the parents switched to the old set; read inside templates, so a change redraws every picture.
+setIconDir(() => (effectiveIconSet() === 'old' ? 'icons' : 'icons-new'))
 
 export const AVATARS = ['1F984', '1F431', '1F436', '1F98A', '1F981', '1F989', '1F69C', 'MARA', 'BABY', 'MAN', 'WOMAN', 'CAT']

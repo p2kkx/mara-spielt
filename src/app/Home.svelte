@@ -11,8 +11,8 @@
 
   const games = $derived((app.save, gamesFor(currentProfile()?.name)))
   const stars = $derived((app.save, currentProfile()?.stars ?? 0))
-  /** Page 0: the big random Play button and the favourites. Then all games. */
-  const pages = $derived(1 + pageCount(games.length))
+  /** The last page: the big random Play button and the favourites. */
+  const pages = $derived(pageCount(games.length) + 1)
   const layout = $derived(tileLayout(Math.min(games.length, PAGE.size)))
   /** One row along the bottom edge. */
   const FAV_MAX = 8
@@ -25,7 +25,7 @@
 
 <BackButton to={{ name: 'profiles' }} />
 <main>
-  {#if page === 0}
+  {#if page === pages - 1}
   <div class="first">
     <button class="random" data-testid="play-random" aria-label={t('ui.play.random')} onclick={startRandom} use:speakOn={['ui.play.random']}>
       <img src={icon('25B6')} alt="" />
@@ -53,7 +53,7 @@
   </div>
   {:else}
   <div class="tiles" style:gap="{REGION.gap}px" style:width="{layout.cols * layout.size + (layout.cols - 1) * REGION.gap}px">
-    {#each pageOf(games, page - 1) as g (g.id)}
+    {#each pageOf(games, page) as g (g.id)}
       <button
         class="tile"
         style:width="{layout.size}px"

@@ -48,7 +48,8 @@
     if (confirm(t('parent.delete_confirm'))) removeProfile(store, id)
   }
 
-  const setTheme = (theme: 'pink' | 'blue') => store.update((s) => { s.settings.theme = theme })
+  // A choice here counts for every player, so the players' own choices (made when they were created) are cleared.
+  const setTheme = (theme: 'pink' | 'blue') => store.update((s) => { s.settings.theme = theme; for (const p of s.profiles) delete p.theme })
   const setDark = (dark: DarkMode) => store.update((s) => { s.settings.dark = dark })
   const dark = $derived(app.save.settings.dark ?? 'on')
 
@@ -104,6 +105,13 @@
     <h2>{t('parent.dark')}</h2>
     {#each ['off', 'on', 'system'] as const as mode (mode)}
       <button data-testid="dark-{mode}" class:active={dark === mode} onclick={() => setDark(mode)}>{t(`parent.dark.${mode}`)}</button>
+    {/each}
+  </section>
+
+  <section>
+    <h2>{t('parent.icons')}</h2>
+    {#each ['new', 'old'] as const as set (set)}
+      <button data-testid="icons-{set}" class:active={(app.save.settings.iconSet ?? 'new') === set} onclick={() => store.update((s) => { s.settings.iconSet = set; for (const p of s.profiles) delete p.iconSet })}>{t(`parent.icons.${set}`)}</button>
     {/each}
   </section>
 

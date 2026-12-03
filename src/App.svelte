@@ -17,13 +17,13 @@
   import Start from './app/Start.svelte'
   import { installGuards } from './app/guards'
   import { isDebugName } from './games/registry'
-  import { app, currentProfile, go } from './app/state.svelte'
+  import { app, currentProfile, effectiveTheme, go } from './app/state.svelte'
 
   const ready = loadLocale('de')
   installGuards(() => currentProfile() !== null)
 
   $effect(() => {
-    document.documentElement.dataset.theme = app.save.settings.theme
+    document.documentElement.dataset.theme = effectiveTheme()
   })
 
   // Dark colours: a parent setting; 'system' follows the device and its later changes.

@@ -1,4 +1,4 @@
-import { CURRENT_VERSION, defaultSave, migrate, type Profile, type SaveV1 } from './schema'
+import { CURRENT_VERSION, defaultSave, migrate, type IconSet, type Profile, type SaveV1, type Theme } from './schema'
 
 export type { Profile, SaveV1, Theme } from './schema'
 
@@ -106,8 +106,8 @@ export function createStore(backend: Storage | null = defaultBackend(), persiste
   }
 }
 
-export function addProfile(store: Store, name: string, avatar: string): Profile {
-  const profile: Profile = { id: crypto.randomUUID(), name, avatar, stars: 0, games: {} }
+export function addProfile(store: Store, name: string, avatar: string, look: { theme?: Theme; iconSet?: IconSet } = {}): Profile {
+  const profile: Profile = { id: crypto.randomUUID(), name, avatar, stars: 0, games: {}, ...look }
   store.update((s) => {
     s.profiles.push(profile)
     s.activeProfileId = profile.id

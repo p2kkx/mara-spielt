@@ -101,7 +101,7 @@ test.describe('consent', () => {
     await page.getByLabel('Name').fill('Mia')
     await page.getByLabel('1F984').click()
     await page.getByRole('button', { name: 'OK' }).click()
-    await expect(page.getByTestId('play-random')).toBeVisible()
+    await expect(page.getByTestId('game-letter-hunt')).toBeVisible()
     expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([])
     await page.reload()
     await expect(page.getByTestId('consent')).toBeVisible()
@@ -124,7 +124,7 @@ test('holding a player in the player menu for 3 seconds opens the parent area, a
   await page.goto('#/profiles')
   const tile = page.getByTestId('profile-Mia')
   await tile.click() // a short tap still picks the player
-  await expect(page.getByTestId('play-random')).toBeVisible()
+  await expect(page.getByTestId('game-letter-hunt')).toBeVisible()
   await page.goto('#/profiles')
   const box = (await tile.boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)

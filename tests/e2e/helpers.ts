@@ -12,12 +12,11 @@ export async function createProfile(page: Page, name: string) {
   await page.getByLabel('1F984').click()
   await page.getByRole('button', { name: 'OK' }).click()
   // A player named Debug lands on the asset overview instead of the game menu.
-  await expect(page.getByTestId(name.trim().toLowerCase() === 'debug' ? 'debug-page' : 'play-random')).toBeVisible()
+  await expect(page.getByTestId(name.trim().toLowerCase() === 'debug' ? 'debug-page' : 'game-letter-hunt')).toBeVisible()
 }
 
-/** Home page 1 has the random Play button and the favourites; all games start on page 2. */
+/** The game menu starts with the games (the random-play/favourites page is hidden for now). */
 export async function toAllGames(page: Page) {
-  await page.getByTestId('page-next').click()
   await expect(page.getByTestId('game-letter-hunt')).toBeVisible()
 }
 

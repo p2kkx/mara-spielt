@@ -45,7 +45,7 @@ describe('sampleDots', () => {
 
 describe('levels and dots on the board', () => {
   it('level 1 has 10 large dots, level 2 has 12 smaller ones, levels 3 and 4 fit many dots; all at least 64 px wide', () => {
-    expect(LEVELS.map((l) => l.dots)).toEqual([10, 12, undefined, undefined])
+    expect(LEVELS.map((l) => l.dots)).toEqual([10, 12, undefined, undefined, undefined])
     expect(LEVELS[1].radius).toBeLessThan(LEVELS[0].radius)
     for (const l of LEVELS) expect(l.radius * 2).toBeGreaterThanOrEqual(64) // click targets are at least 64 px
   })

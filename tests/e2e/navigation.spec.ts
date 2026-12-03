@@ -25,9 +25,9 @@ test('the profile is remembered after a reload, but the player choice always com
   await page.goto('')
   await page.getByRole('button', { name: 'Spielen' }).click()
   await expect(page.getByTestId('profile-Mia')).toBeVisible()
-  await expect(page.getByTestId('play-random')).toHaveCount(0)
+  await expect(page.getByTestId('game-letter-hunt')).toHaveCount(0)
   await page.getByTestId('profile-Mia').click()
-  await expect(page.getByTestId('play-random')).toBeVisible()
+  await expect(page.getByTestId('game-letter-hunt')).toBeVisible()
 })
 
 test('profile tile shows the entered name', async ({ page }) => {

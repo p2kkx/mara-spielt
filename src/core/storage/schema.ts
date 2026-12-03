@@ -17,13 +17,17 @@ export interface Profile {
   games: Record<string, GameProgress>
   /** Game ids marked with the heart, in the order they were marked. */
   favorites?: string[]
+  /** The player's own colour and picture set, chosen when the player is created; missing = the setting of the whole app. */
+  theme?: Theme
+  iconSet?: IconSet
 }
 
 export type DarkMode = 'off' | 'on' | 'system'
+export type IconSet = 'new' | 'old'
 
 export interface SaveV1 {
   version: 1
-  settings: { theme: Theme; muted: boolean; locale: Locale; /** Play timer in minutes, 0 or missing = off. */ playMinutes?: number; /** Pause after the play time in minutes, 0 or missing = none. */ pauseMinutes?: number; /** Dark colours: off (default), on, or follow the device. */ dark?: DarkMode; /** Anonymous usage numbers (only when the site is built with a counter); missing = on. */ stats?: boolean }
+  settings: { theme: Theme; muted: boolean; locale: Locale; /** Play timer in minutes, 0 or missing = off. */ playMinutes?: number; /** Pause after the play time in minutes, 0 or missing = none. */ pauseMinutes?: number; /** Dark colours: off (default), on, or follow the device. */ dark?: DarkMode; /** Anonymous usage numbers (only when the site is built with a counter); missing = on. */ stats?: boolean; /** The pictures: the new avatar-style icons (default) or the old flat ones. */ iconSet?: IconSet }
   profiles: Profile[]
   activeProfileId: string | null
   /** While a pause runs: when it ends (ms since epoch). */
@@ -58,6 +62,8 @@ function isProfile(p: unknown): p is Profile {
     typeof p.stars === 'number' &&
     isObj(p.games) &&
     Object.values(p.games).every(isProgress) &&
+    (p.theme === undefined || p.theme === 'pink' || p.theme === 'blue') &&
+    (p.iconSet === undefined || p.iconSet === 'new' || p.iconSet === 'old') &&
     (p.favorites === undefined || (Array.isArray(p.favorites) && p.favorites.every((f) => typeof f === 'string')))
   )
 }
@@ -74,6 +80,7 @@ function isSaveV1(v: unknown): v is SaveV1 {
     (s.pauseMinutes === undefined || typeof s.pauseMinutes === 'number') &&
     (s.dark === undefined || s.dark === 'off' || s.dark === 'on' || s.dark === 'system') &&
     (s.stats === undefined || typeof s.stats === 'boolean') &&
+    (s.iconSet === undefined || s.iconSet === 'new' || s.iconSet === 'old') &&
     Array.isArray(v.profiles) &&
     v.profiles.every(isProfile) &&
     (v.activeProfileId === null || typeof v.activeProfileId === 'string') &&
@@ -87,6 +94,12 @@ export function migrate(raw: unknown): SaveV1 | null {
   if (!isObj(raw)) return null
   switch (raw.version) {
     case 1:
+      // The removed unicorn theme may still be present in a saved preference.
+      // Fall back to pink while keeping the rest of the save intact.
+      if (isObj(raw.settings) && raw.settings.theme === 'unicorn') {
+        const migrated = { ...raw, settings: { ...raw.settings, theme: 'pink' } }
+        return isSaveV1(migrated) ? migrated : null
+      }
       return isSaveV1(raw) ? raw : null
     default:
       return null

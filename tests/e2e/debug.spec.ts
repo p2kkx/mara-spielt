@@ -4,13 +4,13 @@ import { createProfile } from './helpers'
 test('everybody else is sent home from the asset overview', async ({ page }) => {
   await createProfile(page, 'Mia')
   await page.goto('#/debug')
-  await expect(page.getByTestId('play-random')).toBeVisible()
+  await expect(page.getByTestId('game-letter-hunt')).toBeVisible()
 })
 
 test('a player named Debug starts in the overview: it lists games, icons, sounds and shows every winning animation over the whole page', async ({ page }) => {
   await createProfile(page, 'Debug') // lands on the overview, no game menu
   await expect(page.getByTestId('debug-page')).toBeVisible()
-  await expect(page.getByTestId('play-random')).toHaveCount(0)
+  await expect(page.getByTestId('game-letter-hunt')).toHaveCount(0)
   await expect(page.getByTestId('debug-level-melody-5')).toBeVisible()
   await page.getByTestId('debug-tab-icons').click()
   await expect(page.locator('.card img').first()).toBeVisible()

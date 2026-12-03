@@ -13,6 +13,10 @@ Ideas and open work that is not scheduled yet. Newest first within a section.
 - **Anonymous usage tracking:** built, off until the site is built with `VITE_STATS_URL` (see README). Open: create the counter account (e.g. GoatCounter), set the address in the Pages build, and mention it in the Datenschutzerklärung.
 - **Feedback form:** built (parent area), off until the site is built with `VITE_FEEDBACK_URL` (form service) or `VITE_FEEDBACK_EMAIL`. Open: pick the service or address and mention it in the Datenschutzerklärung.
 
+- **The five photo avatars in the old icon style** (`MARA`, `BABY`, `MAN`, `WOMAN`, `CAT`): they are painted in the new avatar style only. For the parents' old icon set (option Bilder: Alt) they need versions in the old flat style (thick navy outline, flat colours, see git history of `docs/icon-style.md`), made from the private photos in `tmp/avatar-family/` (git-ignored); until then the old set shows the new-style ones.
+
+- **Portrait start picture for smartphones**: the start picture (`public/images/start.png`) is made for landscape; a portrait version is needed for phones held upright (same style as `docs/start-screen-style.md`, optimised, shown by orientation).
+
 - **Dark mode:** done. Parent setting Hell / Dunkel / Wie das Gerät (default Hell): the stage and frame go dark, cards, tiles and captions stay light (`--card`), so pictures and letters keep their contrast.
 
 ## Open decisions (waiting for the owner)
