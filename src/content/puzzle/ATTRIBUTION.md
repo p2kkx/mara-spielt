@@ -51,3 +51,5 @@ Photos from [Wikimedia Commons](https://commons.wikimedia.org/), cropped to squa
 - `toulouse-mon-seul-d-sir-la-dame-la-licorne-mus-e.jpg` – anonymous, Public domain, [source](https://commons.wikimedia.org/wiki/File:(Toulouse)_Mon_seul_d%C3%A9sir_(La_Dame_%C3%A0_la_licorne)_-_Mus%C3%A9e_de_Cluny_Paris.jpg)
 - `toulouse-le-vue-la-dame-la-licorne-la-dame-mus-e.jpg` – anonymous, Public domain, [source](https://commons.wikimedia.org/wiki/File:(Toulouse)_Le_Vue_(La_Dame_%C3%A0_la_licorne)_-_La_Dame_-_Mus%C3%A9e_de_Cluny_Paris.jpg)
 - `domenichinounicornpalfarnese.jpg` – Domenichino, Public domain, [source](https://commons.wikimedia.org/wiki/File:DomenichinounicornPalFarnese.jpg)
+
+The pictures named `art-*` and `simple-*` are AI-generated illustrations (`scripts/generate_puzzle_pictures.py`), no credit needed.
