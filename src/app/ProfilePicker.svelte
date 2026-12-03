@@ -8,7 +8,7 @@
   import { speakOn } from './speakOn'
 
   let adding = $state(false)
-  let name = $state('')
+  let name = $state(t('profile.default')) // preset, so that OK works at once; the player can type another name
   let avatar = $state<string | null>('1F984') // the unicorn is preselected
   // The look of the new player: starts with what is in use now; the picture sets are shown with four example icons each.
   let theme = $state<Theme>(effectiveTheme())
@@ -44,7 +44,7 @@
 
   function create() {
     if (!avatar) return
-    addProfile(store, name.trim(), avatar, { theme, iconSet })
+    addProfile(store, name.trim() || t('profile.default'), avatar, { theme, iconSet })
     go({ name: 'home' })
   }
 </script>
@@ -53,7 +53,7 @@
 <main>
   {#if adding}
     <form onsubmit={(e) => { e.preventDefault(); create() }}>
-      <input aria-label="Name" placeholder="Name" bind:value={name} maxlength="20" />
+      <input aria-label="Name" placeholder="Name" bind:value={name} maxlength="20" onfocus={(e) => e.currentTarget.select()} />
       <div class="avatars">
         {#each AVATARS as a}
           <button type="button" class="avatar" class:glow={avatar === a} aria-label={a} onclick={() => (avatar = a)}>

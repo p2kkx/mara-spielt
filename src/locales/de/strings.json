@@ -1,6 +1,7 @@
 {
   "home.title": "Mara spielt",
   "profile.hello": "Hallo {name}!",
+  "profile.default": "Spieler",
   "start.play": "Spielen",
   "game.letter-hunt.title": "Buchstaben-Jagd",
   "ui.back": "Zurück",
