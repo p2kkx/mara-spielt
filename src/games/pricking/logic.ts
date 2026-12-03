@@ -19,13 +19,13 @@ export interface LevelSpec { dots?: number; spacing?: number; radius: number }
 export const AREA = { x: 400, y: 170, w: 800, h: 800 }
 export const SCALE = 8
 
-/** Level 1: ten large dots. Level 2: twelve smaller ones, still 64 px wide. Levels 3 to 5: many dots in a row, closer each time (careful mouse work). */
+/** Level 1: ten large dots (80 px). Level 2: twelve of 64 px. Levels 3 to 5: many dots in a row, closer each time and smaller each time (56, 48, 40 px: careful work). */
 export const LEVELS: LevelSpec[] = [
   { dots: 10, radius: 40 },
   { dots: 12, radius: 32 },
-  { spacing: 92, radius: 32 },
-  { spacing: 74, radius: 32 },
-  { spacing: 68, radius: 32 },
+  { spacing: 92, radius: 28 },
+  { spacing: 74, radius: 24 },
+  { spacing: 68, radius: 20 },
 ]
 
 const subdivide = (pts: Point[]): Point[] =>

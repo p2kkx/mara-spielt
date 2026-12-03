@@ -44,10 +44,11 @@ describe('sampleDots', () => {
 })
 
 describe('levels and dots on the board', () => {
-  it('level 1 has 10 large dots, level 2 has 12 smaller ones, levels 3 and 4 fit many dots; all at least 64 px wide', () => {
+  it('level 1 has 10 large dots, level 2 has 12 smaller ones, levels 3 to 5 fit many dots with ever smaller dots, none under 40 px wide', () => {
     expect(LEVELS.map((l) => l.dots)).toEqual([10, 12, undefined, undefined, undefined])
     expect(LEVELS[1].radius).toBeLessThan(LEVELS[0].radius)
-    for (const l of LEVELS) expect(l.radius * 2).toBeGreaterThanOrEqual(64) // click targets are at least 64 px
+    LEVELS.forEach((l, i) => { if (i) expect(l.radius).toBeLessThanOrEqual(LEVELS[i - 1].radius) }) // the harder, the smaller
+    for (const l of LEVELS) expect(l.radius * 2).toBeGreaterThanOrEqual(40) // click targets are at least 40 px (owner's wish: small dots on hard levels)
   })
 
   it('dots of every motif and level stay inside the board and never touch each other', () => {
