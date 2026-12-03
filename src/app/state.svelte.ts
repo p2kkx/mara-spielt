@@ -116,7 +116,7 @@ const activeLook = () => app.save.profiles.find((p) => p.id === app.save.activeP
 export const effectiveTheme = () => activeLook()?.theme ?? app.save.settings.theme
 export const effectiveIconSet = () => activeLook()?.iconSet ?? app.save.settings.iconSet ?? 'new'
 
-export { icon, img } from '../core/img'
+export { icon } from '../core/img'
 // New icons unless the parents switched to the old set; read inside templates, so a change redraws every picture.
 setIconDir(() => (effectiveIconSet() === 'old' ? 'icons' : 'icons-new'))
 

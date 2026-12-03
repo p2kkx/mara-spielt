@@ -5,13 +5,13 @@ import { builtInPictures, findPicture, pickPicture } from './pictures'
 beforeAll(async () => { await loadLocale('de') })
 
 describe('puzzle pictures', () => {
-  it('lists each built-in example once, with its word and an OpenMoji url', () => {
+  it('lists each built-in example once, with its word and an icon url', () => {
     const all = builtInPictures()
     expect(all.length).toBeGreaterThan(20)
     expect(new Set(all.map((p) => p.id)).size).toBe(all.length)
-    expect(all.every((p) => p.word && p.url.endsWith(`${p.id}.svg`))).toBe(true)
+    expect(all.every((p) => p.word && p.url.endsWith(`${p.id}.png`))).toBe(true)
   })
-  it('finds a picture by its OpenMoji code', () => {
+  it('finds a picture by its icon code', () => {
     const first = builtInPictures()[0]
     expect(findPicture(first.id)).toEqual(first)
     expect(findPicture('own/nothing.jpg')).toBeUndefined()

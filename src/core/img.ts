@@ -1,5 +1,3 @@
-export const img = (hex: string): string => `${import.meta.env.BASE_URL}images/openmoji/${hex}.svg`
-
 // The folder of the icon set in use (the parents choose in their options); a getter, so that it can read reactive state.
 let iconDir: () => string = () => 'icons-new'
 export const setIconDir = (dir: () => string): void => { iconDir = dir }

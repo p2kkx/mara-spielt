@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
-  import { img } from '../../core/img'
+  import { icon } from '../../core/img'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
@@ -81,7 +81,7 @@
   {/each}
 
   {#if done && emojiOf(ALL_MOTIFS[motif])}
-    <img class="alive" data-testid="alive" src={img(emojiOf(ALL_MOTIFS[motif]))} alt="" style:left="{AREA.x + 100}px" style:top="{AREA.y + 100}px" style:width="{AREA.w - 200}px" style:height="{AREA.h - 200}px" />
+    <img class="alive" data-testid="alive" src={icon(emojiOf(ALL_MOTIFS[motif]))} alt="" style:left="{AREA.x + 100}px" style:top="{AREA.y + 100}px" style:width="{AREA.w - 200}px" style:height="{AREA.h - 200}px" />
   {/if}
 
   {#if celebrations > 0}

@@ -1,7 +1,6 @@
 // The local content gallery (gallery.html, dev server only). Shows the data the games really use.
 import gallery from '../content/gallery.json'
 import type { GalleryGame } from '../content/gallery'
-import { img } from '../core/img'
 import { loadLocale } from '../core/i18n/i18n'
 import { OWN as ownColoring, PAGES as coloringPages } from '../games/coloring/pictures'
 import { COLORS, TEMPLATES, type Template } from '../games/beads/logic'

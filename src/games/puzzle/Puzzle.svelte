@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
-  import { rasterizeImage, rasterizeSvg } from '../../core/svgImage'
+  import { rasterizeImage } from '../../core/svgImage'
   import Celebration from '../shared/Celebration.svelte'
   import NextLevelOffer from '../shared/NextLevelOffer.svelte'
   import type { GameApi } from '../types'
@@ -29,7 +29,7 @@
   /** `slot` is the board slot the piece sits in (not always its own: identical pieces are interchangeable). */
   interface Piece { i: number; x: number; y: number; slot: number | null }
 
-  // `?picture=<OpenMoji code or own/file>` fixes the first picture (for tests and debugging).
+  // `?picture=<icon code or own/file>` fixes the first picture (for tests and debugging).
   let forced = untrack(() => api.param('picture'))
 
   function newRound(previous?: string): { picture: PuzzlePicture; pieces: Piece[] } {
@@ -71,7 +71,7 @@
     ready = false
     const shown = picture
     const own = shown.id.startsWith('own/')
-    const canvas = own ? await rasterizeImage(shown.url, BOARD.w, 'cover') : await rasterizeSvg(shown.url, BOARD.w)
+    const canvas = await rasterizeImage(shown.url, BOARD.w, own ? 'cover' : 'contain')
     if (!alive || shown !== picture) return
     if (own) {
       // The square the pieces are cut from. As a blob (JPEG) it is encoded in a fraction of the time of a PNG data URL, and the browser decodes
