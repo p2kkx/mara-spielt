@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { activeProfile, addProfile, createStore, removeProfile } from './storage'
+import { activeProfile, addProfile, createStore, newId, removeProfile } from './storage'
+import { vi } from 'vitest'
 
 function fakeBackend(init: Record<string, string> = {}): Storage {
   const m = new Map(Object.entries(init))
@@ -196,5 +197,14 @@ describe('revoking consent also deletes the backup copy', () => {
     store.setPersistent(false)
     expect(backend.getItem('mara-spielt.save.backup')).toBeNull()
     expect(backend.getItem(KEY)).toBeNull()
+  })
+})
+
+describe('newId', () => {
+  it('also works without crypto.randomUUID (a game opened by a LAN address is not a secure context)', () => {
+    vi.stubGlobal('crypto', { getRandomValues: (a: Uint8Array) => a.map((_, i) => i * 7) })
+    const id = newId()
+    vi.unstubAllGlobals()
+    expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
   })
 })
